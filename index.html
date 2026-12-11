@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN">
+<head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="#fbfcff" name="theme-color"/>
+<meta content="AI 使用指南，从入门到精通。了解 ChatGPT、Claude、Gemini 等 AI 工具的开通与使用。" name="description"/>
+<title>AI使用指南 · 从入门到精通</title>
+<link href="favicon.ico" rel="icon" type="image/x-icon"/>
+<link href="assets/site-brand-book.png" rel="icon" sizes="96x96" type="image/png"/>
+<link href="assets/site-brand-book.png" rel="apple-touch-icon"/>
+<link as="font" crossorigin="" href="assets/guide-sans-031e841c20e7.woff2" rel="preload" type="font/woff2"/>
+<meta content="website" property="og:type"/>
+<meta content="AI 使用指南" property="og:site_name"/>
+<meta content="AI 使用指南 · 从入门到精通" property="og:title"/>
+<meta content="免费教程：ChatGPT、Claude、Gemini 等 AI 工具的开通与使用，跟着步骤自己完成。" property="og:description"/>
+<meta content="AI 使用指南 · 从入门到精通" itemprop="name"/>
+<meta content="免费教程：ChatGPT、Claude、Gemini 等 AI 工具的开通与使用，跟着步骤自己完成。" itemprop="description"/>
+<script data-inline-theme="">
+/* Runs before styles so a returning theme (light / dark / mecha) never flashes. */
+(() => {
+  'use strict';
+  const THEME_KEY = 'ai-guide-theme';
+  const EGG_KEY = 'ai-guide-eggs-v1';
+  const TOTAL_EGGS = 30;
+  const root = document.documentElement;
+
+  function isMechaUnlocked() {
+    try {
+      const raw = localStorage.getItem(EGG_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return parsed?.unlocked === true || (Array.isArray(parsed?.found) && parsed.found.length >= TOTAL_EGGS);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function valid(value) {
+    if (value === 'dark') return 'dark';
+    if (value === 'mecha' && isMechaUnlocked()) return 'mecha';
+    return 'light';
+  }
+
+  const icons = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    dark: '<path d="M20.7 13A8.9 8.9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/>',
+    mecha: '<path d="M12 14 3.2 6.8 6 11.6 12 16.5 18 11.6 20.8 6.8Z"/><path d="M12 5v9M8.5 18h7"/>'
+  };
+
+  const labels = { light: '晴昼', dark: '星夜', mecha: 'RX-78' };
+
+  function updateButtons(theme) {
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.classList.add('theme-toggle');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      if (!button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', '切换外观主题，当前：' + labels[theme]);
+      button.title = '当前「' + labels[theme] + '」模式，点击展开三档主题滑块';
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[theme] + '</svg><span>' + labels[theme] + '</span>';
+    });
+  }
+
+  function apply(theme, persist) {
+    theme = valid(theme);
+    const prev = root.dataset.theme;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.content = theme === 'dark' ? '#080611' : (theme === 'mecha' ? '#eef2f7' : '#ffffff');
+    });
+    updateButtons(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+    document.dispatchEvent(new CustomEvent('guide:theme-change', { detail: { theme, prev } }));
+    return theme;
+  }
+
+  let initial = 'light';
+  try { initial = valid(localStorage.getItem(THEME_KEY)); } catch (_) {}
+  apply(initial, false);
+
+  const bind = () => {
+    updateButtons(valid(root.dataset.theme));
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.sliderBound === '1') return;
+        apply(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+      });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+  else bind();
+
+  window.addEventListener('storage', event => {
+    if (event.key === THEME_KEY || event.key === EGG_KEY || event.key === null) {
+      let stored = 'light';
+      try { stored = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+      apply(valid(stored), false);
+    }
+  });
+
+  window.__AI_GUIDE_THEME__ = {
+    get: () => valid(root.dataset.theme),
+    set: (next, persist = true) => apply(next, persist),
+    isMechaUnlocked,
+    refreshButtons: () => updateButtons(valid(root.dataset.theme)),
+  };
+})();
+
+</script>
+<link href="bundle-index-95ae66e1f9b2.css" rel="stylesheet"/>
+<script defer="" src="static-enhance-693700280c38.js?site=local"></script>
+<script defer="" src="static-easter-eggs-a665ab8e9bde.js"></script>
+
+<script defer="" src="home-motion.js"></script><link href="orange-theme.css" rel="stylesheet"/><meta content="assets/site-brand-book.png" property="og:image"/>
+<meta content="96" property="og:image:width"/>
+<meta content="96" property="og:image:height"/>
+</head>
+<body class="local-home">
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+<symbol id="down" viewbox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"></path></symbol>
+<symbol id="cross" viewbox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"></path></symbol>
+<symbol id="menu" viewbox="0 0 24 24"><path d="M4 8h16M4 16h16"></path></symbol>
+<symbol id="card" viewbox="0 0 24 24"><rect height="14" rx="3" width="18" x="3" y="5"></rect><path d="M3 10h18m-13 5h4"></path></symbol>
+<symbol id="grid" viewbox="0 0 24 24"><rect height="7" rx="2" width="7" x="3" y="3"></rect><rect height="7" rx="2" width="7" x="14" y="3"></rect><rect height="7" rx="2" width="7" x="3" y="14"></rect><rect height="7" rx="2" width="7" x="14" y="14"></rect></symbol>
+<symbol id="pause" viewbox="0 0 24 24"><path d="M8 5v14M16 5v14"></path></symbol>
+<symbol id="play" viewbox="0 0 24 24"><path d="m8 4 12 8-12 8Z"></path></symbol>
+<symbol id="zoom" viewbox="0 0 24 24"><circle cx="10" cy="10" r="6"></circle><path d="m15 15 5 5m-13-10h6m-3-3v6"></path></symbol>
+<symbol id="check" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="i-filter" viewbox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"></path></symbol>
+<symbol id="i-share" viewbox="0 0 24 24"><circle cx="18" cy="5" r="2.5"></circle><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="m8.2 10.8 7.6-4.4m-7.6 6.8 7.6 4.4"></path></symbol>
+<symbol id="i-link" viewbox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4l-1.1 1.1M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.1-1.1"></path></symbol>
+<symbol id="i-download" viewbox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"></path></symbol>
+</defs></svg>
+<a class="skip" href="#main">跳到主要内容</a>
+<header class="site-nav">
+<a aria-label="AI使用指南首页" class="wordmark" href="#home"><span class="brand-symbol"><img alt="" class="site-brand-icon" height="32" src="assets/site-brand-book.png" width="32"/></span><span>AI 使用指南</span></a>
+<nav aria-label="主要导航" id="navigation"><a class="active" href="#home">首页</a><a href="tutorials.html">教程</a><a class="nav-share" data-share-jump="" href="#share">分享网站 <svg aria-hidden="true" class="icon"><use href="#i-share"></use></svg></a></nav>
+<div class="nav-actions"><button aria-label="切换至深色主题" class="theme-toggle" data-theme-toggle="" type="button"></button><button aria-label="暂停动态效果" aria-pressed="false" class="motion-toggle icon-button" title="暂停动态效果"><svg class="icon"><use href="#pause"></use></svg></button><a class="nav-start" href="tutorials.html">开始探索 <svg class="icon"><use href="#arrow"></use></svg></a><button aria-controls="navigation" aria-expanded="false" aria-label="打开导航" class="menu-toggle icon-button"><svg class="icon"><use href="#menu"></use></svg></button></div>
+</header>
+<main id="main">
+<section aria-labelledby="hero-title" class="hero" id="home">
+<div aria-hidden="true" class="space"><div class="nebula nebula-violet"></div><div class="nebula nebula-cyan"></div><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><canvas id="stardust"></canvas><div class="horizon"></div></div>
+<div aria-hidden="true" class="brand-field">
+<div class="float-logo float-gpt"><div class="logo-face"><img alt="" class="mono" src="assets/openai.svg"/><span>ChatGPT</span></div></div>
+<div class="float-logo float-claude"><div class="logo-face"><img alt="" src="assets/claude-color.svg"/><span>Claude</span></div></div>
+<div class="float-logo float-gemini"><div class="logo-face"><img alt="" src="assets/gemini-color.svg"/><span>Gemini</span></div></div>
+<div class="float-logo float-grok"><div class="logo-face"><img alt="" class="mono" src="assets/grok.svg"/><span>Grok</span></div></div>
+<div class="float-logo float-muse"><div class="logo-face"><img alt="" src="assets/meta-color.svg"/><span>Muse</span></div></div>
+<div class="float-logo float-ollama"><div class="logo-face"><img alt="" class="mono" src="assets/ollama.svg"/><span>Ollama</span></div></div>
+</div>
+<div class="hero-stage">
+<div class="hero-panel">
+<div aria-hidden="true" class="panel-edge edge-left"></div><div aria-hidden="true" class="panel-edge edge-right"></div>
+<p class="hero-updated"><span aria-hidden="true" class="hero-updated-dot"></span>最新内容更新：<time datetime="2026-12-08">2026年12月8日</time></p>
+<h1 id="hero-title"><span class="title-ai">AI</span>使用指南<span aria-hidden="true" class="title-dot"></span></h1>
+<p class="hero-subtitle">从入门到精通</p>
+<p class="hero-copy">把复杂的开通过程，变成你能跟着完成的每一步。</p>
+<div class="hero-actions"><a class="primary-action" href="tutorials.html?guide=chatgpt">开始教程 <svg class="icon"><use href="#arrow"></use></svg></a>
+<a class="hero-evidence-link" href="tutorials.html">浏览全部教程 <svg class="icon"><use href="#arrow"></use></svg></a></div>
+<a class="resume-reading" hidden="" href="tutorials.html?guide=chatgpt" id="resume-reading"></a>
+<div aria-label="快捷教程" class="tutorial-dock hero-shortcuts" role="navigation">
+<a class="dock-link" href="claude-subscribe.html"><span aria-hidden="true" class="dock-icon"><img alt="" height="28" src="assets/claude-color.svg" width="28"/></span><span class="dock-text"><strong>Claude</strong><small>订阅教程</small></span><svg aria-hidden="true" class="icon shortcut-arrow"><use href="#arrow"></use></svg></a>
+<a class="dock-link" href="tutorials.html"><span aria-hidden="true" class="dock-icon more-icon"><svg class="icon"><use href="#grid"></use></svg></span><span class="dock-text"><strong>更多 AI</strong><small>探索指南</small></span><svg aria-hidden="true" class="icon shortcut-arrow"><use href="#arrow"></use></svg></a>
+</div>
+</div>
+</div>
+<div class="hero-foot"><span>免费教程 · 了解常见 AI 工具</span><a href="#share">向下探索 <svg class="icon"><use href="#down"></use></svg></a><a class="hero-share" data-share-jump="" href="#share">分享网站 <svg aria-hidden="true" class="icon"><use href="#i-share"></use></svg></a></div>
+</section>
+<section aria-labelledby="share-title" class="share-section section-shell" id="share">
+<div class="share-copy">
+<div class="eyebrow">分享本站</div>
+<h2 id="share-title">觉得有用，<br/><span>就转给需要的朋友。</span></h2>
+<p>所有教程都免费阅读。复制本站链接，或直接分享其中一篇教程。</p>
+<div class="share-actions"><button class="primary-action" data-share="site" type="button">分享本站 <svg class="icon"><use href="#i-share"></use></svg></button><button class="outline-button" data-copy-link="" type="button"><svg aria-hidden="true" class="icon"><use href="#i-link"></use></svg>复制网址</button></div>
+<div class="share-guides"><p>也可以只分享其中一篇</p><div class="share-guide-list">
+<button data-share="chatgpt" type="button"><img alt="" class="mono" height="18" src="assets/openai.svg" width="18"/>ChatGPT 开通</button>
+<button data-share="claude" type="button"><img alt="" height="18" src="assets/claude-color.svg" width="18"/>Claude 使用</button>
+
+
+
+
+</div></div>
+</div>
+<div class="share-stage">
+<figure aria-label="本站分享卡片：AI 使用指南" class="share-ticket">
+<div class="ticket-main">
+<p class="ticket-kicker"><span>FREE PASS</span>免费入场券</p>
+<p class="ticket-title"><b>AI</b>使用指南<i aria-hidden="true"></i></p>
+<p class="ticket-sub">从入门到精通</p>
+<div aria-hidden="true" class="ticket-stickers"><span><img alt="" class="ink" src="assets/openai.svg"/></span><span><img alt="" src="assets/claude-color.svg"/></span><span><img alt="" src="assets/gemini-color.svg"/></span><span><img alt="" class="ink" src="assets/grok.svg"/></span></div>
+<p class="ticket-foot">免费教程 · 跟着步骤自己完成</p>
+<span aria-hidden="true" class="ticket-stamp">全部<br/>免费</span>
+</div>
+<div class="ticket-stub">
+<button aria-label="复制本站链接" class="ticket-qr ticket-copy" data-copy-link="" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><use href="#i-link"></use></svg></button>
+<p>复制本站链接</p>
+<p class="ticket-url"></p>
+</div>
+</figure>
+</div>
+</section>
+</main>
+<footer class="footer section-shell"><a class="wordmark" href="#home"><span class="brand-symbol"><img alt="" class="site-brand-icon" height="32" src="assets/site-brand-book.png" width="32"/></span>AI 使用指南</a><p>免费分享开通方法，让好工具触手可及。</p><div><a href="#share">分享本站</a><a href="tutorials.html">全部教程 <svg class="icon"><use href="#arrow"></use></svg></a></div><small>本站为独立教程，与所展示品牌无官方关联。品牌标识仅用于服务识别。</small></footer>
+<p aria-live="polite" class="site-toast" id="site-toast" role="status"></p>
+</body></html>

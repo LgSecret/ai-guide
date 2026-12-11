@@ -1,25 +1,606 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Claude 订阅 · AI 使用指南</title>
-  <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="public-guide.css">
-</head>
-<body>
-  <header class="site-header">
-    <nav aria-label="主导航">
-      <a class="brand" href="index.html"><img src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a>
-      <a href="tutorials.html">教程</a>
-      <a href="index.html#share">分享网站</a>
-    </nav>
-  </header>
-  <main><article>
-<h1>Claude 订阅</h1>
-<section><h2>选择订阅入口</h2><p>在 Claude 官网登录自己的账号，打开套餐或账单页面，核对价格、续费周期和当地支持的付款方式。</p></section>
-<section><h2>核对账单</h2><p>如果通过移动应用商店订阅，可在相应商店的订阅管理页查看账单和续费设置。若官方要求验证身份，请从官方界面提交本人资料。</p></section>
-<p><a href="https://claude.ai/">Claude</a></p>
-</article></main>
-</body>
-</html>
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN"><head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#ffffff" name="theme-color"/><meta content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>Claude 订阅全流程指南（Google Play + KYC 实拍） · AI 使用指南</title><link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/site-brand-book.png">
+<link rel="apple-touch-icon" href="assets/site-brand-book.png"><script data-inline-theme="">
+/* Runs before styles so a returning theme (light / dark / mecha) never flashes. */
+(() => {
+  'use strict';
+  const THEME_KEY = 'ai-guide-theme';
+  const EGG_KEY = 'ai-guide-eggs-v1';
+  const TOTAL_EGGS = 30;
+  const root = document.documentElement;
+
+  function isMechaUnlocked() {
+    try {
+      const raw = localStorage.getItem(EGG_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return parsed?.unlocked === true || (Array.isArray(parsed?.found) && parsed.found.length >= TOTAL_EGGS);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function valid(value) {
+    if (value === 'dark') return 'dark';
+    if (value === 'mecha' && isMechaUnlocked()) return 'mecha';
+    return 'light';
+  }
+
+  const icons = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    dark: '<path d="M20.7 13A8.9 8.9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/>',
+    mecha: '<path d="M12 14 3.2 6.8 6 11.6 12 16.5 18 11.6 20.8 6.8Z"/><path d="M12 5v9M8.5 18h7"/>'
+  };
+
+  const labels = { light: '晴昼', dark: '星夜', mecha: 'RX-78' };
+
+  function updateButtons(theme) {
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.classList.add('theme-toggle');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      if (!button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', '切换外观主题，当前：' + labels[theme]);
+      button.title = '当前「' + labels[theme] + '」模式，点击展开三档主题滑块';
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[theme] + '</svg><span>' + labels[theme] + '</span>';
+    });
+  }
+
+  function apply(theme, persist) {
+    theme = valid(theme);
+    const prev = root.dataset.theme;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.content = theme === 'dark' ? '#080611' : (theme === 'mecha' ? '#eef2f7' : '#ffffff');
+    });
+    updateButtons(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+    document.dispatchEvent(new CustomEvent('guide:theme-change', { detail: { theme, prev } }));
+    return theme;
+  }
+
+  let initial = 'light';
+  try { initial = valid(localStorage.getItem(THEME_KEY)); } catch (_) {}
+  apply(initial, false);
+
+  const bind = () => {
+    updateButtons(valid(root.dataset.theme));
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.sliderBound === '1') return;
+        apply(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+      });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+  else bind();
+
+  window.addEventListener('storage', event => {
+    if (event.key === THEME_KEY || event.key === EGG_KEY || event.key === null) {
+      let stored = 'light';
+      try { stored = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+      apply(valid(stored), false);
+    }
+  });
+
+  window.__AI_GUIDE_THEME__ = {
+    get: () => valid(root.dataset.theme),
+    set: (next, persist = true) => apply(next, persist),
+    isMechaUnlocked,
+    refreshButtons: () => updateButtons(valid(root.dataset.theme)),
+  };
+})();
+
+</script><meta content="website" property="og:type"/><meta content="AI 使用指南" property="og:site_name"/><meta content="Claude Pro / Max 稳定订阅实操图解：涵盖 3-5 天养号、电脑端 Stripe 报错原因、AI 一键生成手机 FlClash 家宽 YAML 配置、同 IP 收验证邮件、Google Play 美区免税州绑卡（手机/电脑二选一）以及 Persona 中国护照 KYC 实拍过审与防封安全入口。" name="description"/><meta content="Claude 订阅全流程指南（Google Play + KYC 实拍）" property="og:title"/><meta content="绕开电脑端支付表单报错，用安卓 FlClash 同步家宽 + Google Play 美区免税州稳定开通 Claude Pro / Max，附 Persona 护照认证全图解。" property="og:description"/><link href="bundle-claude-subscribe-dfc5a0b06b98.css" rel="stylesheet"/>
+<script defer="" src="static-google-ultra-4deaf93a1384.js"></script>
+<script defer="" src="static-enhance-693700280c38.js?site=local"></script>
+<script defer="" src="static-easter-eggs-a665ab8e9bde.js"></script>
+<script defer="" src="static-motion-system-edef8b0b9ad2.js"></script>
+<link data-local-theme="" href="orange-theme.css" rel="stylesheet"/>
+<script defer="" src="site-navigation.js"></script><meta property="og:image" content="assets/site-brand-book.png">
+<meta property="og:image:width" content="96">
+<meta property="og:image:height" content="96">
+</head><body class="credits-page"><svg aria-hidden="true" class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="t-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+<symbol id="t-external" viewbox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path></symbol>
+<symbol id="t-check" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="t-card" viewbox="0 0 24 24"><rect height="14" rx="3" width="18" x="3" y="5"></rect><path d="M3 10h18M7 15h4"></path></symbol>
+<symbol id="t-book" viewbox="0 0 24 24"><path d="M12 5v16M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2Z"></path></symbol>
+<symbol id="t-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="t-copy" viewbox="0 0 24 24"><rect height="13" rx="2" width="12" x="8" y="8"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></symbol>
+<symbol id="t-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+</defs></svg><a class="skip-link" href="#main">跳到教程内容</a><header class="tutorial-header"><div class="header-inner">
+<a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt=""><span>AI 使用指南</span></a>
+<nav aria-label="主要导航" id="top-nav"><a href="index.html">首页</a><a aria-current="page" href="tutorials.html">教程</a><a data-share="site" href="index.html#share">分享网站</a></nav>
+<a class="back-home" href="index.html">返回首页 <svg class="icon"><use href="#t-arrow"></use></svg></a>
+<button aria-label="切换至深色主题" class="theme-toggle" data-theme-toggle="" type="button"></button>
+<button aria-controls="top-nav" aria-expanded="false" aria-label="打开导航" class="menu-toggle"><svg class="icon"><use href="#t-menu"></use></svg></button>
+</div></header>
+<main class="tutorial-wrap credits-guide cs-guide" data-check-key="claude-subscribe-checklist-v1" data-credits-reader="claude-subscribe-reading-v1" id="main">
+<section aria-labelledby="credits-title" class="credits-intro">
+<div>
+<h1 id="credits-title">Claude 订阅全流程指南</h1>
+<p><span>安卓 Google Play 内购</span><span aria-hidden="true"> · </span><span>FlClash 同步家宽 + 免税州绑卡 + 护照 KYC 实拍</span></p>
+</div>
+<button class="button secondary intro-share" data-share="claudesubscribe" type="button">分享教程 <svg aria-hidden="true" class="icon"><use href="#t-copy"></use></svg></button>
+</section>
+<div class="cs-return-bar" data-pp-from-claude="" hidden="">
+<span>你正在从 <strong>「Claude 教程概要」</strong> 查看订阅实操，看完可随时一键返回。</span>
+<a class="cs-return-btn" href="tutorials.html?guide=claude">← 返回 Claude 教程概要</a>
+</div>
+<nav aria-label="教程分类" class="topic-tabs topic-cabinet">
+<a class="topic-tile" data-topic="chatgpt" href="tutorials.html?guide=chatgpt"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">ChatGPT 开通</span></span></a>
+<a class="topic-tile" data-topic="apicredits" href="api-credits.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">API 额度领取</span></span></a>
+<a class="topic-tile" data-topic="payment" href="tutorials.html?guide=payment"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="15" rx="3" width="19" x="2.5" y="4.5"></rect><path d="M3 9h18M6.5 15h3M14 15h3.5"></path></svg></span><span class="topic-copy"><span class="topic-title">虚拟卡准备</span></span></a>
+<a class="topic-tile" data-topic="residential" href="residential-ip.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M12 12v5m-4-2 4 2 4-2"></path><circle cx="12" cy="11" r="1"></circle><circle cx="8" cy="15" r="1"></circle><circle cx="16" cy="15" r="1"></circle></svg></span><span class="topic-copy"><span class="topic-title">家宽 IP 配置</span></span></a>
+<a class="topic-tile" data-topic="passport" href="passport.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="19" rx="2.5" width="16" x="4" y="2.5"></rect><circle cx="12" cy="10.5" r="3.2"></circle><path d="M8.8 10.5h6.4M12 7.3a4.6 4.6 0 0 1 0 6.4M12 7.3a4.6 4.6 0 0 0 0 6.4M8.5 17h7"></path></svg></span><span class="topic-copy"><span class="topic-title">护照办理</span></span></a>
+<a class="topic-tile" data-topic="claude" href="tutorials.html?guide=claude"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 教程概要</span></span></a>
+<a aria-current="page" class="topic-tile" data-topic="claudesubscribe" href="claude-subscribe.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 订阅</span></span></a>
+<a class="topic-tile" data-topic="claudeguard" href="claude-network.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 固定 IP 保护</span></span></a>
+<a class="topic-tile" data-topic="geminiproxy" href="tutorials.html?guide=geminiproxy"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini 反代接入</span></span></a>
+<a class="topic-tile" data-topic="googleaccount" href="google-account.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">谷歌账号注册</span></span></a>
+<a class="topic-tile" data-topic="googleprojp" href="google-pro-jp.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Google AI Pro 日本学生订阅</span></span></a>
+<a class="topic-tile" data-topic="geministudentunlock" href="gemini-student-unlock.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">强制开启学生优惠</span></span></a>
+<a class="topic-tile" data-topic="sheeridstudentguide" href="sheerid-student-guide.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">SheerID 材料指南</span></span></a>
+<a class="topic-tile" data-topic="geminiblackfriday" href="gemini-black-friday.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini黑五半价订阅（已结束）</span></span></a>
+<a class="topic-tile" data-topic="googleultra" href="google-ultra.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">google 5×ultra低价区订阅（已失效）</span></span></a>
+<a class="topic-tile" data-topic="claudemigrate" href="tutorials.html?guide=claudemigrate"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="7" x="2" y="4"></rect><rect height="16" rx="2" width="7" x="15" y="4"></rect><path d="M7 12h10m-3-3 3 3-3 3"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 迁移到 Codex</span></span></a>
+<a class="topic-tile" data-topic="cockpit" href="tutorials.html?guide=cockpit"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/codex.svg"/></span><span class="topic-copy"><span class="topic-title">Codex 账号切换</span></span></a>
+<a class="topic-tile" data-topic="grokbot" href="tutorials.html?guide=grokbot"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok Bot <span class="topic-phrase">安装使用</span></span></span></a>
+<a class="topic-tile" data-topic="groktrial" href="grok-trial.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok <span class="topic-phrase">试用教程</span></span></span></a>
+<a class="topic-tile" data-topic="muse" href="tutorials.html?guide=muse"><span aria-hidden="true" class="topic-emblem"><svg class="topic-muse" viewbox="0 0 24 24"><path d="M3 14 8 5 6 18l9-12-2 13 8-10"></path></svg></span><span class="topic-copy"><span class="topic-title">Muse 注册使用</span></span></a>
+<a class="topic-tile" data-topic="more" href="tutorials.html?guide=more"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="7" rx="2" width="7" x="3" y="3"></rect><rect height="7" rx="2" width="7" x="14" y="3"></rect><rect height="7" rx="2" width="7" x="3" y="14"></rect><path d="M14 17.5h7M17.5 14v7"></path></svg></span><span class="topic-copy"><span class="topic-title">更多 AI 教程</span></span></a>
+</nav>
+<div class="credits-layout">
+<aside aria-label="教程步骤" class="credits-sidebar">
+<p class="credits-reading" id="credits-reading">正在阅读 1 / 7 · 阅读进度</p>
+<div class="credits-step-picker" hidden="">
+<label class="sr-only" for="credits-step-select">选择教程步骤</label>
+<select id="credits-step-select">
+<option value="cs-prep">01 养号前置与原理说明</option>
+<option value="cs-yaml">02 生成 FlClash 家宽配置</option>
+<option value="cs-flclash">03 手机导入并切换家宽</option>
+<option value="cs-install">04 安装登录与同 IP 收信</option>
+<option value="cs-pay">05 Play 绑定免税州卡片</option>
+<option value="cs-subscribe">06 发起订阅与结果分支</option>
+<option value="cs-kyc">07 KYC 护照认证与防封</option>
+</select>
+</div>
+<nav aria-label="Claude 订阅步骤目录"><ol>
+<li><a data-credits-step="cs-prep" href="#cs-prep"><span>01</span>养号前置与原理说明</a></li>
+<li><a data-credits-step="cs-yaml" href="#cs-yaml"><span>02</span>生成 FlClash 家宽配置</a></li>
+<li><a data-credits-step="cs-flclash" href="#cs-flclash"><span>03</span>手机导入并切换家宽</a></li>
+<li><a data-credits-step="cs-install" href="#cs-install"><span>04</span>安装登录与同 IP 收信</a></li>
+<li><a data-credits-step="cs-pay" href="#cs-pay"><span>05</span>Play 绑定免税州卡片</a></li>
+<li><a data-credits-step="cs-subscribe" href="#cs-subscribe"><span>06</span>发起订阅与结果分支</a></li>
+<li><a data-credits-step="cs-kyc" href="#cs-kyc"><span>07</span>KYC 护照认证与防封</a></li>
+</ol></nav>
+<p class="credits-storage" id="credits-storage">阅读位置保存在此浏览器</p>
+</aside>
+<div class="credits-body">
+<!-- STEP 01 -->
+<section aria-labelledby="cs-prep-title" class="credits-panel" data-credits-panel="" id="cs-prep" tabindex="-1">
+<h2 id="cs-prep-title">养号前置与原理说明</h2>
+<p>订阅 Claude 最稳妥的顺序是：<strong>先在电脑端用固定 IP 安全环境注册账号（推荐 Google 账号或 Outlook 邮箱）并正常轻度使用养号 3–5 天</strong>，再通过本教程在安卓手机走 <strong>Google Play</strong> 完成订阅。</p>
+<div aria-label="订阅核心信息一览" class="cs-facts-grid">
+<div class="cs-fact-card is-highlight">
+<span class="cs-fact-label">推荐渠道</span>
+<strong class="cs-fact-val">安卓 Google Play</strong>
+<span class="cs-fact-sub">跳过电脑端 Stripe 拦截</span>
+</div>
+<div class="cs-fact-card">
+<span class="cs-fact-label">前置养号</span>
+<strong class="cs-fact-val">3 – 5 天</strong>
+<span class="cs-fact-sub">固定 IP 注册后先轻度对话</span>
+</div>
+<div class="cs-fact-card">
+<span class="cs-fact-label">实测套餐</span>
+<strong class="cs-fact-val">Pro &amp; Max</strong>
+<span class="cs-fact-sub">均实测畅通（Ultra 暂未测）</span>
+</div>
+<div class="cs-fact-card">
+<span class="cs-fact-label">KYC 兜底</span>
+<strong class="cs-fact-val">中国普通护照</strong>
+<span class="cs-fact-sub">国家选 China，2 分钟过审</span>
+</div>
+</div>
+<aside aria-label="为什么电脑端无法直接付款" class="cs-alert-box">
+<h3><span class="cs-badge">原理解析</span>为什么电脑端用 Webshare 容易报 Failed to load the payment form？</h3>
+<ul>
+<li><strong>Stripe 付款表单与风控拦截：</strong>Claude 网页端结账页加载的是 <strong>Stripe 嵌入式组件与 Stripe Radar 实时风控</strong>。电脑端走「机场 → Webshare 静态住宅代理（链式代理）」直连时，部分 Webshare 出口段在 Stripe 风控库里风险分偏高，或经链式转发访问 Stripe 多个风控子域时被中断超时，就会直接出现下图的 <code>Failed to load the payment form. Refresh and try again.</code>。</li>
+<li><strong>网页直付对卡段（BIN）要求更严：</strong>即使加载出表单，网页 Stripe 直收也比应用商店更容易拒付常规虚拟卡。</li>
+<li><strong>为什么换安卓 Google Play 更稳：</strong>走 Google Play 应用内订阅时，<strong>收单与绑卡由 Google Payments 接管</strong>，彻底绕开网页端 Stripe 表单加载；只要用 <code>FlClash</code> 让手机与电脑共用同一条家宽出口，扣款和账号通过率都会高很多。</li>
+</ul>
+</aside>
+<figure class="credits-figure cs-single-shot">
+<a class="credits-image-link" data-credits-image="电脑端网页订阅常见报错" href="assets/claude-subscribe/01-web-payment-error-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="电脑端 Claude 升级 Pro 页面红色提示 Failed to load the payment form. Refresh and try again." decoding="async" height="576" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 560px" src="assets/claude-subscribe/01-web-payment-error-sm.webp" srcset="assets/claude-subscribe/01-web-payment-error-sm.webp 640w, assets/claude-subscribe/01-web-payment-error-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">报错示例</span>电脑端通过 Webshare 链式代理直连网页付款时，常见 Stripe 表单加载失败报错；遇到此提示直接按本教程改走手机 Google Play 订阅。</figcaption>
+</figure>
+<h3>开始订阅前核对清单（可逐项勾选，自动保存在本地）</h3>
+<ul class="cs-checklist">
+<li>
+<label>
+<input data-pp-check="ip-guard" type="checkbox"/>
+<span class="cs-check-body">
+<strong>已完成「Claude 固定 IP 保护」并注册好账号（养号 3–5 天）</strong>
+<span class="cs-check-desc">推荐使用 Google 账号或 Outlook 邮箱在隔离浏览器中注册并轻度对话 3–5 天，不要刚注册完马上付费。</span>
+</span>
+</label>
+</li>
+<li>
+<label>
+<input data-pp-check="flclash" type="checkbox"/>
+<span class="cs-check-body">
+<strong>安卓手机已安装 FlClash 和 Google Play 商店</strong>
+<span class="cs-check-desc">手机需能正常打开 Google Play，且已登录与准备绑卡一致的谷歌账号。</span>
+</span>
+</label>
+</li>
+<li>
+<label>
+<input data-pp-check="card" type="checkbox"/>
+<span class="cs-check-body">
+<strong>备好可用海外银行卡 / 虚拟卡（余额充足）</strong>
+<span class="cs-check-desc">Pro 套餐为 US$20/月，建议卡内多留 2–3 美元余量应对预授权；没有卡可先看本站「虚拟卡准备」教程。</span>
+</span>
+</label>
+</li>
+<li>
+<label>
+<input data-pp-check="passport" type="checkbox"/>
+<span class="cs-check-body">
+<strong>（推荐兜底）手边备好本人有效中国普通护照</strong>
+<span class="cs-check-desc">部分账号付费后会弹出 Persona 身份验证（KYC），有本人实体护照 2 分钟即可过审；还没办的同学可先看「护照办理」教程。</span>
+</span>
+</label>
+</li>
+</ul>
+<div class="cs-action-row">
+<a class="cs-link-btn" href="claude-network.html">前置：Claude 固定 IP 保护 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="cs-link-btn" href="residential-ip.html">前置：家宽 IP 配置 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="cs-link-btn" href="tutorials.html?guide=payment">前置：虚拟卡准备 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="cs-link-btn" href="passport.html?from=claude">兜底：护照办理教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+</section>
+<!-- STEP 02 -->
+<section aria-labelledby="cs-yaml-title" class="credits-panel" data-credits-panel="" id="cs-yaml" tabindex="-1">
+<h2 id="cs-yaml-title">让 AI Agent 生成手机 FlClash 家宽配置</h2>
+<p>为了让安卓手机上的 Claude 与你电脑端使用<strong>完全相同的家宽出口 IP</strong>，我们需要把电脑上已经跑通的「机场入口节点 → SOCKS5 家宽出口」链式代理导出为一份 <code>FlClash</code> 专用的 <code>.yaml</code> 配置文件。</p>
+<p>不用手写 YAML——直接把下面这段提示词复制发给你电脑上的 AI Agent（如 Codex / Claude Code / Antigravity 等），它会自动只读检查你电脑的 Clash 配置、用 <code>dialer-proxy</code> 组好链式代理、调用 Mihomo 实测出口并保存到【下载】目录：</p>
+<div class="cs-prompt-card">
+<div class="cs-prompt-head">
+<strong>发给 AI Agent 的 FlClash 配置生成提示词</strong>
+<button class="cs-copy-btn" data-copy-target="#cs-flclash-prompt" type="button">一键复制提示词</button>
+</div>
+<pre class="cs-prompt-body" id="cs-flclash-prompt">我电脑上用的是 Clash，安卓手机上装了 FlClash。我想在手机上使用「机场入口节点 → SOCKS5 家宽出口」这条链路。请帮我生成一份能直接导入 FlClash 的 YAML 文件。
+
+1. 只读检查电脑上正在使用的 Clash 配置。优先复用已经跑通的机场入口和家宽出口。如果还没配置好，先告诉我缺哪些信息，以及需要我确认哪个入口节点。
+2. 用 dialer-proxy 将每个家宽出口绑定到对应的机场节点。创建【家宽代理组】，把我想在手机上使用的家宽出口放进去，方便切换。
+3. 使用规则模式，设置 MATCH,家宽代理组。把链路所需节点写进同一份 YAML，并保存到电脑的【下载】目录。账号、密码和订阅链接通过本地文件处理，聊天里只显示脱敏信息。
+4. 如果本机有 Mihomo，请校验 YAML，并用独立测试实例尝试核对每条链路的公网出口。把实测结果和待验证的项目写清楚。
+5. 最后给我文件路径，以及在安卓 FlClash 上导入、切换家宽和检查公网 IP 的步骤。</pre>
+</div>
+<figure class="credits-figure cs-wide-shot">
+<a class="credits-image-link" data-credits-image="AI Agent 生成并实测 FlClash 配置完成示例" href="assets/claude-subscribe/02-agent-yaml-done-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="AI Agent 回复已生成安卓 FlClash-日美家宽.yaml 配置，通过 Mihomo 实测日美两条家宽出口并附导入说明" decoding="async" height="455" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 700px" src="assets/claude-subscribe/02-agent-yaml-done-sm.webp" srcset="assets/claude-subscribe/02-agent-yaml-done-sm.webp 640w, assets/claude-subscribe/02-agent-yaml-done-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 1</span>Agent 跑完后会给出下载目录里的 .yaml 文件路径与脱敏后的实测出口 IP；文件内含节点凭据，用 USB 数据线或自有设备局域网传到安卓手机即可，勿上传公共网盘。</figcaption>
+</figure>
+</section>
+<!-- STEP 03 -->
+<section aria-labelledby="cs-flclash-title" class="credits-panel" data-credits-panel="" id="cs-flclash" tabindex="-1">
+<h2 id="cs-flclash-title">在手机导入 FlClash 并切换到对应家宽</h2>
+<p>把电脑下载目录生成的 <code>.yaml</code> 文件传到安卓手机本地文件后，按以下 3 步完成导入并开启连接：</p>
+<ol>
+<li>打开安卓手机上的 <strong>FlClash</strong>，确认仪表盘的出站模式为 <strong>「规则」</strong>，点击底部红框 <strong>「配置」</strong>。</li>
+<li>点击页面中的 <strong>「+」添加配置</strong> → 选择红框 <strong>「文件 · 直接上传配置文件」</strong>，选中刚才传到手机的 <code>.yaml</code> 文件并点击启用。</li>
+<li>回到仪表盘点右下角三角形按钮启动连接（首次使用按系统提示允许 VPN）；随后切到底部 <strong>「代理」→「家宽代理组」</strong>，选中与你电脑注册 Claude 时一致的<strong>美国家宽出口（Socks5）</strong>，打开手机浏览器查一下公网 IP 确认出口一致即可。</li>
+</ol>
+<div class="cs-shot-trio">
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="FlClash 仪表盘点击配置" href="assets/claude-subscribe/03-flclash-config-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="FlClash 仪表盘界面，出站模式为规则，底部红框标出配置入口" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 260px" src="assets/claude-subscribe/03-flclash-config-sm.webp" srcset="assets/claude-subscribe/03-flclash-config-sm.webp 480w, assets/claude-subscribe/03-flclash-config-full.webp 516w" width="516"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 2</span>打开 FlClash，确认出站模式为「规则」，点击底部红框「配置」。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="FlClash 添加配置选择文件导入" href="assets/claude-subscribe/04-flclash-import-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="FlClash 添加配置界面，红框标出文件直接上传配置文件选项" decoding="async" height="913" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 260px" src="assets/claude-subscribe/04-flclash-import-sm.webp" srcset="assets/claude-subscribe/04-flclash-import-sm.webp 640w, assets/claude-subscribe/04-flclash-import-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 3</span>点击添加配置后，选择红框「文件」导入手机里的 .yaml 文件并启用。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="FlClash 代理组切换美国家宽出口" href="assets/claude-subscribe/05-flclash-proxy-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="FlClash 代理页面家宽代理组中，红框选中美国家宽出口 Socks5 节点" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 260px" src="assets/claude-subscribe/05-flclash-proxy-sm.webp" srcset="assets/claude-subscribe/05-flclash-proxy-sm.webp 480w, assets/claude-subscribe/05-flclash-proxy-full.webp 505w" width="505"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 4</span>启动连接后在「代理 → 家宽代理组」选中与你电脑一致的美国家宽出口。</figcaption>
+</figure>
+</div>
+</section>
+<!-- STEP 04 -->
+<section aria-labelledby="cs-install-title" class="credits-panel" data-credits-panel="" id="cs-install" tabindex="-1">
+<h2 id="cs-install-title">安装 Claude App 并用同 IP 查收验证邮件</h2>
+<p>确保手机 <strong>FlClash 美国家宽出口已处于连接状态</strong>，打开手机 Google Play 商店搜索 <code>claude</code>，认准官方开发者 <strong>Claude by Anthropic</strong> 下载安装。</p>
+<div class="cs-install-duo">
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Google Play 下载 Claude by Anthropic" href="assets/claude-subscribe/06-play-install-claude-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Play 搜索 claude 显示官方应用 Claude by Anthropic 正在下载" decoding="async" height="440" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 440px" src="assets/claude-subscribe/06-play-install-claude-sm.webp" srcset="assets/claude-subscribe/06-play-install-claude-sm.webp 640w, assets/claude-subscribe/06-play-install-claude-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 5</span>认准蓝色官方盾牌标识的「Claude by Anthropic」点击安装。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="手机桌面 Claude 应用图标" href="assets/claude-subscribe/07-claude-app-icon-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="安卓手机桌面已安装完成的 Claude 官方图标" decoding="async" height="329" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 240px" src="assets/claude-subscribe/07-claude-app-icon-sm.webp" srcset="assets/claude-subscribe/07-claude-app-icon-full.webp 279w" width="279"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 6</span>安装完成后打开桌面 Claude App。</figcaption>
+</figure>
+</div>
+<aside aria-label="同 IP 收取验证邮件防封提醒" class="cs-alert-box is-danger">
+<h3><span class="cs-badge is-coral">核心防封要点</span>收登录验证邮件时，必须用电脑端固定 IP 隔离浏览器！</h3>
+<p>在手机 Claude App 输入邮箱登录时，页面会提示 <strong>「查看您的电子邮箱以完成登录」</strong>。此时<strong>切勿用手机自带邮件 App 直连或普通未代理浏览器打开这封验证邮件</strong>——请直接在电脑端打开 <a href="claude-network.html"><strong>「固定 IP 保护」教程里的隔离浏览器</strong></a> 登录邮箱收取验证码或点击登录链接。</p>
+<p><strong>原因：</strong>Anthropic 会在邮箱验证环节比对<strong>收信点击端 IP</strong> 与<strong>手机发起登录端 IP</strong> 是否一致；两边同时走同一条家宽出口，才能避免登录瞬间触发异常风控。</p>
+</aside>
+<figure class="credits-figure cs-compact-shot">
+<a class="credits-image-link" data-credits-image="Claude 查看电子邮箱以完成登录界面" href="assets/claude-subscribe/08-claude-email-verify-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Claude App 界面提示查看您的电子邮箱以完成登录，邮件已发送至注册邮箱" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 400px" src="assets/claude-subscribe/08-claude-email-verify-sm.webp" srcset="assets/claude-subscribe/08-claude-email-verify-sm.webp 480w, assets/claude-subscribe/08-claude-email-verify-full.webp 965w" width="965"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 7</span>看到此界面后，用电脑端同家宽 IP 的隔离浏览器登录对应邮箱查收验证码 / 登录链接，再回到手机完成登录。</figcaption>
+</figure>
+</section>
+<!-- STEP 05 -->
+<section aria-labelledby="cs-pay-title" class="credits-panel" data-credits-panel="" id="cs-pay" tabindex="-1">
+<h2 id="cs-pay-title">为 Google Play 绑定美区免税州银行卡（二选一）</h2>
+<p>登录好 Claude 之后，先去给 Google Play 绑定一张<strong>账单地址为美国免税州</strong>的银行卡（没有海外实体卡可以直接使用本站 <a href="tutorials.html?guide=payment"><strong>虚拟卡准备教程</strong></a> 里的卡片）。手机端和电脑端任选其一即可，<strong>推荐直接在手机端操作更直观</strong>：</p>
+<div aria-label="选择绑卡方式" class="cs-method-tabs" data-cs-tab-group="" role="tablist">
+<button aria-selected="true" class="cs-method-tab is-active" data-cs-tab="mobile" role="tab" type="button">
+<span class="cs-method-tab-top">
+<strong>方式一：安卓手机 Play 商店绑卡</strong>
+<span class="cs-method-pill">推荐</span>
+</span>
+<span class="cs-tab-sub">直接在手机 Play 商店内完成添卡，顺手直接回到 Claude 扣款。</span>
+</button>
+<button aria-selected="false" class="cs-method-tab" data-cs-tab="desktop" role="tab" type="button">
+<span class="cs-method-tab-top">
+<strong>方式二：电脑端 Google 付款中心绑卡</strong>
+<span class="cs-method-pill">payments.google.com</span>
+</span>
+<span class="cs-tab-sub">适合顺便核对或修改 Google 付款资料国家与免税州地址。</span>
+</button>
+</div>
+<!-- 方式一：手机端（默认显示） -->
+<div class="cs-pane" data-cs-pane="mobile">
+<ol>
+<li>打开安卓手机上的 <strong>Google Play 商店</strong>，点击右上角红框中的<strong>头像</strong>（确保是你准备扣款的谷歌账号）。</li>
+<li>在弹出菜单中点击红框 <strong>「付款和订阅」</strong>。</li>
+<li>点击红框 <strong>「支付方式」</strong> → 选择<strong>「添加信用卡或借记卡」</strong>，输入你的海外卡 / 虚拟卡信息。</li>
+<li><strong>国家/地区选美国（United States），账单地址务必填写美国免税州</strong>（如特拉华州 DE、俄勒冈州 OR、蒙大拿州 MT、新罕布什尔州 NH、阿拉斯加州 AK，避免额外扣取州消费税）。</li>
+</ol>
+<div class="cs-action-row">
+<a class="cs-link-btn is-butter" href="https://addressmock.com/tax-free-address" rel="noopener noreferrer" target="_blank">打开美国免税州地址生成器 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+<a class="cs-link-btn" href="tutorials.html?guide=payment">没有海外卡？看虚拟卡准备教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+<div class="cs-shot-trio">
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Play 商店点击右上角头像" href="assets/claude-subscribe/11-play-avatar-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Play 商店首页右上角红框标出谷歌账号头像" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 260px" src="assets/claude-subscribe/11-play-avatar-sm.webp" srcset="assets/claude-subscribe/11-play-avatar-sm.webp 480w, assets/claude-subscribe/11-play-avatar-full.webp 504w" width="504"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 8</span>打开 Play 商店，点击右上角红框头像。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="点击付款和订阅" href="assets/claude-subscribe/12-play-payments-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Play 账号菜单中红框标出付款和订阅" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 260px" src="assets/claude-subscribe/12-play-payments-sm.webp" srcset="assets/claude-subscribe/12-play-payments-sm.webp 480w, assets/claude-subscribe/12-play-payments-full.webp 545w" width="545"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 9</span>点击红框「付款和订阅」。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="点击支付方式添加银行卡" href="assets/claude-subscribe/13-play-methods-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Play 付款和订阅页面红框标出支付方式" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 260px" src="assets/claude-subscribe/13-play-methods-sm.webp" srcset="assets/claude-subscribe/13-play-methods-sm.webp 480w, assets/claude-subscribe/13-play-methods-full.webp 935w" width="935"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 10</span>点进「支付方式」添加银行卡，地址务必填美国免税州。</figcaption>
+</figure>
+</div>
+</div>
+<!-- 方式二：电脑端 -->
+<div class="cs-pane" data-cs-pane="desktop" hidden="">
+<ol>
+<li>打开 <strong>Google 付款中心</strong>（<code>https://payments.google.com/</code>），确认右上角登录的是你的美区谷歌账号。</li>
+<li>进入「设置 / 付款资料（Payments profile）」，确认 <code>COUNTRY/REGION</code> 显示为 <strong>United States (US)</strong>，并将 <code>ADDRESS</code> 填写为<strong>美国免税州地址</strong>（例如下图俄勒冈州 OR 97103）。</li>
+<li>切换到顶部的 <strong>「付款方式」</strong> 选项卡，点击添加银行卡并填入你的海外卡或本站教程里的虚拟卡信息，保存即可同步到手机 Play 商店。</li>
+</ol>
+<div class="cs-action-row">
+<a class="cs-link-btn is-primary" href="https://payments.google.com/" rel="noopener noreferrer" target="_blank">打开 Google 付款中心 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+<a class="cs-link-btn is-butter" href="https://addressmock.com/tax-free-address" rel="noopener noreferrer" target="_blank">打开美国免税州地址生成器 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+<a class="cs-link-btn" href="tutorials.html?guide=payment">没有海外卡？看虚拟卡准备教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+<figure class="credits-figure cs-compact-shot">
+<a class="credits-image-link" data-credits-image="Google 付款中心美区免税州资料示例" href="assets/claude-subscribe/09-payments-us-profile-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Payments 资料页显示 United States (US)、Individual 与俄勒冈州 Astoria OR 97103 免税州地址" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 400px" src="assets/claude-subscribe/09-payments-us-profile-sm.webp" srcset="assets/claude-subscribe/09-payments-us-profile-sm.webp 480w, assets/claude-subscribe/09-payments-us-profile-full.webp 618w" width="618"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">电脑端示例</span>核对 COUNTRY/REGION 为 United States (US)，且 ADDRESS 为美国五个免税州之一（图中示例为俄勒冈州 OR）。</figcaption>
+</figure>
+</div>
+<h3>没有美国免税州地址？用在线生成器一键获取</h3>
+<p>打开 <a href="https://addressmock.com/tax-free-address" rel="noopener noreferrer" target="_blank">https://addressmock.com/tax-free-address</a>，它固定在 <strong>AK、DE、MT、NH、OR</strong> 五个美国免税州内随机生成合规格式的街道、城市、州缩写与邮编，点击右侧图标即可直接复制英文内容粘贴进账单地址栏：</p>
+<figure class="credits-figure cs-wide-shot">
+<a class="credits-image-link" data-credits-image="美国免税州地址生成器界面" href="assets/claude-subscribe/10-tax-free-generator-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="美国免税州地址生成器页面，展示 AK DE MT NH OR 五州取样与 Delaware DE 19734 示例地址" decoding="async" height="741" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 700px" src="assets/claude-subscribe/10-tax-free-generator-sm.webp" srcset="assets/claude-subscribe/10-tax-free-generator-sm.webp 640w, assets/claude-subscribe/10-tax-free-generator-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">免税州工具</span>点击「生成地址」即可得到一套完整的美国免税州英文账单地址与邮编，复制填入 Google 付款地址即可免扣州税。</figcaption>
+</figure>
+</section>
+<!-- STEP 06 -->
+<section aria-labelledby="cs-subscribe-title" class="credits-panel" data-credits-panel="" id="cs-subscribe" tabindex="-1">
+<h2 id="cs-subscribe-title">返回 Claude 发起订阅与结果分支</h2>
+<p>绑好美区免税州卡片后，回到安卓手机上的 <strong>Claude App</strong>（保持 FlClash 美国家宽全程开启）：</p>
+<ol>
+<li>在 Claude 对话主页点击左上角红框的<strong>菜单栏图标</strong>。</li>
+<li>在展开的侧边栏里，点击左下角红框中的<strong>个人头像</strong>进入账号设置，选择升级订阅套餐。<strong>Pro（US$20/月）与 Max 套餐均已实测订阅畅通</strong>（Ultra 套餐暂未测试）。</li>
+<li>页面底部会自动拉起 <strong>Google Play 订阅确认弹窗</strong>，核对套餐名称、金额（如 <code>US$20.00/month</code>）与刚才绑定的付款卡片，点击底部蓝色 <strong>「订阅」</strong> 完成扣款。</li>
+<li>扣款成功后会提示订阅成功，在 Google Play 的「订阅」页面也能看到 <strong>Claude Pro Subscription</strong> 已处于「活跃」状态。</li>
+</ol>
+<div class="cs-shot-grid">
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Claude App 点击左上角菜单栏" href="assets/claude-subscribe/14-claude-menu-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Claude 手机端主界面，左上角红框标出侧边菜单按钮" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 360px" src="assets/claude-subscribe/14-claude-menu-sm.webp" srcset="assets/claude-subscribe/14-claude-menu-sm.webp 480w, assets/claude-subscribe/14-claude-menu-full.webp 520w" width="520"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 11</span>返回 Claude App 主页，点击左上角红框菜单栏。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Claude 侧边栏点击左下角头像" href="assets/claude-subscribe/15-claude-avatar-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Claude 手机端侧边栏展开界面，左下角红框标出用户头像" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 360px" src="assets/claude-subscribe/15-claude-avatar-sm.webp" srcset="assets/claude-subscribe/15-claude-avatar-sm.webp 480w, assets/claude-subscribe/15-claude-avatar-full.webp 504w" width="504"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 12</span>点击左下角红框头像进入设置并选择升级 Pro 或 Max 套餐。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Google Play 订阅确认弹窗" href="assets/claude-subscribe/16-play-subscribe-sheet-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Play 底部弹出 Claude Pro Subscription US$20.00/month 确认卡片与蓝色订阅按钮" decoding="async" height="1011" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 360px" src="assets/claude-subscribe/16-play-subscribe-sheet-sm.webp" srcset="assets/claude-subscribe/16-play-subscribe-sheet-sm.webp 480w, assets/claude-subscribe/16-play-subscribe-sheet-full.webp 492w" width="492"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 13</span>核对价格与付款方式，点击底部蓝色「订阅」按钮完成支付。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Google Play 显示 Claude 订阅活跃" href="assets/claude-subscribe/17-play-subscribe-active-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Play 订阅管理页显示活跃的 Claude by Anthropic Pro Subscription" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 360px" src="assets/claude-subscribe/17-play-subscribe-active-sm.webp" srcset="assets/claude-subscribe/17-play-subscribe-active-sm.webp 480w, assets/claude-subscribe/17-play-subscribe-active-full.webp 679w" width="679"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 14</span>扣款完成后在 Play「订阅」里可以看到已变为活跃状态。</figcaption>
+</figure>
+</div>
+<h3>订阅完成后会出现以下两种情况：</h3>
+<div class="cs-branch-grid">
+<div class="cs-branch-card">
+<div>
+<h3><span class="cs-badge is-mint">情况 A</span>没有跳验证，直接生效</h3>
+<p>运气很不错！订阅已立即激活，你可以直接跳过护照验证，前往第 7 步最底部核对<strong>「电脑端安全入口使用守则」</strong>后即可愉快开用。</p>
+</div>
+<a class="cs-link-btn" data-ga-go-step="cs-kyc" href="#cs-kyc">查看防封安全启动提醒 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+<div class="cs-branch-card is-kyc">
+<div>
+<h3><span class="cs-badge">情况 B</span>弹出「等待验证 / KYC」</h3>
+<p>完全不用慌，这属于正常例行核验。拿出按本站护照教程办好的本人普通护照，进入第 7 步跟着实拍图 2 分钟即可认证通过。</p>
+</div>
+<button class="cs-link-btn is-primary" data-ga-go-step="cs-kyc" type="button">进入第 07 步：护照 KYC 认证 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></button>
+</div>
+</div>
+</section>
+<!-- STEP 07 -->
+<section aria-labelledby="cs-kyc-title" class="credits-panel" data-credits-panel="" id="cs-kyc" tabindex="-1">
+<h2 id="cs-kyc-title">触发 KYC 护照认证与日常防封使用</h2>
+<p>如果付款后弹出「等待验证 · 身份验证通过后，您的订阅将会激活」，使用本人有效的<strong>中国普通护照原件</strong>走完 Persona 实名流程即可立刻激活订阅。</p>
+<div class="cs-related-bar">
+<p><strong>还没有中国普通护照？</strong>先花 1 分钟看本站全国通办图解，微信「移民局 12367」预约 + 120 元工本费，约 7 个工作日拿证。</p>
+<a class="cs-link-btn is-butter" href="passport.html?from=claude">查看普通护照办理教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+<h3>一、Persona 护照与人脸活体认证 6 步实拍</h3>
+<ol>
+<li>看到「等待验证」提示页，点击红框中的黑色 <strong>「继续验证」</strong> 按钮进入 Persona。</li>
+<li><strong>最容易踩坑的一步：</strong>在 <code>What country is your government ID from?</code> 页面，<strong>务必把下拉框里的国家改成 <code>China</code>（中国）</strong>，千万不要默认留在 <code>United States</code>，选好后再点 <strong>Select</strong>！</li>
+<li>进入 <code>Government ID</code> 拍摄提示页，点击下方黑色<strong>相机图标</strong>按钮。</li>
+<li><strong>拍摄护照要点：</strong>将中国普通护照个人信息页<strong>平铺放稳</strong>在光线均匀、无反光的桌面，确保四角完整、照片与底部机读码文字清晰后再上传。</li>
+<li><strong>人脸活体识别：</strong>进入 <code>Let's make sure you're you</code> 页面，<strong>务必摘掉眼镜</strong>，点击红框 <strong>Get started</strong>，按画面引导正对镜头并缓慢向左、向右转头完成采集。</li>
+<li>出现 <strong><code>Congratulations, you're done!</code></strong> 点击 <strong>Done</strong>，即完成身份核验，订阅随之激活！</li>
+</ol>
+<div class="cs-shot-grid">
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="等待验证点击继续验证" href="assets/claude-subscribe/18-kyc-wait-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Claude 等待验证弹窗，红框标出黑色继续验证按钮" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 360px" src="assets/claude-subscribe/18-kyc-wait-sm.webp" srcset="assets/claude-subscribe/18-kyc-wait-sm.webp 480w, assets/claude-subscribe/18-kyc-wait-full.webp 924w" width="924"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 15</span>弹出等待验证提示时，点击红框「继续验证」。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Persona 证件签发国家务必选择 China" href="assets/claude-subscribe/19-kyc-country-china-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Persona 证件国家选择页面，红框标出下拉框已选为 China（中国）" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 360px" src="assets/claude-subscribe/19-kyc-country-china-sm.webp" srcset="assets/claude-subscribe/19-kyc-country-china-sm.webp 480w, assets/claude-subscribe/19-kyc-country-china-full.webp 589w" width="589"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 16 · 重点</span>国家下拉框默认可能是 United States，务必手动改成「China（中国）」再点 Select！</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Government ID 点击相机图标" href="assets/claude-subscribe/20-kyc-id-start-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Persona Government ID 页面，下方为黑色相机拍摄按钮" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 360px" src="assets/claude-subscribe/20-kyc-id-start-sm.webp" srcset="assets/claude-subscribe/20-kyc-id-start-sm.webp 480w, assets/claude-subscribe/20-kyc-id-start-full.webp 666w" width="666"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 17</span>进入证件拍摄引导页，点击下方黑色相机图标开始拍护照。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="护照平铺在取景框内示意（隐私已遮挡）" href="assets/claude-subscribe/21-kyc-passport-frame-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Persona 护照拍摄取景框界面，护照平铺对齐取景框且敏感信息已完全打码遮挡" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 360px" src="assets/claude-subscribe/21-kyc-passport-frame-sm.webp" srcset="assets/claude-subscribe/21-kyc-passport-frame-sm.webp 480w, assets/claude-subscribe/21-kyc-passport-frame-full.webp 534w" width="534"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 18</span>将护照个人信息页放平、对齐白框、光线清晰无反光再确认上传（图中敏感信息已做遮挡）。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Persona 人脸活体识别界面" href="assets/claude-subscribe/22-kyc-face-start-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Persona Let us make sure you are you 界面，红框标出 Get started 按钮" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 360px" src="assets/claude-subscribe/22-kyc-face-start-sm.webp" srcset="assets/claude-subscribe/22-kyc-face-start-sm.webp 480w, assets/claude-subscribe/22-kyc-face-start-full.webp 569w" width="569"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 19</span>人脸识别前请先摘掉眼镜，点击红框「Get started」按引导缓慢左右转头。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Persona 身份验证通过完成页" href="assets/claude-subscribe/23-kyc-done-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Persona 页面显示 Congratulations, you are done! 与黑色 Done 按钮" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 360px" src="assets/claude-subscribe/23-kyc-done-sm.webp" srcset="assets/claude-subscribe/23-kyc-done-sm.webp 480w, assets/claude-subscribe/23-kyc-done-full.webp 645w" width="645"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 20</span>看到「Congratulations, you're done!」点击 Done 即验证通过，订阅正式激活。</figcaption>
+</figure>
+</div>
+<aside aria-label="身份验证提示" class="cs-related-bar">
+<p><strong>推荐使用本人护照。</strong>如果真急着用，护照还没办下来，可以尝试代认证。</p>
+<a class="cs-link-btn" href="https://www.16688.com.cn/shop/S906146" rel="noopener noreferrer" target="_blank">查看代认证店铺 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+</aside>
+<aside aria-label="日常防封安全入口提醒" class="cs-alert-box is-danger">
+<h3><span class="cs-badge is-coral">防封必读</span>日常使用务必从「固定 IP 安全入口」启动！</h3>
+<p>订阅和认证全部完成后，回到电脑端日常使用 Claude 网页版、桌面端或 Claude Code 时，<strong>一定要通过 <a href="claude-network.html">「Claude 固定 IP 保护」</a> 教程建立的安全快捷方式启动</strong>（见下图桌面入口），切勿直接用普通浏览器裸连或切换杂乱机场节点，否则 IP 频繁变动极易触发封号！</p>
+</aside>
+<figure class="credits-figure cs-single-shot">
+<a class="credits-image-link" data-credits-image="Windows 桌面 Claude 安全联网与隐私浏览器入口" href="assets/claude-subscribe/24-desktop-safe-entry-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Windows 桌面展示 Claude 安全联网、Claude 网页安全环境、Claude Code 安全联网、Claude 运行环境面板与 Claude Brave 隐私入口图标" decoding="async" height="162" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 560px" src="assets/claude-subscribe/24-desktop-safe-entry-sm.webp" srcset="assets/claude-subscribe/24-desktop-safe-entry-full.webp 581w" width="581"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 21 · 安全入口</span>日常打开 Claude 请始终从固定 IP 保护教程生成的安全快捷方式启动，确保出口 IP 长期恒定。</figcaption>
+</figure>
+<figure class="credits-figure cs-wide-shot">
+<a class="credits-image-link" data-credits-image="Claude 桌面端 Pro 已激活正常使用界面" href="assets/claude-subscribe/25-desktop-pro-ready-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Claude 桌面端已显示 Pro 标识，主界面可正常选择 Opus 5.5 开始对话" decoding="async" height="685" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 700px" src="assets/claude-subscribe/25-desktop-pro-ready-sm.webp" srcset="assets/claude-subscribe/25-desktop-pro-ready-sm.webp 640w, assets/claude-subscribe/25-desktop-pro-ready-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="cs-step-tag">图 22 · 完工</span>左下角已显示 Pro 身份，进入安全环境即可流畅使用 Claude 网页、桌面端与 Claude Code。</figcaption>
+</figure>
+<div class="credits-actions">
+<a class="credits-button credits-button-primary" href="claude-network.html">回顾固定 IP 与安全启动教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="credits-button" href="tutorials.html?guide=claude">查看 Claude 教程概要与风控原理 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="credits-button" href="passport.html?from=claude">查看普通护照办理教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+</section>
+<nav aria-label="翻页" class="credits-pager" hidden="" id="credits-pager">
+<button class="credits-button" id="credits-prev" type="button">上一步</button>
+<button class="credits-button credits-button-primary" id="credits-next" type="button">下一步</button>
+</nav>
+</div>
+</div>
+</main>
+<footer class="tutorial-footer"><a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a><p>独立教程 · 免费图文</p></footer><noscript><p class="noscript">所有步骤与截图均可直接阅读，点击截图可查看原图。启用 JavaScript 后可分步阅读并保存位置。</p></noscript></body></html>

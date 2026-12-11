@@ -1,24 +1,516 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gemini 黑五订阅活动 · AI 使用指南</title>
-  <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="public-guide.css">
-</head>
-<body>
-  <header class="site-header">
-    <nav aria-label="主导航">
-      <a class="brand" href="index.html"><img src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a>
-      <a href="tutorials.html">教程</a>
-      <a href="index.html#share">分享网站</a>
-    </nav>
-  </header>
-  <main><article>
-<h1>Gemini 黑五订阅活动</h1>
-<section><h2>历史活动</h2><p>原教程记录的活动已经结束。可在 Google One 查阅当前账号可用的方案及账单条款。</p></section>
-<p><a href="https://one.google.com/">Google One</a></p>
-</article></main>
-</body>
-</html>
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#ffffff" name="theme-color"/><meta content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>Gemini 黑五半价订阅教程（已结束） · AI 使用指南</title><link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/site-brand-book.png">
+<link rel="apple-touch-icon" href="assets/site-brand-book.png"><script data-inline-theme="">
+/* Runs before styles so a returning theme (light / dark / mecha) never flashes. */
+(() => {
+  'use strict';
+  const THEME_KEY = 'ai-guide-theme';
+  const EGG_KEY = 'ai-guide-eggs-v1';
+  const TOTAL_EGGS = 30;
+  const root = document.documentElement;
+
+  function isMechaUnlocked() {
+    try {
+      const raw = localStorage.getItem(EGG_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return parsed?.unlocked === true || (Array.isArray(parsed?.found) && parsed.found.length >= TOTAL_EGGS);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function valid(value) {
+    if (value === 'dark') return 'dark';
+    if (value === 'mecha' && isMechaUnlocked()) return 'mecha';
+    return 'light';
+  }
+
+  const icons = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    dark: '<path d="M20.7 13A8.9 8.9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/>',
+    mecha: '<path d="M12 14 3.2 6.8 6 11.6 12 16.5 18 11.6 20.8 6.8Z"/><path d="M12 5v9M8.5 18h7"/>'
+  };
+
+  const labels = { light: '晴昼', dark: '星夜', mecha: 'RX-78' };
+
+  function updateButtons(theme) {
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.classList.add('theme-toggle');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      if (!button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', '切换外观主题，当前：' + labels[theme]);
+      button.title = '当前「' + labels[theme] + '」模式，点击展开三档主题滑块';
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[theme] + '</svg><span>' + labels[theme] + '</span>';
+    });
+  }
+
+  function apply(theme, persist) {
+    theme = valid(theme);
+    const prev = root.dataset.theme;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.content = theme === 'dark' ? '#080611' : (theme === 'mecha' ? '#eef2f7' : '#ffffff');
+    });
+    updateButtons(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+    document.dispatchEvent(new CustomEvent('guide:theme-change', { detail: { theme, prev } }));
+    return theme;
+  }
+
+  let initial = 'light';
+  try { initial = valid(localStorage.getItem(THEME_KEY)); } catch (_) {}
+  apply(initial, false);
+
+  const bind = () => {
+    updateButtons(valid(root.dataset.theme));
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.sliderBound === '1') return;
+        apply(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+      });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+  else bind();
+
+  window.addEventListener('storage', event => {
+    if (event.key === THEME_KEY || event.key === EGG_KEY || event.key === null) {
+      let stored = 'light';
+      try { stored = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+      apply(valid(stored), false);
+    }
+  });
+
+  window.__AI_GUIDE_THEME__ = {
+    get: () => valid(root.dataset.theme),
+    set: (next, persist = true) => apply(next, persist),
+    isMechaUnlocked,
+    refreshButtons: () => updateButtons(valid(root.dataset.theme)),
+  };
+})();
+
+</script><meta content="website" property="og:type"/><meta content="AI 使用指南" property="og:site_name"/><meta content="Google AI Pro 首轮黑五五折已结束。查看活动公告与当时的订阅图解。" name="description"/><meta content="Gemini 黑五半价订阅教程（已结束）" property="og:title"/><meta content="Google AI Pro 首轮黑五五折已结束。查看活动公告与当时的订阅图解。" property="og:description"/><link href="bundle-gemini-black-friday-ab1b10baeba0.css" rel="stylesheet"/>
+<script defer="" src="static-google-ultra-4deaf93a1384.js"></script><script defer="" src="static-enhance-693700280c38.js?site=local"></script> <script defer="" src="static-easter-eggs-a665ab8e9bde.js"></script>
+<script defer="" src="static-motion-system-edef8b0b9ad2.js"></script>
+<link data-local-theme="" href="orange-theme.css" rel="stylesheet"/>
+<script defer="" src="site-navigation.js"></script><meta property="og:image" content="assets/site-brand-book.png">
+<meta property="og:image:width" content="96">
+<meta property="og:image:height" content="96">
+</head><body class="credits-page"><svg aria-hidden="true" class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="t-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+<symbol id="t-external" viewbox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path></symbol>
+<symbol id="t-check" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="t-card" viewbox="0 0 24 24"><rect height="14" rx="3" width="18" x="3" y="5"></rect><path d="M3 10h18M7 15h4"></path></symbol>
+<symbol id="t-book" viewbox="0 0 24 24"><path d="M12 5v16M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2Z"></path></symbol>
+<symbol id="t-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="t-copy" viewbox="0 0 24 24"><rect height="13" rx="2" width="12" x="8" y="8"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></symbol>
+<symbol id="t-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+</defs></svg><a class="skip-link" href="#main">跳到教程内容</a><header class="tutorial-header"><div class="header-inner">
+<a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt=""><span>AI 使用指南</span></a>
+<nav aria-label="主要导航" id="top-nav"><a href="index.html">首页</a><a aria-current="page" href="tutorials.html">教程</a><a data-share="site" href="index.html#share">分享网站</a></nav>
+<a class="back-home" href="index.html">返回首页 <svg class="icon"><use href="#t-arrow"></use></svg></a>
+<button aria-label="切换至深色主题" class="theme-toggle" data-theme-toggle="" type="button"></button>
+<button aria-controls="top-nav" aria-expanded="false" aria-label="打开导航" class="menu-toggle"><svg class="icon"><use href="#t-menu"></use></svg></button>
+</div></header>
+<main class="tutorial-wrap credits-guide gemini-bf-guide" data-credits-reader="gemini-black-friday-reading-v1" id="main">
+<section aria-labelledby="credits-title" class="credits-intro">
+<div>
+<h1 id="credits-title">Gemini 黑五半价订阅教程（已结束）</h1>
+<p>记录 Google AI Pro 首轮黑五五折和当时的订阅步骤。</p>
+<p class="credits-meta">玩家22186848 · 图文攻略</p>
+</div>
+<button class="button secondary intro-share" data-share="geminiblackfriday" type="button">分享教程 <svg aria-hidden="true" class="icon"><use href="#t-copy"></use></svg></button>
+</section>
+<nav aria-label="教程分类" class="topic-tabs topic-cabinet">
+<a class="topic-tile" data-topic="chatgpt" href="tutorials.html?guide=chatgpt"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">ChatGPT 开通</span></span></a>
+<a class="topic-tile" data-topic="apicredits" href="api-credits.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">API 额度领取</span></span></a>
+<a class="topic-tile" data-topic="payment" href="tutorials.html?guide=payment"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="15" rx="3" width="19" x="2.5" y="4.5"></rect><path d="M3 9h18M6.5 15h3M14 15h3.5"></path></svg></span><span class="topic-copy"><span class="topic-title">虚拟卡准备</span></span></a>
+<a class="topic-tile" data-topic="residential" href="residential-ip.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M12 12v5m-4-2 4 2 4-2"></path><circle cx="12" cy="11" r="1"></circle><circle cx="8" cy="15" r="1"></circle><circle cx="16" cy="15" r="1"></circle></svg></span><span class="topic-copy"><span class="topic-title">家宽 IP 配置</span></span></a>
+<a class="topic-tile" data-topic="passport" href="passport.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="19" rx="2.5" width="16" x="4" y="2.5"></rect><circle cx="12" cy="10.5" r="3.2"></circle><path d="M8.8 10.5h6.4M12 7.3a4.6 4.6 0 0 1 0 6.4M12 7.3a4.6 4.6 0 0 0 0 6.4M8.5 17h7"></path></svg></span><span class="topic-copy"><span class="topic-title">护照办理</span></span></a>
+<a class="topic-tile" data-topic="claude" href="tutorials.html?guide=claude"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 教程概要</span></span></a>
+<a class="topic-tile" data-topic="claudesubscribe" href="claude-subscribe.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 订阅</span></span></a>
+<a class="topic-tile" data-topic="claudeguard" href="claude-network.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 固定 IP 保护</span></span></a>
+<a class="topic-tile" data-topic="geminiproxy" href="tutorials.html?guide=geminiproxy"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini 反代接入</span></span></a>
+<a class="topic-tile" data-topic="googleaccount" href="google-account.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">谷歌账号注册</span></span></a>
+<a class="topic-tile" data-topic="googleprojp" href="google-pro-jp.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Google AI Pro 日本学生订阅</span></span></a>
+<a class="topic-tile" data-topic="geministudentunlock" href="gemini-student-unlock.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">强制开启学生优惠</span></span></a>
+<a class="topic-tile" data-topic="sheeridstudentguide" href="sheerid-student-guide.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">SheerID 材料指南</span></span></a>
+<a aria-current="page" class="topic-tile" data-topic="geminiblackfriday" href="gemini-black-friday.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini黑五半价订阅（已结束）</span></span></a>
+<a class="topic-tile" data-topic="googleultra" href="google-ultra.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">google 5×ultra低价区订阅（已失效）</span></span></a>
+<a class="topic-tile" data-topic="claudemigrate" href="tutorials.html?guide=claudemigrate"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="7" x="2" y="4"></rect><rect height="16" rx="2" width="7" x="15" y="4"></rect><path d="M7 12h10m-3-3 3 3-3 3"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 迁移到 Codex</span></span></a>
+<a class="topic-tile" data-topic="cockpit" href="tutorials.html?guide=cockpit"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/codex.svg"/></span><span class="topic-copy"><span class="topic-title">Codex 账号切换</span></span></a>
+<a class="topic-tile" data-topic="grokbot" href="tutorials.html?guide=grokbot"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok Bot <span class="topic-phrase">安装使用</span></span></span></a>
+<a class="topic-tile" data-topic="groktrial" href="grok-trial.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok <span class="topic-phrase">试用教程</span></span></span></a>
+<a class="topic-tile" data-topic="muse" href="tutorials.html?guide=muse"><span aria-hidden="true" class="topic-emblem"><svg class="topic-muse" viewbox="0 0 24 24"><path d="M3 14 8 5 6 18l9-12-2 13 8-10"></path></svg></span><span class="topic-copy"><span class="topic-title">Muse 注册使用</span></span></a>
+<a class="topic-tile" data-topic="more" href="tutorials.html?guide=more"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="7" rx="2" width="7" x="3" y="3"></rect><rect height="7" rx="2" width="7" x="14" y="3"></rect><rect height="7" rx="2" width="7" x="3" y="14"></rect><path d="M14 17.5h7M17.5 14v7"></path></svg></span><span class="topic-copy"><span class="topic-title">更多 AI 教程</span></span></a>
+</nav>
+<section aria-labelledby="bf-announcement-title" class="bf-announcement" data-bf-announcement="">
+<div class="bf-announcement-copy">
+<h2 id="bf-announcement-title">黑五活动公告</h2>
+<p>我之前说 11 月 27 日起新用户也能参加，是因为 Google AI 订阅负责人 Vikas Kansal 11 月 21 日在 X 上回复，黑五当天会给尚未订阅的人准备优惠。这条回复后来被删除，疑似谷歌管理层临时变卦。</p>
+<p>11 月 27 日前的五折面向已有 Google AI 或 Google One 存储付费订阅的用户。当时有资格的账号，先买 Plus 再升级年付 Pro 的方法有效。我目前还没看到面向所有新用户的统一入口和条款，有群友刷到六折或七五折，价格并不统一。</p>
+<p>已按教程买 Plus 的群友，如果看到了优惠，可以尽快升级。到 <strong>11 月 30 日 24:00</strong> 仍没获得资格，我会发 Google 退款教程，教大家怎么申请。</p>
+</div>
+<a aria-label="查看原图 · X 上的黑五优惠回复截图" class="bf-announcement-image" href="assets/gemini-black-friday/bf-2026-announcement.webp" rel="noopener noreferrer" target="_blank">
+<img alt="X 帖子截图，转引 Vikas Kansal 关于黑五新用户优惠的回复" decoding="async" height="1360" src="assets/gemini-black-friday/bf-2026-announcement.webp" width="1170"/>
+</a>
+<button class="credits-button credits-button-primary" data-bf-acknowledge="" hidden="" type="button">我已知晓</button>
+</section>
+<div class="credits-layout" data-bf-workspace="">
+<aside aria-label="教程步骤" class="credits-sidebar">
+<p class="credits-reading" id="credits-reading">六步回顾黑五半价订阅</p>
+<div class="credits-step-picker" hidden=""><label class="sr-only" for="credits-step-select">选择教程步骤</label>
+<select id="credits-step-select"><option value="bf-intro">引言与方案对比</option>
+<option value="bf-account">核对与更改账号地区</option>
+<option value="bf-payment">Play 换区与绑卡</option>
+<option value="bf-plus">订 Plus 解锁 5 折</option>
+<option value="bf-checkout">日区与美区结账对比</option>
+<option value="bf-renewal">取消续费与活动时间</option></select>
+</div>
+<nav aria-label="步骤目录"><ol><li><a data-credits-step="bf-intro" href="#bf-intro"><span aria-hidden="true">01</span>引言与方案对比</a></li>
+<li><a data-credits-step="bf-account" href="#bf-account"><span aria-hidden="true">02</span>核对与更改账号地区</a></li>
+<li><a data-credits-step="bf-payment" href="#bf-payment"><span aria-hidden="true">03</span>Play 换区与绑卡</a></li>
+<li><a data-credits-step="bf-plus" href="#bf-plus"><span aria-hidden="true">04</span>订 Plus 解锁 5 折</a></li>
+<li><a data-credits-step="bf-checkout" href="#bf-checkout"><span aria-hidden="true">05</span>日区与美区结账对比</a></li>
+<li><a data-credits-step="bf-renewal" href="#bf-renewal"><span aria-hidden="true">06</span>取消续费与活动时间</a></li></ol></nav>
+<p class="credits-storage" id="credits-storage">阅读位置保存在此浏览器</p>
+</aside>
+<article aria-labelledby="credits-title" class="credits-body">
+<section aria-labelledby="bf-intro-title" class="credits-panel" data-credits-panel="" id="bf-intro" tabindex="-1">
+<h2 id="bf-intro-title">引言：首轮黑五半价</h2>
+<p>这篇教程记录了首轮黑五活动期间，日区 Google AI Pro 年付降到 <strong>14,500 日元</strong> 的订阅流程。</p>
+<h3>什么是黑五订阅？</h3>
+<p>Google 在 11 月 27 日前为符合资格的 Google AI 或 Google One 存储付费用户提供了最高五折优惠。</p>
+<p>当时有资格的账号，先订 Google AI Plus 后可以按优惠价升级年付 Pro。套餐包含 5 TB Google One 存储。</p>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 日区黑五半价实测 · Pro 年付 JP¥14,500" class="credits-image-link" data-credits-image="日区黑五半价实测 · Pro 年付 JP¥14,500" href="assets/gemini-black-friday/pro-after-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google One 黑色星期五会员专享 50% 折扣页面，日区 Google AI Pro 年付由 JP¥29,000 降至 JP¥14,500" decoding="async" height="524" loading="lazy" src="assets/gemini-black-friday/pro-after.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>作者实测效果图：日区触发黑五会员专享 5 折后，Google AI Pro 年付从 JP¥29,000 直接变为 JP¥14,500/年。</figcaption>
+</figure>
+<h3>为什么选黑五订阅，而不是更划算的日区学生 Pro？</h3>
+<p>日区学生认证 Pro 对账号净度、环境要求很严，不少人折腾了半天依然遇到下面这两种报错，结果白忙活一场：</p>
+<div class="bf-compare">
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 学生认证常见报错 · 此账号不满足资格条件" class="credits-image-link" data-credits-image="学生认证常见报错 · 此账号不满足资格条件" href="assets/gemini-black-friday/student-ineligible.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google One 报错：此账号不满足资格条件，无法使用面向学生的 Google AI Pro 和 YouTube Premium" decoding="async" height="399" loading="lazy" src="assets/gemini-black-friday/student-ineligible.webp" width="850"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>常见报错一：此账号不满足资格条件，无法使用面向学生的优惠。</figcaption>
+</figure>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 学生认证常见报错 · 无法享受此优惠" class="credits-image-link" data-credits-image="学生认证常见报错 · 无法享受此优惠" href="assets/gemini-black-friday/student-offer-unavailable.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google One 报错：无法享受此优惠" decoding="async" height="525" loading="lazy" src="assets/gemini-black-friday/student-offer-unavailable.webp" width="819"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>常见报错二：无法享受此优惠。</figcaption>
+</figure>
+</div>
+<div class="credits-table-wrap bf-price">
+<table>
+<caption>日区学生认证 Pro 与日区黑五活动 Pro 对比（各有利弊，大家自行甄别）</caption>
+<thead><tr><th scope="col">订阅方式</th><th scope="col">折合费用</th><th scope="col">稳定性与门槛</th><th scope="col">适合人群</th></tr></thead>
+<tbody>
+<tr>
+<th scope="row">日区学生认证 Pro</th>
+<td>约 <strong>30 元 / 月</strong>（720 日元/月）</td>
+<td>对账号净度要求高，需过认证，<strong>有可能二验</strong></td>
+<td>手头有干净号、愿意折腾验证的同学</td>
+</tr>
+<tr class="is-recommended">
+<th scope="row">日区黑五活动 Pro</th>
+<td>约 <strong>50 元 / 月</strong>（14,500 日元/年）</td>
+<td>首轮优惠面向符合资格的付费会员</td>
+<td>过不了学生认证，或想省心稳用一整年的用户</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="credits-small">两种方式各有利弊，大家自行甄别。如果想先尝试学生认证，也可以看之前的教程。</p>
+<div class="credits-actions">
+<a class="credits-button" href="google-pro-jp.html">查看日区学生认证 Pro 教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="credits-button" href="google-account.html">谷歌账号注册教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+<h3>前期准备</h3>
+<ul>
+<li><strong>Google 账号</strong>：老号或当天新建的账号都可以（已亲测当天新号订阅成功）。</li>
+<li><strong>日区节点</strong>：准备一个稳定的日本 IP 节点；如需参考网络环境配置，可看<a href="residential-ip.html">家宽 IP 配置教程</a>。</li>
+<li><strong>支付卡</strong>：准备一张可用的 Visa 或万事达卡，没有卡可以看站内的<a href="tutorials.html?guide=payment">虚拟卡准备教程</a>。</li>
+</ul>
+</section>
+<section aria-labelledby="bf-account-title" class="credits-panel" data-credits-panel="" id="bf-account" tabindex="-1">
+<h2 id="bf-account-title">步骤一 · 核对与更改 Google 账号地区</h2>
+<h3>1.1 查看 Google 账号关联地区</h3>
+<p>先登录要订阅的 Google 账号，打开 Google 服务条款，查看页面顶部的<strong>「国家/地区版本」</strong>。如果显示为<strong>中国</strong>（或其他非日区地区），就需要提交改区；若已经显示日本，可直接跳到下一步。</p>
+<div class="credits-actions">
+<a class="credits-button credits-button-primary" href="https://policies.google.com/terms" rel="noopener noreferrer" target="_blank">查看账号关联地区 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+<a class="credits-button" href="google-account.html">还没有 Google 账号？ <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 服务条款中的「国家/地区版本」" class="credits-image-link" data-credits-image="服务条款中的「国家/地区版本」" href="assets/gemini-black-friday/account-region-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google 服务条款页面显示国家/地区版本为中国" decoding="async" height="440" loading="lazy" src="assets/gemini-black-friday/account-region.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>打开服务条款查看「国家/地区版本」，若为中国则需要改区到日本。</figcaption>
+</figure>
+<h3>1.2 提交账号关联地区更正</h3>
+<ol>
+<li>打开下面的改区表单，在「您希望将账号关联到哪个地区？」里选择<strong>日本</strong>。</li>
+<li>下方「为什么您的账号应与这个地区关联？」原因选择<strong>「其他」</strong>。</li>
+<li>复制下方英日双语理由直接粘贴进输入框，检查账号和所选地区无误后点击提交。</li>
+</ol>
+<div class="credits-actions">
+<a class="credits-button credits-button-primary" href="https://policies.google.com/country-association-form" rel="noopener noreferrer" target="_blank">打开 Google 改区申请表 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+</div>
+<div class="credits-note">
+<p><strong>改区原因模板（选择日本 → 原因选「其他」→ 英文加日文一起复制粘贴）：</strong></p>
+<div class="bf-copy-list">
+<div class="bf-copy-item">
+<div class="bf-copy-head">
+<span class="bf-copy-lang">英日双语理由（一起填入）</span>
+<button class="bf-copy-btn" data-copy-text="I will soon be relocating to Japan for work, and I would like to request that my account region be updated to Japan so I can access your newly released Antigravity product and the latest Gemini 4 models.
+近々日本へ勤務するため引っ越します。アカウントの地域設定を日本に変更していただき、新しくリリースされたAntigravity製品とGemini 4モデルを利用できるようお願いいたします。" type="button">一键复制全部</button>
+</div>
+<p lang="en">I will soon be relocating to Japan for work, and I would like to request that my account region be updated to Japan so I can access your newly released Antigravity product and the latest Gemini 4 models.</p>
+<p lang="ja">近々日本へ勤務するため引っ越します。アカウントの地域設定を日本に変更していただき、新しくリリースされたAntigravity製品とGemini 4モデルを利用できるようお願いいたします。</p>
+</div>
+</div>
+</div>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 账号关联地区更正表单" class="credits-image-link" data-credits-image="账号关联地区更正表单" href="assets/gemini-black-friday/region-form-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google 账号关联地区更正表单，地区选择日本" decoding="async" height="395" loading="lazy" src="assets/gemini-black-friday/region-form.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>地区选择「日本」，原因选「其他」，填入上面的申请理由并提交。</figcaption>
+</figure>
+<h3>1.3 提交后查看处理结果</h3>
+<p>看到<strong>「您的请求已提交」</strong>后，留意该 Google 账号的邮箱。<strong>实测提交申请后大约 3 小时即可收到修改成功的邮件</strong>。</p>
+<p>收到结果邮件后，再次打开服务条款页核对「国家/地区版本」已变为日本，就可以进入下一步核对 Play 国家和付款档案。</p>
+<div class="credits-actions">
+<a class="credits-button" href="https://policies.google.com/terms" rel="noopener noreferrer" target="_blank">再次核对账号地区 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+</div>
+<figure class="credits-figure bf-figure bf-figure-medium">
+<a aria-label="放大截图 · 地区更改请求已提交" class="credits-image-link" data-credits-image="地区更改请求已提交" href="assets/gemini-black-friday/region-submitted.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google 页面显示您的请求已提交，关联地区为日本" decoding="async" height="593" loading="lazy" src="assets/gemini-black-friday/region-submitted.webp" width="780"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>提交完成后会显示「您的请求已提交」，等待邮件通知即可。</figcaption>
+</figure>
+<details class="credits-details" open="">
+<summary>查看约 3 小时后收到的改区成功邮件截图</summary>
+<figure class="credits-figure bf-figure bf-figure-narrow">
+<a aria-label="放大截图 · 改区成功确认邮件（约 3 小时）" class="credits-image-link" data-credits-image="改区成功确认邮件（约 3 小时）" href="assets/gemini-black-friday/region-result-email-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Support 邮件通知账号关联地区已从 China 变更为 Japan" decoding="async" height="2113" loading="lazy" src="assets/gemini-black-friday/region-result-email.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>提交申请后约 3 小时收到处理结果：Previous region: China → Current region: Japan。</figcaption>
+</figure>
+</details>
+</section>
+<section aria-labelledby="bf-payment-title" class="credits-panel" data-credits-panel="" id="bf-payment" tabindex="-1">
+<h2 id="bf-payment-title">步骤二 · 核对付款资料、绑卡与清理旧订阅</h2>
+<h3>2.1 核对 Google Play 国家与付款档案</h3>
+<p>打开 Google Payments → <strong>设置（Settings）</strong> → <strong>付款资料（Payments profile）</strong>，查看「Country/Region」是否显示为 <strong>Japan (JP)</strong>。</p>
+<p><strong>如果国家不符（存在非日区资料）</strong>：滑到设置页最下方「付款档案状态」，点击<strong>「关闭付款概况」</strong>，<strong>删除所有非日区国家的支付信息</strong>，然后再添加日区支付资料。绑卡需要使用 Visa 或万事达卡，如果没有卡可以看站内教程开卡。</p>
+<div class="credits-actions">
+<a class="credits-button credits-button-primary" href="https://payments.google.com/" rel="noopener noreferrer" target="_blank">打开 Google Payments <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+<a class="credits-button" href="tutorials.html?guide=payment">查看虚拟卡开卡教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · Google Payments 付款资料显示 Japan (JP)" class="credits-image-link" data-credits-image="Google Payments 付款资料显示 Japan (JP)" href="assets/gemini-black-friday/payment-profile-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Payments 设置页面显示 Country/Region 为 Japan (JP) 及日本账单地址" decoding="async" height="846" loading="lazy" src="assets/gemini-black-friday/payment-profile.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>在「设定 / Settings」中核对 Payments profile，确保国家/地区为 Japan (JP)。</figcaption>
+</figure>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 关闭非日区付款概况入口" class="credits-image-link" data-credits-image="关闭非日区付款概况入口" href="assets/gemini-black-friday/payment-profile-close-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Payments 页面底部的付款档案状态与关闭付款概况链接" decoding="async" height="446" loading="lazy" src="assets/gemini-black-friday/payment-profile-close.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>如有其他地区的旧付款档案，先在页面底部「付款档案状态」点「关闭付款概况」将其全部清除。</figcaption>
+</figure>
+<h3>2.2 添加日本付款方式</h3>
+<p>切换到上方<strong>「付款方式（Payment methods）」</strong>标签，点击红框中的<strong>「+ Add payment method」</strong>添加可用的 Visa 或万事达卡。</p>
+<p>地区选择 <strong>Japan (JP)</strong>，下方日本账单地址可以直接用下面的<strong>日区地址生成器</strong>生成街道、城市、都道府县和邮编逐项填进去。保存后确认结账使用的是日本付款档案。</p>
+<div class="credits-actions">
+<a class="credits-button credits-button-primary" href="https://addresslab.net/zh/japan-address-generator/" rel="noopener noreferrer" target="_blank">打开日区地址生成器 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+<a class="credits-button" href="tutorials.html?guide=payment">需要开虚拟卡？ <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 点击添加付款方式入口" class="credits-image-link" data-credits-image="点击添加付款方式入口" href="assets/gemini-black-friday/add-payment-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Wallet 付款方式页面，红框标出 + Add payment method 按钮" decoding="async" height="358" loading="lazy" src="assets/gemini-black-friday/add-payment.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>进入「付款方式」标签，点击红框内的 + Add payment method。</figcaption>
+</figure>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 填写日本账单地址与卡信息" class="credits-image-link" data-credits-image="填写日本账单地址与卡信息" href="assets/gemini-black-friday/add-payment-form-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="添加信用卡或借记卡表单，国家选择 Japan (JP) 并填入北海道札幌市地址与邮编" decoding="async" height="528" loading="lazy" src="assets/gemini-black-friday/add-payment-form.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>按生成器给出的信息依次填写卡号、有效期、CVC、持卡人姓名，国家选 Japan (JP) 并填好日区地址后点 Save 保存。</figcaption>
+</figure>
+<h3>2.3 删除账号中已有的订阅信息（解决 Jio 等旧权益冲突）</h3>
+<div class="credits-note">
+<p><strong>之前有 Jio 无法去验证，或者解绑不了 Jio 权益怎么办？</strong><br/>先把账号里的 <strong>Google One</strong> 服务删掉，再重新进入订阅流程即可。</p>
+</div>
+<p>打开 Google「删除服务」页面，在列表里找到红框中的 <strong>Google One</strong>，点击右侧删除按钮，取消会员资格并删除相关信息。</p>
+<div class="credits-actions">
+<a class="credits-button credits-button-primary" href="https://myaccount.google.com/deleteservices" rel="noopener noreferrer" target="_blank">打开删除 Google 服务页 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+</div>
+<figure class="credits-figure bf-figure bf-figure-medium">
+<a aria-label="放大截图 · 在删除 Google 服务中移除 Google One" class="credits-image-link" data-credits-image="在删除 Google 服务中移除 Google One" href="assets/gemini-black-friday/delete-google-one-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="删除 Google 服务页面中红框标出 Google One 条目及右侧删除图标" decoding="async" height="1056" loading="lazy" src="assets/gemini-black-friday/delete-google-one.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>在删除服务列表里找到红框中的 Google One，取消会员资格并删除相关信息，即可清除旧的 Jio 等冲突权益。</figcaption>
+</figure>
+</section>
+<section aria-labelledby="bf-plus-title" class="credits-panel" data-credits-panel="" id="bf-plus" tabindex="-1">
+<h2 id="bf-plus-title">步骤三 · 订阅 1 个月 Plus，解锁黑五半价</h2>
+<h3>3.1 先订阅一个月的 Google AI Plus</h3>
+<p>打开 Gemini 会员订阅页（注意确认右上角头像已登录你刚配好的日区账号）。如果点到「包年」，会看到<strong>订阅 Plus 之前，日区 Google AI Pro 年付原价是 JP¥29,000 / 年</strong>。</p>
+<p>活动期间，作者先切回「按月」，订阅一个月的 <strong>Google AI Plus（JP¥725 / 月）</strong>。有资格的账号随后可以看到会员专享优惠。</p>
+<div class="credits-actions">
+<a class="credits-button credits-button-primary" href="https://one.google.com/ai" rel="noopener noreferrer" target="_blank">打开 Gemini 会员订阅页 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+</div>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 按月订阅 Google AI Plus（JP¥725/月）" class="credits-image-link" data-credits-image="按月订阅 Google AI Plus（JP¥725/月）" href="assets/gemini-black-friday/plus-monthly-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="日区 Google AI 按月订阅页面，Google AI Plus 价格为 JP¥725/月" decoding="async" height="493" loading="lazy" src="assets/gemini-black-friday/plus-monthly.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>第一步：在「按月」页签下，点击最左侧的「订阅 Google AI Plus」（JP¥725/月）。</figcaption>
+</figure>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 订阅 Plus 之前：Pro 年付原价 JP¥29,000/年" class="credits-image-link" data-credits-image="订阅 Plus 之前：Pro 年付原价 JP¥29,000/年" href="assets/gemini-black-friday/pro-before-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="订阅 Plus 之前的日区包年页面，Google AI Pro 原价为 JP¥29,000/年" decoding="async" height="493" loading="lazy" src="assets/gemini-black-friday/pro-before.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>对照记录（订阅 Plus 之前）：直接看包年方案时，Google AI Pro 价格是原价 JP¥29,000/年。</figcaption>
+</figure>
+<h3>3.2 查看订阅 Plus 后的套餐价格变化</h3>
+<p>完成 Plus 付款、看到「您的新会员已生效」提示后，点击「继续」返回 Google AI 套餐价格页面，把上方切换为<strong>「包年」</strong>。</p>
+<p>当时有资格的账号会看到 <strong>Black Friday · 会员专享：Google AI 方案最高可省 50%</strong> 横幅，Google AI Pro 年付从 <strong>JP¥29,000/年降至 JP¥14,500/年</strong>。下图记录了当时的结账入口。</p>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · Plus 会员已生效提示页" class="credits-image-link" data-credits-image="Plus 会员已生效提示页" href="assets/gemini-black-friday/plus-welcome-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google One 显示欢迎您，您的新会员已生效" decoding="async" height="493" loading="lazy" src="assets/gemini-black-friday/plus-welcome.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>成功订阅 Plus 后，点底部「继续」回到价格栏目。</figcaption>
+</figure>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 订阅 Plus 之后：黑五 5 折 JP¥14,500/年" class="credits-image-link" data-credits-image="订阅 Plus 之后：黑五 5 折 JP¥14,500/年" href="assets/gemini-black-friday/pro-after-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="订阅 Plus 之后的日区包年页面，显示 Black Friday 会员专享最高可省 50%，Google AI Pro 变为 JP¥14,500/年" decoding="async" height="524" loading="lazy" src="assets/gemini-black-friday/pro-after.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>订阅 Plus 之后：切到「包年」立即解锁黑五 5 折，Google AI Pro 变为 JP¥14,500/年（划掉原价 JP¥29,000）。</figcaption>
+</figure>
+<div class="credits-note"><p><strong>Plus 退款说明</strong>　这次实测中，升级为黑五 Google AI Pro 年付后，先前支付的 Plus 月费已退回，最终只付了 Pro 年费。实际退款或抵扣金额以 Google 账单为准。</p></div>
+</section>
+<section aria-labelledby="bf-checkout-title" class="credits-panel" data-credits-panel="" id="bf-checkout" tabindex="-1">
+<h2 id="bf-checkout-title">3.3 日区与美区首年结账价对比</h2>
+<p>点击「订阅 Google AI Pro」进入 Google Play 结账窗口。如果你的账号本身在美区，也可以按同样方式享受美区黑五半价（首年 <strong>US$99.99</strong>），但按当前汇率对比下来，<strong>日区更便宜</strong>。</p>
+<div class="credits-table-wrap bf-price">
+<table>
+<caption>日区与美区黑五首年结账价对比（按首年年费折算，扣款按年一次付清）</caption>
+<thead><tr><th scope="col">地区</th><th scope="col">首年实付</th><th scope="col">折合月均</th><th scope="col">次年原价续费</th></tr></thead>
+<tbody>
+<tr class="is-recommended"><th scope="row">日区（推荐）</th><td><strong>14,500 日元</strong>（含税）</td><td><strong>约 ¥50 / 月</strong></td><td>29,000 日元 / 年</td></tr>
+<tr><th scope="row">美区</th><td><strong>US$99.99</strong>（免税）</td><td><strong>约 ¥55 / 月</strong></td><td>US$199.99 / 年</td></tr>
+</tbody>
+</table>
+</div>
+<p class="credits-small">注：折合月均仅按首年年费折算，实际结账按年一次性扣款；后续按原价续费，所以订阅完建议按最后一步顺手关掉自动续费。</p>
+<div class="bf-compare">
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 日区结账 · 首年 ¥14,500" class="credits-image-link" data-credits-image="日区结账 · 首年 ¥14,500" href="assets/gemini-black-friday/checkout-jp.webp" rel="noopener noreferrer" target="_blank">
+<img alt="日区 Google Play 结账弹窗：今天 1 年订阅期 ¥14,500（含税 ¥1,318），次年续费 ¥29,000/year" decoding="async" height="983" loading="lazy" src="assets/gemini-black-friday/checkout-jp.webp" width="850"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>日区结账实测：首年 ¥14,500（约 ¥50/月），次年续费 ¥29,000/年。</figcaption>
+</figure>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 美区结账 · 首年 US$99.99" class="credits-image-link" data-credits-image="美区结账 · 首年 US$99.99" href="assets/gemini-black-friday/checkout-us.webp" rel="noopener noreferrer" target="_blank">
+<img alt="美区 Google Play 结账弹窗：今天 1 年订阅期 US$99.99 免税，次年续费 US$199.99/year" decoding="async" height="741" loading="lazy" src="assets/gemini-black-friday/checkout-us.webp" width="657"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>美区结账实测：首年 US$99.99（约 ¥55/月），次年续费 US$199.99/年。</figcaption>
+</figure>
+</div>
+<div class="credits-actions">
+<a class="credits-button credits-button-primary" href="https://one.google.com/ai" rel="noopener noreferrer" target="_blank">打开 Google AI 套餐页结账 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+</div>
+<details class="credits-details">
+<summary>展开查看：日区 vs 美区官方原价表 &amp; 美区黑五页面截图</summary>
+<div class="bf-compare">
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 日区官方各档位月费参考" class="credits-image-link" data-credits-image="日区官方各档位月费参考" href="assets/gemini-black-friday/plans-jp-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="日本区 Google AI 套餐月费：Plus ¥725/月、Pro ¥2,900/月、Ultra ¥14,500/月" decoding="async" height="462" loading="lazy" src="assets/gemini-black-friday/plans-jp.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>日区常规月费：Plus ¥725/月 · Pro ¥2,900/月 · Ultra ¥14,500/月。</figcaption>
+</figure>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 美区官方各档位月费参考" class="credits-image-link" data-credits-image="美区官方各档位月费参考" href="assets/gemini-black-friday/plans-us-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="美国区 Google AI 套餐月费：Plus $4.99/mo、Pro $19.99/mo、Ultra $99.99/mo" decoding="async" height="458" loading="lazy" src="assets/gemini-black-friday/plans-us.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>美区常规月费：Plus $4.99/月 · Pro $19.99/月 · Ultra $99.99/月。</figcaption>
+</figure>
+</div>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 美区黑五 Pro 年付 US$99.99/年 页面" class="credits-image-link" data-credits-image="美区黑五 Pro 年付 US$99.99/年 页面" href="assets/gemini-black-friday/offer-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="美区 Google AI Pro 黑五半价 US$99.99/年 红框标注截图" decoding="async" height="493" loading="lazy" src="assets/gemini-black-friday/offer.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>美区触发黑五 5 折后的包年界面：US$99.99/年（原价 US$199.99）。</figcaption>
+</figure>
+</details>
+</section>
+<section aria-labelledby="bf-renewal-title" class="credits-panel" data-credits-panel="" id="bf-renewal" tabindex="-1">
+<h2 id="bf-renewal-title">3.4 取消自动续费与活动时间说明</h2>
+<p>年付订阅成功后，系统默认会在一年到期后按原价（日区 <strong>JP¥29,000/年</strong>）自动续费。为了避免一年后忘记被扣高价续费，建议现在就直接取消自动续费——<strong>取消订阅不会影响你已经付完款的首年会员权益</strong>，整个一年依然正常使用。</p>
+<ol>
+<li>打开 Google Play 订阅管理页面（下方按钮直达）。</li>
+<li>在「付款和订阅 → 订阅」的活跃列表中找到 <strong>Google One（Google AI Pro 5 TB）</strong>，点击右侧的<strong>「管理」</strong>。</li>
+<li>在弹出的订阅详情窗口中，点击左下角红框中的<strong>「取消订阅」</strong>并确认即可。</li>
+</ol>
+<div class="credits-actions">
+<a class="credits-button credits-button-primary" href="https://play.google.com/store/account/subscriptions" rel="noopener noreferrer" target="_blank">打开 Google Play 取消订阅 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+<a class="credits-button" href="https://gemini.google.com/" rel="noopener noreferrer" target="_blank">打开 Gemini 开始使用 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+</div>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · Google Play 订阅列表 · 点击管理" class="credits-image-link" data-credits-image="Google Play 订阅列表 · 点击管理" href="assets/gemini-black-friday/manage-subscription-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Play 付款和订阅页面，显示 Google One Google AI Pro (5 TB) 及右侧管理按钮" decoding="async" height="524" loading="lazy" src="assets/gemini-black-friday/manage-subscription.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>第一步：在「付款和订阅 → 订阅」找到 Google One，点击最右侧的「管理」。</figcaption>
+</figure>
+<figure class="credits-figure bf-figure">
+<a aria-label="放大截图 · 订阅详情弹窗 · 点击取消订阅" class="credits-image-link" data-credits-image="订阅详情弹窗 · 点击取消订阅" href="assets/gemini-black-friday/cancel-subscription-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google One 订阅管理弹窗，左下角红框标出取消订阅按钮" decoding="async" height="524" loading="lazy" src="assets/gemini-black-friday/cancel-subscription.webp" width="960"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption>第二步：在弹窗中点击红框里的「取消订阅」，关闭次年原价自动续费。</figcaption>
+</figure>
+<div class="credits-note bf-timeline">
+<p><strong>活动时间：</strong>11 月 27 日前的会员五折活动已结束。</p>
+
+</div>
+</section>
+<nav aria-label="翻页" class="credits-pager" hidden="" id="credits-pager">
+<button class="credits-button" id="credits-prev" type="button">上一步</button>
+<button class="credits-button credits-button-primary" id="credits-next" type="button">下一步</button>
+</nav>
+</article>
+</div>
+</main><footer class="tutorial-footer"><a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a><p>独立教程 · 免费图文</p></footer><noscript><p class="noscript">所有步骤与截图均可直接阅读，点击截图可查看原图。启用 JavaScript 后可分步阅读并保存位置。</p></noscript></body></html>

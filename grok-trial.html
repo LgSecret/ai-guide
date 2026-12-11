@@ -1,25 +1,276 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Grok 试用与续费 · AI 使用指南</title>
-  <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="public-guide.css">
-</head>
-<body>
-  <header class="site-header">
-    <nav aria-label="主导航">
-      <a class="brand" href="index.html"><img src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a>
-      <a href="tutorials.html">教程</a>
-      <a href="index.html#share">分享网站</a>
-    </nav>
-  </header>
-  <main><article>
-<h1>Grok 试用与续费</h1>
-<section><h2>核对试用条款</h2><p>登录 Grok，查看当前账号是否有试用入口。确认试用到期日和自动续费价格后再决定是否订阅。</p></section>
-<section><h2>管理订阅</h2><p>在最初购买订阅的平台查看续费设置和账单。</p></section>
-<p><a href="https://grok.com/">Grok</a></p>
-</article></main>
-</body>
-</html>
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#ffffff" name="theme-color"/><meta content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>Grok（Grok Bot）试用教程 · AI 使用指南</title><link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/site-brand-book.png">
+<link rel="apple-touch-icon" href="assets/site-brand-book.png"><script data-inline-theme="">
+/* Runs before styles so a returning theme (light / dark / mecha) never flashes. */
+(() => {
+  'use strict';
+  const THEME_KEY = 'ai-guide-theme';
+  const EGG_KEY = 'ai-guide-eggs-v1';
+  const TOTAL_EGGS = 30;
+  const root = document.documentElement;
+
+  function isMechaUnlocked() {
+    try {
+      const raw = localStorage.getItem(EGG_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return parsed?.unlocked === true || (Array.isArray(parsed?.found) && parsed.found.length >= TOTAL_EGGS);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function valid(value) {
+    if (value === 'dark') return 'dark';
+    if (value === 'mecha' && isMechaUnlocked()) return 'mecha';
+    return 'light';
+  }
+
+  const icons = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    dark: '<path d="M20.7 13A8.9 8.9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/>',
+    mecha: '<path d="M12 14 3.2 6.8 6 11.6 12 16.5 18 11.6 20.8 6.8Z"/><path d="M12 5v9M8.5 18h7"/>'
+  };
+
+  const labels = { light: '晴昼', dark: '星夜', mecha: 'RX-78' };
+
+  function updateButtons(theme) {
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.classList.add('theme-toggle');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      if (!button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', '切换外观主题，当前：' + labels[theme]);
+      button.title = '当前「' + labels[theme] + '」模式，点击展开三档主题滑块';
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[theme] + '</svg><span>' + labels[theme] + '</span>';
+    });
+  }
+
+  function apply(theme, persist) {
+    theme = valid(theme);
+    const prev = root.dataset.theme;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.content = theme === 'dark' ? '#080611' : (theme === 'mecha' ? '#eef2f7' : '#ffffff');
+    });
+    updateButtons(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+    document.dispatchEvent(new CustomEvent('guide:theme-change', { detail: { theme, prev } }));
+    return theme;
+  }
+
+  let initial = 'light';
+  try { initial = valid(localStorage.getItem(THEME_KEY)); } catch (_) {}
+  apply(initial, false);
+
+  const bind = () => {
+    updateButtons(valid(root.dataset.theme));
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.sliderBound === '1') return;
+        apply(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+      });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+  else bind();
+
+  window.addEventListener('storage', event => {
+    if (event.key === THEME_KEY || event.key === EGG_KEY || event.key === null) {
+      let stored = 'light';
+      try { stored = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+      apply(valid(stored), false);
+    }
+  });
+
+  window.__AI_GUIDE_THEME__ = {
+    get: () => valid(root.dataset.theme),
+    set: (next, persist = true) => apply(next, persist),
+    isMechaUnlocked,
+    refreshButtons: () => updateButtons(valid(root.dataset.theme)),
+  };
+})();
+
+</script><meta content="website" property="og:type"/><meta content="AI 使用指南" property="og:site_name"/><meta content="Grok（Grok Bot）14 天邀请试用图文教程：准备银行卡、打开邀请链接、核对免费订单，再确认试用与取消自动续费。" name="description"/><meta content="Grok（Grok Bot）试用教程" property="og:title"/><meta content="Grok（Grok Bot）14 天邀请试用图文教程：准备银行卡、打开邀请链接、核对免费订单，再确认试用与取消自动续费。" property="og:description"/><link href="bundle-grok-trial-7767abd8b9b2.css" rel="stylesheet"/><script data-inline-images="">
+/* Reading previews preserve the original screenshot for the existing zoom controls. */
+(() => {
+  'use strict';
+  const manifest = {"images":{"assets/tutorial-v5/c2c-order.webp":[{"src":"assets/tutorial-v5/preview-0c3966e101ee-720.webp","w":720,"bytes":19508},{"src":"assets/tutorial-v5/preview-e81e7b94c3a6-1200.webp","w":1200,"bytes":48144}],"assets/tutorial-v5/card-ready.webp":[{"src":"assets/tutorial-v5/preview-afed86ac5d52-720.webp","w":720,"bytes":54026}],"assets/tutorial-v5/withdraw-network.webp":[{"src":"assets/tutorial-v5/preview-596708923630-649.webp","w":649,"bytes":20284}],"assets/grok-trial/02-773dbfa8688d.png.webp":[{"src":"assets/grok-trial/preview-726fed3f4b11-720.webp","w":720,"bytes":14858},{"src":"assets/grok-trial/preview-b90780b43b63-1200.webp","w":1200,"bytes":27274}],"assets/grok-trial/03-bac64c3f63ba.png.webp":[{"src":"assets/grok-trial/preview-1da909a8eedf-720.webp","w":720,"bytes":7058},{"src":"assets/grok-trial/preview-ca6fe17eb8bc-1200.webp","w":1200,"bytes":14852}],"assets/grok-trial/05-bceea35480d6.png.webp":[{"src":"assets/grok-trial/preview-2dca017e1cee-720.webp","w":720,"bytes":6056},{"src":"assets/grok-trial/preview-ee1ede4dbf5a-1200.webp","w":1200,"bytes":13268}],"assets/grok-trial/06-82962b7a8472.png.webp":[{"src":"assets/grok-trial/preview-d27df29c5983-720.webp","w":720,"bytes":19318},{"src":"assets/grok-trial/preview-2db75d3ffebf-1200.webp","w":1200,"bytes":36202}],"assets/grok-trial/08-518bfcb0fd05.png.webp":[{"src":"assets/grok-trial/preview-3cc3ae601b64-720.webp","w":720,"bytes":14660},{"src":"assets/grok-trial/preview-7ca43c72ecfb-1200.webp","w":1200,"bytes":30414}],"assets/grok-trial/09-16bac62f5934.png.webp":[{"src":"assets/grok-trial/preview-5aaeb78107e9-720.webp","w":720,"bytes":9996},{"src":"assets/grok-trial/preview-26ee5229ce7d-1200.webp","w":1200,"bytes":20970}],"assets/grok-trial/10-91a6c729546d.png.webp":[{"src":"assets/grok-trial/preview-a0bdd668b733-720.webp","w":720,"bytes":12588},{"src":"assets/grok-trial/preview-e68b0b2861f9-1200.webp","w":1200,"bytes":25906}],"assets/grok-trial/11-809863bf3999.png.webp":[{"src":"assets/grok-trial/preview-f23242a627eb-720.webp","w":720,"bytes":11062},{"src":"assets/grok-trial/preview-f55534b21829-1200.webp","w":1200,"bytes":23194}],"assets/grok-trial/12-caa92ce03d8b.png.webp":[{"src":"assets/grok-trial/preview-d7517af0df9c-720.webp","w":720,"bytes":19970},{"src":"assets/grok-trial/preview-92733e9e64e8-900.webp","w":900,"bytes":26152}],"assets/grok-trial/14-f09b45d3ab1e.png.webp":[{"src":"assets/grok-trial/preview-df2ba2be090e-720.webp","w":720,"bytes":14096},{"src":"assets/grok-trial/preview-6786d76ca01b-1200.webp","w":1200,"bytes":25094}],"assets/grok-trial/15-e3b7c51f096d.png.webp":[{"src":"assets/grok-trial/preview-0efe6a128c45-720.webp","w":720,"bytes":12414},{"src":"assets/grok-trial/preview-d523984c5d8d-1200.webp","w":1200,"bytes":22296}],"assets/grok-trial/ineligible-403a344bcd0b.jpg.webp":[{"src":"assets/grok-trial/preview-9c3f5535b055-720.webp","w":720,"bytes":14292},{"src":"assets/grok-trial/preview-2355c288b0a1-1200.webp","w":1200,"bytes":25796}],"assets/api-credits/01-rules-97146d6a8764.jpg.webp":[{"src":"assets/api-credits/preview-c22c1dd12f34-720.webp","w":720,"bytes":28384},{"src":"assets/api-credits/preview-d2b1ced487a6-1200.webp","w":1200,"bytes":66090}],"assets/api-credits/02-billing-entry-d1c815228422.jpg.webp":[{"src":"assets/api-credits/preview-a2bc087c9612-720.webp","w":720,"bytes":13960},{"src":"assets/api-credits/preview-986f2bea56f9-1200.webp","w":1200,"bytes":31680}],"assets/api-credits/03-claim-review-5535edbbacae.jpg.webp":[{"src":"assets/api-credits/preview-916b8ee47bf4-720.webp","w":720,"bytes":15176},{"src":"assets/api-credits/preview-cccdd37b9c34-1200.webp","w":1200,"bytes":34426}],"assets/api-credits/04-claim-processing-46b561236315.jpg.webp":[{"src":"assets/api-credits/preview-482687986154-720.webp","w":720,"bytes":14942},{"src":"assets/api-credits/preview-5a6ef1eb28c5-1200.webp","w":1200,"bytes":33932}],"assets/api-credits/05-linked-f9c021cb0ed4.jpg.webp":[{"src":"assets/api-credits/preview-3b3252314afb-720.webp","w":720,"bytes":15354},{"src":"assets/api-credits/preview-721c276e63d4-1200.webp","w":1200,"bytes":34104}],"assets/api-credits/06-api-balance-c77afd6b3911.jpg.webp":[{"src":"assets/api-credits/preview-5a85811207b6-720.webp","w":720,"bytes":12814},{"src":"assets/api-credits/preview-cdcd55dd0e8b-1200.webp","w":1200,"bytes":29954}],"assets/claude-network/ip-reputation-8463ce2b7196.png.webp":[{"src":"assets/claude-network/preview-68cb9869151a-720.webp","w":720,"bytes":26490},{"src":"assets/claude-network/preview-f294c04046e4-1125.webp","w":1125,"bytes":50834}],"assets/home-ip/chain-hysteria2.jpg.webp":[{"src":"assets/home-ip/preview-863e642a76e9-720.webp","w":720,"bytes":34316},{"src":"assets/home-ip/preview-c977173a1d6c-1200.webp","w":1200,"bytes":71334}],"assets/home-ip/comparison-latest.png.webp":[{"src":"assets/home-ip/preview-7ed01856c1e4-720.webp","w":720,"bytes":32692},{"src":"assets/home-ip/preview-137670f9df84-1200.webp","w":1200,"bytes":66180}],"assets/home-ip/replace-asn.png.webp":[{"src":"assets/home-ip/preview-62e790c142e5-720.webp","w":720,"bytes":10306},{"src":"assets/home-ip/preview-93428bc0d62d-1200.webp","w":1200,"bytes":21256}],"assets/home-ip/replace-country.png.webp":[{"src":"assets/home-ip/preview-30f3ed4ff57c-720.webp","w":720,"bytes":15332},{"src":"assets/home-ip/preview-b818afdcba96-1200.webp","w":1200,"bytes":32008}],"assets/home-ip/replace-menu.jpg.webp":[{"src":"assets/home-ip/preview-26d05327704c-720.webp","w":720,"bytes":18580},{"src":"assets/home-ip/preview-c2ebafdeff5d-1200.webp","w":1200,"bytes":37548}],"assets/home-ip/step-10.jpg.webp":[{"src":"assets/home-ip/preview-83ff8a7e487c-720.webp","w":720,"bytes":14118},{"src":"assets/home-ip/preview-851cdddf3eb0-1200.webp","w":1200,"bytes":30042}],"assets/home-ip/step-12.webp":[{"src":"assets/home-ip/preview-c39bc6c11b42-720.webp","w":720,"bytes":19480},{"src":"assets/home-ip/preview-afa30f2be0ed-1200.webp","w":1200,"bytes":39946}],"assets/home-ip/step-13.webp":[{"src":"assets/home-ip/preview-af5f07d94f10-720.webp","w":720,"bytes":18066},{"src":"assets/home-ip/preview-655255d6e16e-1200.webp","w":1200,"bytes":36784}],"assets/home-ip/step-14.webp":[{"src":"assets/home-ip/preview-ce5792ccddb0-720.webp","w":720,"bytes":19758},{"src":"assets/home-ip/preview-f85d2115fa8a-1200.webp","w":1200,"bytes":40086}],"assets/home-ip/step-15.webp":[{"src":"assets/home-ip/preview-77224e6cc0ce-720.webp","w":720,"bytes":15900},{"src":"assets/home-ip/preview-0e47d09d536e-1200.webp","w":1200,"bytes":33008}],"assets/home-ip/step-16.webp":[{"src":"assets/home-ip/preview-97459df775c2-720.webp","w":720,"bytes":14794},{"src":"assets/home-ip/preview-a6f153121f27-1200.webp","w":1200,"bytes":31880}],"assets/home-ip/step-18.webp":[{"src":"assets/home-ip/preview-339ef5673b98-720.webp","w":720,"bytes":16824},{"src":"assets/home-ip/preview-6910d9a03656-1200.webp","w":1200,"bytes":34992}],"assets/home-ip/step-20.webp":[{"src":"assets/home-ip/preview-adb54710f3ca-720.webp","w":720,"bytes":15992},{"src":"assets/home-ip/preview-28fdf08ff341-1200.webp","w":1200,"bytes":30980}],"assets/home-ip/step-21.webp":[{"src":"assets/home-ip/preview-39bb0f9a3ba5-720.webp","w":720,"bytes":17562},{"src":"assets/home-ip/preview-019cce3b60ac-1200.webp","w":1200,"bytes":34302}],"assets/home-ip/step-22.webp":[{"src":"assets/home-ip/preview-73924c4cf4c7-720.webp","w":720,"bytes":16102},{"src":"assets/home-ip/preview-9cfed0d3a346-1200.webp","w":1200,"bytes":31714}],"assets/home-ip/step-23.webp":[{"src":"assets/home-ip/preview-f48a6240b687-720.webp","w":720,"bytes":22518},{"src":"assets/home-ip/preview-0b68c2f5e207-1200.webp","w":1200,"bytes":43074}],"assets/home-ip/step-24.webp":[{"src":"assets/home-ip/preview-d80aff7da691-720.webp","w":720,"bytes":10838},{"src":"assets/home-ip/preview-9eb487bd96f6-1200.webp","w":1200,"bytes":19956}],"assets/home-ip/step-25.webp":[{"src":"assets/home-ip/preview-c5fdaaf2cdc8-720.webp","w":720,"bytes":30972},{"src":"assets/home-ip/preview-240778e6c1bf-1200.webp","w":1200,"bytes":61342}],"assets/home-ip/step-26.webp":[{"src":"assets/home-ip/preview-1f950d644d4e-720.webp","w":720,"bytes":33574},{"src":"assets/home-ip/preview-b95d074968df-1200.webp","w":1200,"bytes":67480}],"assets/home-ip/step-31.webp":[{"src":"assets/home-ip/preview-5ab6ca9b7121-720.webp","w":720,"bytes":9144},{"src":"assets/home-ip/preview-d127444c8875-1200.webp","w":1200,"bytes":19760}],"assets/home-ip/step-33.png.webp":[{"src":"assets/home-ip/preview-1eda4c30048e-720.webp","w":720,"bytes":17772},{"src":"assets/home-ip/preview-083adf800c96-1200.webp","w":1200,"bytes":35256}],"assets/home-ip/step-9.webp":[{"src":"assets/home-ip/preview-e30769d1595d-720.webp","w":720,"bytes":19402},{"src":"assets/home-ip/preview-0377465c43ed-1200.webp","w":1200,"bytes":39422}],"assets/home-ip/step-addons.jpg.webp":[{"src":"assets/home-ip/preview-7af228572696-720.webp","w":720,"bytes":22692},{"src":"assets/home-ip/preview-88fa7f2d9553-1200.webp","w":1200,"bytes":73120}],"assets/evidence-v3/legacy-03.webp":[{"src":"assets/evidence-v3/preview-0f2619b3d64a-655.webp","w":655,"bytes":32558}],"assets/evidence-v3/legacy-04.webp":[{"src":"assets/evidence-v3/preview-24d93a872dd8-720.webp","w":720,"bytes":13694},{"src":"assets/evidence-v3/preview-021b69c4f909-978.webp","w":978,"bytes":22382}],"assets/evidence-v3/legacy-05.webp":[{"src":"assets/evidence-v3/preview-c25bd8d0d969-720.webp","w":720,"bytes":10076},{"src":"assets/evidence-v3/preview-6f1423d78100-1200.webp","w":1200,"bytes":18130}],"assets/evidence-v3/legacy-06.webp":[{"src":"assets/evidence-v3/preview-359a2c3bc085-720.webp","w":720,"bytes":12304},{"src":"assets/evidence-v3/preview-37563cd03e16-1170.webp","w":1170,"bytes":20438}],"assets/card-risk/question-1.jpg.webp":[{"src":"assets/card-risk/preview-ad9e7cf9b9de-720.webp","w":720,"bytes":63270},{"src":"assets/card-risk/preview-1fd52724ee6f-1200.webp","w":1200,"bytes":111838}],"assets/card-risk/question-2.jpg.webp":[{"src":"assets/card-risk/preview-67cb5f75d0ee-720.webp","w":720,"bytes":65978},{"src":"assets/card-risk/preview-fd5845d480a8-1200.webp","w":1200,"bytes":117604}],"assets/card-risk/question-3.jpg.webp":[{"src":"assets/card-risk/preview-963523f384ca-720.webp","w":720,"bytes":49408},{"src":"assets/card-risk/preview-215d798fbf46-1200.webp","w":1200,"bytes":90930}],"assets/card-risk/question-4.jpg.webp":[{"src":"assets/card-risk/preview-8e4be0fb9f18-720.webp","w":720,"bytes":65580},{"src":"assets/card-risk/preview-a308007a6392-1200.webp","w":1200,"bytes":117270}],"assets/card-risk/question-5.jpg.webp":[{"src":"assets/card-risk/preview-905c802e3aac-720.webp","w":720,"bytes":84104},{"src":"assets/card-risk/preview-6a810d03173f-1200.webp","w":1200,"bytes":147156}],"assets/card-risk/question-6.jpg.webp":[{"src":"assets/card-risk/preview-4f782cfa6de7-720.webp","w":720,"bytes":54130},{"src":"assets/card-risk/preview-0f54c42c6598-1200.webp","w":1200,"bytes":95500}],"assets/card-risk/question-7.jpg.webp":[{"src":"assets/card-risk/preview-10df4e2e3632-720.webp","w":720,"bytes":49514},{"src":"assets/card-risk/preview-9a135efe7f51-1200.webp","w":1200,"bytes":87740}]},"crops":{"assets/gemini-proxy/download.webp|0,0,1980,430|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-09de255e9eba-720.webp","w":720,"bytes":12986},{"src":"assets/gemini-proxy/preview-0a28b87a8a87-1200.webp","w":1200,"bytes":30360}],"box":[0,0,1980,430]},"assets/gemini-proxy/dashboard.webp|0,0,1950,650|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-44eddada238d-720.webp","w":720,"bytes":10994},{"src":"assets/gemini-proxy/preview-45ea46c7ed48-1200.webp","w":1200,"bytes":22968}],"box":[0,0,1950,650]},"assets/gemini-proxy/authorize.webp|50,20,790,1010|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-005d3a8856da-720.webp","w":720,"bytes":28970},{"src":"assets/gemini-proxy/preview-5622c4945ab6-790.webp","w":790,"bytes":33096}],"box":[50,20,790,1010]},"assets/gemini-proxy/pool.webp|0,25,2055,760|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-3291fc58e77d-720.webp","w":720,"bytes":20732},{"src":"assets/gemini-proxy/preview-837c2a726a5e-1200.webp","w":1200,"bytes":44596}],"box":[0,25,2055,760]},"assets/gemini-proxy/service.webp|0,0,1875,650|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-bb4aa2789d6d-720.webp","w":720,"bytes":11888},{"src":"assets/gemini-proxy/preview-20942df4120e-1200.webp","w":1200,"bytes":24790}],"box":[0,0,1875,650]},"assets/gemini-proxy/protocol.webp|0,0,1240,800|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-014a18bc36a6-720.webp","w":720,"bytes":21714}],"box":[0,0,1240,800]},"assets/gemini-proxy/key.webp|0,370,1899,140|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-f9dd6e1dfd77-720.webp","w":720,"bytes":2158},{"src":"assets/gemini-proxy/preview-ef28f0680d5c-1200.webp","w":1200,"bytes":4128}],"box":[0,370,1899,140]},"assets/gemini-proxy/settings.webp|0,60,860,1075|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-305b0512f07b-720.webp","w":720,"bytes":40414},{"src":"assets/gemini-proxy/preview-0bfcfd0bc9ca-860.webp","w":860,"bytes":50662}],"box":[0,60,860,1075]},"assets/gemini-proxy/config.webp|850,60,1025,650|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-57d2d50825c6-720.webp","w":720,"bytes":12212},{"src":"assets/gemini-proxy/preview-60f1449a2e4a-1025.webp","w":1025,"bytes":19158}],"box":[850,60,1025,650]},"assets/gemini-proxy/connected.webp|395,0,1023,705|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-b2cdb5d590c8-720.webp","w":720,"bytes":13834},{"src":"assets/gemini-proxy/preview-f3a1019ed9e0-1023.webp","w":1023,"bytes":20940}],"box":[395,0,1023,705]},"assets/gemini-proxy/chat.webp|490,60,1360,720|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-84a00d71ac77-720.webp","w":720,"bytes":17702},{"src":"assets/gemini-proxy/preview-2baa22e37c31-1200.webp","w":1200,"bytes":36114}],"box":[490,60,1360,720]},"assets/gemini-proxy/autherror.webp|330,190,855,603|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-d4f714b3e13d-720.webp","w":720,"bytes":11496},{"src":"assets/gemini-proxy/preview-1885bfc28216-855.webp","w":855,"bytes":15486}],"box":[330,190,855,603]},"assets/gemini-proxy/verification.webp|0,110,1800,380|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-136d40b3936e-720.webp","w":720,"bytes":14180},{"src":"assets/gemini-proxy/preview-8340dfc969a6-1200.webp","w":1200,"bytes":40050}],"box":[0,110,1800,380]},"assets/gemini-proxy/disabled.webp|0,180,1510,165|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-e9f060abd83c-720.webp","w":720,"bytes":4482},{"src":"assets/gemini-proxy/preview-e150c97f82f4-1200.webp","w":1200,"bytes":8588}],"box":[0,180,1510,165]},"assets/cockpit/install.webp|165,180,1170,490|0,0":{"variants":[{"src":"assets/cockpit/preview-258cbdc684f6-720.webp","w":720,"bytes":17566}],"box":[165,180,1170,490]},"assets/cockpit/accounts.webp|0,170,1880,440|0,0":{"variants":[{"src":"assets/cockpit/preview-bb2716859e7c-720.webp","w":720,"bytes":9426},{"src":"assets/cockpit/preview-077846321b77-1200.webp","w":1200,"bytes":18980}],"box":[0,170,1880,440]},"assets/cockpit/authorize.webp|35,145,1100,885|0,0":{"variants":[{"src":"assets/cockpit/preview-870349c6ff72-720.webp","w":720,"bytes":21234},{"src":"assets/cockpit/preview-e1123a434434-1100.webp","w":1100,"bytes":38776}],"box":[35,145,1100,885]},"assets/cockpit/switch.webp|0,350,1536,620|0,0":{"variants":[{"src":"assets/cockpit/preview-12670f381215-720.webp","w":720,"bytes":20106},{"src":"assets/cockpit/preview-763bee238c85-1200.webp","w":1200,"bytes":40734}],"box":[0,350,1536,620]},"assets/cockpit/preview.webp|20,10,1325,1130|0,0":{"variants":[{"src":"assets/cockpit/preview-2a0c8cb0b9ca-720.webp","w":720,"bytes":25316},{"src":"assets/cockpit/preview-80bdad0de5fb-1200.webp","w":1200,"bytes":53032}],"box":[20,10,1325,1130]},"assets/cockpit/complete.webp|0,0,932,1023|0,0":{"variants":[{"src":"assets/cockpit/preview-76bbe30b33bf-720.webp","w":720,"bytes":25888}],"box":[0,0,932,1023]},"assets/muse/waitlist.jpg.webp|0,420,1178,820|0,0":{"variants":[{"src":"assets/muse/preview-50e7b280b362-720.webp","w":720,"bytes":17650},{"src":"assets/muse/preview-c4a18a3da034-1178.webp","w":1178,"bytes":29428}],"box":[0,420,1178,820]},"assets/muse/work.png.webp|140,80,1845,1290|0,0":{"variants":[{"src":"assets/muse/preview-290e6dfd747a-720.webp","w":720,"bytes":17860},{"src":"assets/muse/preview-31f6e9eb4913-1200.webp","w":1200,"bytes":41186}],"box":[140,80,1845,1290]},"assets/muse/login.png.webp|770,245,1180,870|0,0":{"variants":[{"src":"assets/muse/preview-7eebfd9abd2f-720.webp","w":720,"bytes":6380},{"src":"assets/muse/preview-c35472bfb28d-1180.webp","w":1180,"bytes":11736}],"box":[770,245,1180,870]},"assets/muse/age-safe.png.webp|1340,290,1180,840|1340,290":{"variants":[{"src":"assets/muse/preview-17b0b9905645-720.webp","w":720,"bytes":7928},{"src":"assets/muse/preview-50c17e8b474c-1180.webp","w":1180,"bytes":16328}],"box":[1340,290,1180,840]},"assets/muse/ready.png.webp|0,0,2549,1403|0,0":{"variants":[{"src":"assets/muse/preview-80edf7086622-720.webp","w":720,"bytes":6930},{"src":"assets/muse/preview-0fc0de2a196c-1200.webp","w":1200,"bytes":15842}],"box":[0,0,2549,1403]},"assets/muse/invite-settings.png.webp|36,40,1210,890|0,0":{"variants":[{"src":"assets/muse/preview-2f9fba5486c3-720.webp","w":720,"bytes":13830},{"src":"assets/muse/preview-4f10164377f6-1200.webp","w":1200,"bytes":27162}],"box":[36,40,1210,890]},"assets/muse/invite-redeem.png.webp|0,0,753,824|0,0":{"variants":[{"src":"assets/muse/preview-28b4a75396ad-720.webp","w":720,"bytes":29716},{"src":"assets/muse/preview-250525912610-753.webp","w":753,"bytes":31188}],"box":[0,0,753,824]},"assets/grok-bot/download.png.webp|470,120,1610,600|0,0":{"variants":[{"src":"assets/grok-bot/preview-df24b7e77961-720.webp","w":720,"bytes":10104},{"src":"assets/grok-bot/preview-9ba6daf688fd-1200.webp","w":1200,"bytes":20788}],"box":[470,120,1610,600]},"assets/grok-bot/login.png.webp|75,65,650,800|0,0":{"variants":[{"src":"assets/grok-bot/preview-f162f0258d26-650.webp","w":650,"bytes":31902}],"box":[75,65,650,800]},"assets/grok-bot/plan.png.webp|675,310,1220,820|0,0":{"variants":[{"src":"assets/grok-bot/preview-92af1f8c3fe5-720.webp","w":720,"bytes":18970},{"src":"assets/grok-bot/preview-f1f99cd5d184-1200.webp","w":1200,"bytes":35630}],"box":[675,310,1220,820]},"assets/grok-bot/card-safe.jpg.webp|0,0,650,1370|0,0":{"variants":[{"src":"assets/grok-bot/preview-e3c3d5ebf991-650.webp","w":650,"bytes":33712}],"box":[0,0,650,1370]},"assets/grok-bot/authorize.png.webp|195,72,690,510|0,0":{"variants":[{"src":"assets/grok-bot/preview-c3da6fe97bd4-690.webp","w":690,"bytes":16586}],"box":[195,72,690,510]},"assets/grok-bot/initialize.png.webp|450,395,680,300|0,0":{"variants":[{"src":"assets/grok-bot/preview-272a41c91845-680.webp","w":680,"bytes":3988}],"box":[450,395,680,300]},"assets/grok-bot/use.png.webp|420,145,1145,995|0,0":{"variants":[{"src":"assets/grok-bot/preview-30d87691ee30-720.webp","w":720,"bytes":27854},{"src":"assets/grok-bot/preview-393bf22ea3d1-1145.webp","w":1145,"bytes":50512}],"box":[420,145,1145,995]},"assets/grok-bot/plan-20261101-580244364941.png.webp|530,145,510,740|0,0":{"variants":[{"src":"assets/grok-bot/preview-d5a01a0c47f8-510.webp","w":510,"bytes":24912}],"box":[530,145,510,740]},"assets/grok-bot/alipay-20261101-837075688bcc.png.webp|24,275,610,675|0,0":{"variants":[{"src":"assets/grok-bot/preview-e149714c85a7-610.webp","w":610,"bytes":22960}],"box":[24,275,610,675]},"assets/grok-bot/card-20261101-63c87d463f4b.png.webp|35,280,610,680|0,0":{"variants":[{"src":"assets/grok-bot/preview-ec7a2c21d53c-610.webp","w":610,"bytes":17964}],"box":[35,280,610,680]},"assets/grok-bot/plan-20261101-580244364941.png.webp|0,0,2067,1146|0,0":{"variants":[{"src":"assets/grok-bot/preview-7248d2006136-720.webp","w":720,"bytes":24496},{"src":"assets/grok-bot/preview-236ef98dbf5c-1200.webp","w":1200,"bytes":52876}],"box":[0,0,2067,1146]}}};
+  const escape = value => String(value).replace(/[&"<>]/g, c => ({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]));
+  const key = src => String(src).split('?')[0].replace(/^\.?\//, '');
+  const sizes = '(max-width: 760px) calc(100vw - 64px), 860px';
+  const variant = rows => {
+    const width = Math.min(1200, (innerWidth < 760 ? Math.max(280, innerWidth - 64) : 860) * Math.min(devicePixelRatio || 1, 2));
+    return rows.find(row => row.w >= width) || rows.at(-1);
+  };
+  function attrs(src, full = false) {
+    const rows = !full && manifest.images[key(src)];
+    if (!rows?.length) return `src="${escape(src)}"`;
+    return `src="${escape(rows[0].src)}" srcset="${rows.map(row => escape(row.src)+' '+row.w+'w').join(', ')}" sizes="${sizes}" data-image-original="${escape(src)}"`;
+  }
+  function set(img, src) {
+    const rows = manifest.images[key(src)];
+    img.removeAttribute('srcset');
+    img.removeAttribute('data-image-fallback');
+    img.removeAttribute('data-image-original');
+    if (rows?.length) {
+      img.setAttribute('data-image-original', src);
+      img.sizes = sizes;
+      img.srcset = rows.map(row => row.src+' '+row.w+'w').join(', ');
+      img.src = rows[0].src;
+    } else img.src = src;
+  }
+  function svg(src, figure, full = false) {
+    const original = [figure.x || 0, figure.y || 0, figure.w, figure.h];
+    const crop = !full && manifest.crops[key(src)+'|'+figure.view.join(',')+'|'+original[0]+','+original[1]];
+    const row = crop && variant(crop.variants), box = crop?.box || original;
+    return `href="${escape(row ? row.src : src)}" x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}"${row ? ` data-image-original="${escape(src)}" data-image-geometry="${original.join(',')}"` : ''}`;
+  }
+  document.addEventListener('error', event => {
+    const img = event.target, original = img.getAttribute?.('data-image-original');
+    if (!original || img.hasAttribute('data-image-fallback')) return;
+    img.setAttribute('data-image-fallback','true');
+    if (img.localName === 'image') {
+      const box = img.getAttribute('data-image-geometry').split(',');
+      ['x','y','width','height'].forEach((name, index) => img.setAttribute(name, box[index]));
+      img.setAttribute('href', original);
+    } else if (img.localName === 'img') {
+      img.removeAttribute('srcset');
+      img.src = original;
+    }
+  }, true);
+  window.GuideImages = Object.freeze({attrs, set, svg, preview: src => {
+    const rows = manifest.images[key(src)];
+    return rows?.length ? variant(rows).src : src;
+  }});
+})();
+
+</script>
+<script defer="" src="static-grok-trial-4d0bb0a49d95.js"></script><script defer="" src="static-enhance-693700280c38.js?site=local"></script> <script defer="" src="static-easter-eggs-a665ab8e9bde.js"></script>
+<script defer="" src="static-motion-system-edef8b0b9ad2.js"></script>
+<link data-local-theme="" href="orange-theme.css" rel="stylesheet"/>
+<script defer="" src="site-navigation.js"></script><meta property="og:image" content="assets/site-brand-book.png">
+<meta property="og:image:width" content="96">
+<meta property="og:image:height" content="96">
+</head><body class="credits-page"><svg aria-hidden="true" class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="t-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+<symbol id="t-external" viewbox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path></symbol>
+<symbol id="t-check" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="t-card" viewbox="0 0 24 24"><rect height="14" rx="3" width="18" x="3" y="5"></rect><path d="M3 10h18M7 15h4"></path></symbol>
+<symbol id="t-book" viewbox="0 0 24 24"><path d="M12 5v16M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2Z"></path></symbol>
+<symbol id="t-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="t-copy" viewbox="0 0 24 24"><rect height="13" rx="2" width="12" x="8" y="8"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></symbol>
+<symbol id="t-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+</defs></svg><a class="skip-link" href="#main">跳到教程内容</a><header class="tutorial-header"><div class="header-inner">
+<a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt=""><span>AI 使用指南</span></a>
+<nav aria-label="主要导航" id="top-nav"><a href="index.html">首页</a><a aria-current="page" href="tutorials.html">教程</a><a data-share="site" href="index.html#share">分享网站</a></nav>
+<a class="back-home" href="index.html">返回首页 <svg class="icon"><use href="#t-arrow"></use></svg></a>
+<button aria-label="切换至深色主题" class="theme-toggle" data-theme-toggle="" type="button"></button>
+<button aria-controls="top-nav" aria-expanded="false" aria-label="打开导航" class="menu-toggle"><svg class="icon"><use href="#t-menu"></use></svg></button>
+</div></header>
+<main class="tutorial-wrap credits-guide trial-guide" id="main">
+<section aria-labelledby="credits-title" class="credits-intro">
+<div><h1 id="credits-title">Grok（Grok Bot）试用教程</h1>
+<p>准备银行卡，通过站主邀请链接领取 <strong>14 天 Premium 试用</strong>。到期会自动续费，只想试用请及时取消。适用于符合邀请条件的新用户，以账号实际显示的资格为准。</p>
+<p class="credits-meta">更新于 <time datetime="2026-10-30">2026年10月30日</time></p></div>
+<button class="button secondary intro-share" data-share="groktrial" type="button">分享教程 <svg aria-hidden="true" class="icon"><use href="#t-copy"></use></svg></button>
+</section>
+<nav aria-label="教程分类" class="topic-tabs topic-cabinet">
+<a class="topic-tile" data-topic="chatgpt" href="tutorials.html?guide=chatgpt"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">ChatGPT 开通</span></span></a>
+<a class="topic-tile" data-topic="apicredits" href="api-credits.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">API 额度领取</span></span></a>
+<a class="topic-tile" data-topic="payment" href="tutorials.html?guide=payment"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="15" rx="3" width="19" x="2.5" y="4.5"></rect><path d="M3 9h18M6.5 15h3M14 15h3.5"></path></svg></span><span class="topic-copy"><span class="topic-title">虚拟卡准备</span></span></a>
+<a class="topic-tile" data-topic="residential" href="residential-ip.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M12 12v5m-4-2 4 2 4-2"></path><circle cx="12" cy="11" r="1"></circle><circle cx="8" cy="15" r="1"></circle><circle cx="16" cy="15" r="1"></circle></svg></span><span class="topic-copy"><span class="topic-title">家宽 IP 配置</span></span></a>
+<a class="topic-tile" data-topic="passport" href="passport.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="19" rx="2.5" width="16" x="4" y="2.5"></rect><circle cx="12" cy="10.5" r="3.2"></circle><path d="M8.8 10.5h6.4M12 7.3a4.6 4.6 0 0 1 0 6.4M12 7.3a4.6 4.6 0 0 0 0 6.4M8.5 17h7"></path></svg></span><span class="topic-copy"><span class="topic-title">护照办理</span></span></a>
+<a class="topic-tile" data-topic="claude" href="tutorials.html?guide=claude"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 教程概要</span></span></a>
+<a class="topic-tile" data-topic="claudesubscribe" href="claude-subscribe.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 订阅</span></span></a>
+<a class="topic-tile" data-topic="claudeguard" href="claude-network.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 固定 IP 保护</span></span></a>
+<a class="topic-tile" data-topic="geminiproxy" href="tutorials.html?guide=geminiproxy"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini 反代接入</span></span></a>
+<a class="topic-tile" data-topic="googleaccount" href="google-account.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">谷歌账号注册</span></span></a>
+<a class="topic-tile" data-topic="googleprojp" href="google-pro-jp.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Google AI Pro 日本学生订阅</span></span></a>
+<a class="topic-tile" data-topic="geministudentunlock" href="gemini-student-unlock.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">强制开启学生优惠</span></span></a>
+<a class="topic-tile" data-topic="sheeridstudentguide" href="sheerid-student-guide.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">SheerID 材料指南</span></span></a>
+<a class="topic-tile" data-topic="geminiblackfriday" href="gemini-black-friday.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini黑五半价订阅（已结束）</span></span></a>
+<a class="topic-tile" data-topic="googleultra" href="google-ultra.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">google 5×ultra低价区订阅（已失效）</span></span></a>
+<a class="topic-tile" data-topic="claudemigrate" href="tutorials.html?guide=claudemigrate"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="7" x="2" y="4"></rect><rect height="16" rx="2" width="7" x="15" y="4"></rect><path d="M7 12h10m-3-3 3 3-3 3"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 迁移到 Codex</span></span></a>
+<a class="topic-tile" data-topic="cockpit" href="tutorials.html?guide=cockpit"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/codex.svg"/></span><span class="topic-copy"><span class="topic-title">Codex 账号切换</span></span></a>
+<a class="topic-tile" data-topic="grokbot" href="tutorials.html?guide=grokbot"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok Bot <span class="topic-phrase">安装使用</span></span></span></a>
+<a aria-current="page" class="topic-tile" data-topic="groktrial" href="grok-trial.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok <span class="topic-phrase">试用教程</span></span></span></a>
+<a class="topic-tile" data-topic="muse" href="tutorials.html?guide=muse"><span aria-hidden="true" class="topic-emblem"><svg class="topic-muse" viewbox="0 0 24 24"><path d="M3 14 8 5 6 18l9-12-2 13 8-10"></path></svg></span><span class="topic-copy"><span class="topic-title">Muse 注册使用</span></span></a>
+<a class="topic-tile" data-topic="more" href="tutorials.html?guide=more"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="7" rx="2" width="7" x="3" y="3"></rect><rect height="7" rx="2" width="7" x="14" y="3"></rect><rect height="7" rx="2" width="7" x="3" y="14"></rect><path d="M14 17.5h7M17.5 14v7"></path></svg></span><span class="topic-copy"><span class="topic-title">更多 AI 教程</span></span></a>
+</nav>
+<div class="credits-layout"><aside aria-label="教程步骤" class="credits-sidebar">
+<p class="credits-reading" id="credits-reading">六步完成试用与续费核对</p>
+<div class="credits-step-picker" hidden=""><label class="sr-only" for="credits-step-select">选择教程步骤</label><select id="credits-step-select"><option value="trial-card">01 · 准备银行卡</option><option value="trial-invite">02 · 打开邀请链接</option><option value="trial-account">03 · 完成账号登录</option><option value="trial-checkout">04 · 核对金额并绑卡</option><option value="trial-confirm">05 · 确认试用生效</option><option value="trial-renewal">06 · 取消自动续费</option></select></div>
+<nav aria-label="试用教程目录"><ol><li><a data-credits-step="trial-card" href="#trial-card"><span>01</span>准备银行卡</a></li><li><a data-credits-step="trial-invite" href="#trial-invite"><span>02</span>打开邀请链接</a></li><li><a data-credits-step="trial-account" href="#trial-account"><span>03</span>完成账号登录</a></li><li><a data-credits-step="trial-checkout" href="#trial-checkout"><span>04</span>核对金额并绑卡</a></li><li><a data-credits-step="trial-confirm" href="#trial-confirm"><span>05</span>确认试用生效</a></li><li><a data-credits-step="trial-renewal" href="#trial-renewal"><span>06</span>取消自动续费</a></li></ol></nav>
+<p class="credits-storage" id="credits-storage">只保存阅读位置，不读取你的账号或银行卡信息。</p>
+</aside><div class="credits-body">
+<section aria-labelledby="trial-card-title" class="credits-panel" data-credits-panel="" id="trial-card" tabindex="-1">
+<h2 id="trial-card-title">先准备一张可用于订阅的卡</h2>
+<p>这次试用需要绑定银行卡。已有支持境外线上订阅的 Visa 等卡片，可以直接继续；没有卡片，先看本站的虚拟卡教程。</p>
+<div class="credits-actions"><a class="credits-button credits-button-primary" href="tutorials.html?guide=payment&amp;from=groktrial" rel="noopener noreferrer" target="_blank">没有卡？先看虚拟卡教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a></div>
+<ul class="credits-requirements">
+<li><strong>备好卡片与账单资料</strong><span>卡号、有效期、安全码，以及卡片对应的持卡人和账单信息，按付款页要求如实填写。</span></li>
+<li><strong>卡内留有可用余额</strong><span>站主绑卡时曾看到约 US$1 的预授权，具体金额和解除时间以发卡方记录为准；它与页面上的订阅金额分别核对。</span></li>
+<li><strong>先确认活动资格</strong><span>活动面向合资格成年新用户，要求没有相关试用和近期付费记录；中国不在此活动开放范围内。开卡不代表一定能获得试用。</span></li>
+</ul>
+<details class="credits-details"><summary>哪些用户符合活动条件？</summary><p>官方条款要求年满 18 岁，或当地更高的成年年龄；此前未参加 Grok 或 X Subscription 试用，近 12 个月未在相关账号、卡片或设备上使用付费 Grok、SuperGrok、X Premium、Cursor 或 X Subscription。还需使用合资格邮箱，在活动支持的地区通过网页邀请入口结账。<a href="https://x.ai/legal/referral-program-terms" rel="noopener noreferrer" target="_blank">查看完整活动条款</a>。</p></details>
+</section>
+<section aria-labelledby="trial-invite-title" class="credits-panel" data-credits-panel="" id="trial-invite" tabindex="-1">
+<h2 id="trial-invite-title">打开站主的邀请链接</h2>
+<p>从下面的邀请入口进入，点击 <strong>Start your 14 day free trial</strong>。</p>
+<div class="credits-actions"><a class="credits-button credits-button-primary" href="https://grok.com/refer/bot?code=RDBJN27AYPNS" rel="noopener noreferrer" target="_blank">打开邀请链接 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a><button class="credits-button" hidden="" id="trial-copy-invite" type="button">复制邀请链接</button></div>
+<label class="sr-only" for="trial-invite-url">站主邀请链接</label><input class="trial-invite-url" id="trial-invite-url" readonly="" spellcheck="false" value="https://grok.com/refer/bot?code=RDBJN27AYPNS"/>
+<p class="credits-small">推荐链接 · 付费后站主获奖励</p><p class="credits-small" id="trial-copy-status" role="status"></p>
+<figure class="credits-figure"><a class="credits-image-link" data-credits-image="邀请页" href="assets/grok-trial/06-82962b7a8472.png.webp" rel="noopener noreferrer" target="_blank"><img alt="从邀请页点击 Start your 14 day free trial。" data-image-original="assets/grok-trial/06-82962b7a8472.png.webp" decoding="async" height="1398" loading="lazy" sizes="(max-width: 760px) calc(100vw - 64px), 860px" src="assets/grok-trial/preview-d27df29c5983-720.webp" srcset="assets/grok-trial/preview-d27df29c5983-720.webp 720w, assets/grok-trial/preview-2db75d3ffebf-1200.webp 1200w" width="2559"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>从邀请页点击 Start your 14 day free trial。</figcaption></figure>
+<div class="credits-note"><p>若登录后回到了首页，重新打开同一个邀请链接，再点一次试用按钮。</p></div>
+<section aria-labelledby="trial-ineligible-title" id="trial-ineligible">
+<h3 id="trial-ineligible-title">如果显示“没有领取资格”</h3>
+<figure class="credits-figure"><a class="credits-image-link" data-credits-image="无法领取试用的提示" href="assets/grok-trial/ineligible-403a344bcd0b.jpg.webp" rel="noopener noreferrer" target="_blank"><img alt="Grok 显示 This free trial isn’t available for your account，当前账号无法领取两周免费试用。" data-image-original="assets/grok-trial/ineligible-403a344bcd0b.jpg.webp" decoding="async" height="817" loading="lazy" sizes="(max-width: 760px) calc(100vw - 64px), 860px" src="assets/grok-trial/preview-9c3f5535b055-720.webp" srcset="assets/grok-trial/preview-9c3f5535b055-720.webp 720w, assets/grok-trial/preview-2355c288b0a1-1200.webp 1200w" width="1832"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>页面显示当前账号无法领取两周免费试用。</figcaption></figure>
+<p><strong>先排查网络：</strong>站主建议使用稳定、干净的美区节点，避免频繁切换 IP。确认出口 IP 与地区识别正常后，再打开上方邀请链接重试。</p>
+<div class="credits-actions"><a class="credits-button" href="https://go.btcr.cc/register?code=WYBTH7sw" rel="noopener noreferrer sponsored" target="_blank">查看站主推荐的云梯 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></div>
+<p class="credits-small">站主亲测：使用该网站节点中的美区家宽，可以成功领取。</p>
+</section>
+</section>
+<section aria-labelledby="trial-account-title" class="credits-panel" data-credits-panel="" id="trial-account" tabindex="-1">
+<h2 id="trial-account-title">完成账号注册或登录</h2>
+<p>选择自己常用的 Google、X、Apple、GitHub 或邮箱方式。已有账号可登录后查看是否符合资格；活动面向新用户，已有账号不一定能领取。</p>
+<figure class="credits-figure"><a class="credits-image-link" data-credits-image="注册与登录" href="assets/grok-trial/02-773dbfa8688d.png.webp" rel="noopener noreferrer" target="_blank"><img alt="选择自己的登录方式，或使用邮箱注册。" data-image-original="assets/grok-trial/02-773dbfa8688d.png.webp" decoding="async" height="772" loading="lazy" sizes="(max-width: 760px) calc(100vw - 64px), 860px" src="assets/grok-trial/preview-726fed3f4b11-720.webp" srcset="assets/grok-trial/preview-726fed3f4b11-720.webp 720w, assets/grok-trial/preview-b90780b43b63-1200.webp 1200w" width="1280"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>选择自己的登录方式，或使用邮箱注册。</figcaption></figure>
+<details class="credits-details"><summary>遇到条款提示或年龄填写页</summary><p>出现条款更新时，阅读后点击 <strong>Got it</strong>；出现姓名和年龄页面时，如实填写再继续。没有出现就跳过。</p><figure class="credits-figure"><a class="credits-image-link" data-credits-image="条款更新提示" href="assets/grok-trial/03-bac64c3f63ba.png.webp" rel="noopener noreferrer" target="_blank"><img alt="阅读条款更新后点击 Got it。" data-image-original="assets/grok-trial/03-bac64c3f63ba.png.webp" decoding="async" height="1072" loading="lazy" sizes="(max-width: 760px) calc(100vw - 64px), 860px" src="assets/grok-trial/preview-1da909a8eedf-720.webp" srcset="assets/grok-trial/preview-1da909a8eedf-720.webp 720w, assets/grok-trial/preview-ca6fe17eb8bc-1200.webp 1200w" width="1920"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>阅读条款更新后点击 Got it。</figcaption></figure> <figure class="credits-figure"><a class="credits-image-link" data-credits-image="姓名与年龄" href="assets/grok-trial/05-bceea35480d6.png.webp" rel="noopener noreferrer" target="_blank"><img alt="按官方页面要求如实填写姓名与年龄。" data-image-original="assets/grok-trial/05-bceea35480d6.png.webp" decoding="async" height="1398" loading="lazy" sizes="(max-width: 760px) calc(100vw - 64px), 860px" src="assets/grok-trial/preview-2dca017e1cee-720.webp" srcset="assets/grok-trial/preview-2dca017e1cee-720.webp 720w, assets/grok-trial/preview-ee1ede4dbf5a-1200.webp 1200w" width="2559"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>按官方页面要求如实填写姓名与年龄。</figcaption></figure></details>
+<p>登录完成后，回到第二步的邀请页，再点 <strong>Start your 14 day free trial</strong>。</p>
+</section>
+<section aria-labelledby="trial-checkout-title" class="credits-panel" data-credits-panel="" id="trial-checkout" tabindex="-1">
+<h2 id="trial-checkout-title">核对试用金额，再绑定银行卡</h2>
+<p>进入“配置你的计划”后，先核对右侧这三项，再填写自己的银行卡与账单资料：</p>
+<ul class="credits-requirements"><li><strong>Premium · 14 天免费</strong><span>当前订单确实包含邀请试用。</span></li><li><strong>今日到期金额为 US$0.00</strong><span>确认今天的订阅金额为 0，再提交。</span></li><li><strong>留意下个月的续费优惠</strong><span>若下个月续费页出现半价优惠，可按 $15/月续费；是否有优惠以账号实际页面为准。</span></li></ul>
+<figure class="credits-figure"><a class="credits-image-link" data-credits-image="核对试用与绑定银行卡" href="assets/grok-trial/08-518bfcb0fd05.png.webp" rel="noopener noreferrer" target="_blank"><img alt="站主订单显示 14 天免费、今日 US$0、之后 US$30/月（半价优惠时 $15/月）；是否有优惠以续费页为准。卡片与账单隐私已在原图遮挡。" data-image-original="assets/grok-trial/08-518bfcb0fd05.png.webp" decoding="async" height="1335" loading="lazy" sizes="(max-width: 760px) calc(100vw - 64px), 860px" src="assets/grok-trial/preview-3cc3ae601b64-720.webp" srcset="assets/grok-trial/preview-3cc3ae601b64-720.webp 720w, assets/grok-trial/preview-7ca43c72ecfb-1200.webp 1200w" width="2559"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>站主订单显示 14 天免费、今日 US$0、之后 US$30/月（半价优惠时 $15/月）；是否有优惠以续费页为准。卡片与账单隐私已在原图遮挡。</figcaption></figure>
+<p>按表单填写卡号、有效期、安全码、持卡人和账单地址，核对后点击 <strong>同意、订阅并支付</strong>。</p>
+<div class="credits-note"><p>如果页面没有“14 天免费”，或今日金额不是 0，先返回邀请页核对，不要把付费优惠订单当成试用提交。</p></div>
+</section>
+<section aria-labelledby="trial-confirm-title" class="credits-panel" data-credits-panel="" id="trial-confirm" tabindex="-1">
+<h2 id="trial-confirm-title">确认试用已生效</h2>
+<p>看到 <strong>Welcome to Grok Bot</strong> 后，打开账号的 <strong>设置 → 账单</strong>，核对 Premium 状态、免费试用结束日期与后续续费金额。</p>
+<figure class="credits-figure"><a class="credits-image-link" data-credits-image="欢迎界面" href="assets/grok-trial/09-16bac62f5934.png.webp" rel="noopener noreferrer" target="_blank"><img alt="出现 Welcome to Grok Bot 后，再到设置的账单页核对试用状态。" data-image-original="assets/grok-trial/09-16bac62f5934.png.webp" decoding="async" height="1398" loading="lazy" sizes="(max-width: 760px) calc(100vw - 64px), 860px" src="assets/grok-trial/preview-5aaeb78107e9-720.webp" srcset="assets/grok-trial/preview-5aaeb78107e9-720.webp 720w, assets/grok-trial/preview-26ee5229ce7d-1200.webp 1200w" width="2559"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>出现 Welcome to Grok Bot 后，再到设置的账单页核对试用状态。</figcaption></figure> <figure class="credits-figure"><a class="credits-image-link" data-credits-image="试用状态与到期日" href="assets/grok-trial/10-91a6c729546d.png.webp" rel="noopener noreferrer" target="_blank"><img alt="站主的账单示例：Premium 试用至 2026年11月12日，随后 US$30/月（半价优惠时 $15/月）。是否有优惠及具体日期以自己账单为准。" data-image-original="assets/grok-trial/10-91a6c729546d.png.webp" decoding="async" height="999" loading="lazy" sizes="(max-width: 760px) calc(100vw - 64px), 860px" src="assets/grok-trial/preview-a0bdd668b733-720.webp" srcset="assets/grok-trial/preview-a0bdd668b733-720.webp 720w, assets/grok-trial/preview-e68b0b2861f9-1200.webp 1200w" width="1530"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>站主的账单示例：Premium 试用至 2026年11月12日，随后 US$30/月（半价优惠时 $15/月）。是否有优惠及具体日期以自己账单为准。</figcaption></figure>
+<p class="credits-small">截图中的 2026年11月12日是站主这次的到期日。请记录你自己账单页显示的日期。</p>
+<div class="credits-note"><p>只想试用的话，接着看下一步，关闭自动续费并核对最终状态。</p></div>
+</section>
+<section aria-labelledby="trial-renewal-title" class="credits-panel" data-credits-panel="" id="trial-renewal" tabindex="-1">
+<h2 id="trial-renewal-title">只想试用，就取消自动续费</h2>
+<ol><li>在 <strong>设置 → 账单</strong> 页面向下滚动，找到 <strong>取消计划</strong>。</li><li>按弹窗确认取消，直到看到 <strong>已取消的订阅</strong> 和有效期。</li><li>取消后再回到账单页核对。若想保持取消状态，不要点击 <strong>续订</strong>，它会重新开启自动订阅。</li></ol>
+<figure class="credits-figure"><a class="credits-image-link" data-credits-image="取消计划入口" href="assets/grok-trial/11-809863bf3999.png.webp" rel="noopener noreferrer" target="_blank"><img alt="在账单页下方找到取消计划，继续完成确认。" data-image-original="assets/grok-trial/11-809863bf3999.png.webp" decoding="async" height="999" loading="lazy" sizes="(max-width: 760px) calc(100vw - 64px), 860px" src="assets/grok-trial/preview-f23242a627eb-720.webp" srcset="assets/grok-trial/preview-f23242a627eb-720.webp 720w, assets/grok-trial/preview-f55534b21829-1200.webp 1200w" width="1599"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>在账单页下方找到取消计划，继续完成确认。</figcaption></figure> <figure class="credits-figure trial-portrait"><a class="credits-image-link" data-credits-image="确认已取消" href="assets/grok-trial/12-caa92ce03d8b.png.webp" rel="noopener noreferrer" target="_blank"><img alt="示例已显示已取消的订阅和有效期；续订按钮会重新开启自动订阅。" data-image-original="assets/grok-trial/12-caa92ce03d8b.png.webp" decoding="async" height="1038" loading="lazy" sizes="(max-width: 760px) calc(100vw - 64px), 860px" src="assets/grok-trial/preview-d7517af0df9c-720.webp" srcset="assets/grok-trial/preview-d7517af0df9c-720.webp 720w, assets/grok-trial/preview-92733e9e64e8-900.webp 900w" width="900"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>示例已显示已取消的订阅和有效期；续订按钮会重新开启自动订阅。</figcaption></figure>
+<p>站主这次取消后仍可用到试用结束。以你取消时显示的剩余权限为准；不想继续付费，应至少在续费前 24 小时完成取消，领取后就检查最省心。</p>
+<p id="trial-install-handoff"><strong>已经领到试用？</strong>安装后用同一账号登录，先确认已有试用权限。权限已生效时直接使用，无需再次领取、购买套餐或绑定银行卡。</p>
+<div class="credits-actions"><a class="credits-button" href="tutorials.html?guide=grokbot&amp;step=download">继续看 Grok Bot 安装与使用 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a></div>
+<div class="credits-faq">
+<details><summary>为什么看见首月 US$15，而不是免费？</summary><p>这是定价页的付费优惠。回到第二步邀请链接，只在订单显示 14 天免费、今日金额为 0 时继续。邮件更新开关可按自己的需要设置。</p><figure class="credits-figure"><a class="credits-image-link" data-credits-image="付费优惠与邮件设置" href="assets/grok-trial/14-f09b45d3ab1e.png.webp" rel="noopener noreferrer" target="_blank"><img alt="定价页的首月 US$15 是付费优惠；邮件更新开关可按需要设置。" data-image-original="assets/grok-trial/14-f09b45d3ab1e.png.webp" decoding="async" height="1072" loading="lazy" sizes="(max-width: 760px) calc(100vw - 64px), 860px" src="assets/grok-trial/preview-df2ba2be090e-720.webp" srcset="assets/grok-trial/preview-df2ba2be090e-720.webp 720w, assets/grok-trial/preview-6786d76ca01b-1200.webp 1200w" width="1920"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>定价页的首月 US$15 是付费优惠；邮件更新开关可按需要设置。</figcaption></figure></details>
+<details><summary>取消试用会影响站主吗？</summary><p>是否继续订阅由你决定。官方邀请奖励与后续付费有关；只想试用，照上面的步骤取消即可。</p></details>
+</div>
+<p class="credits-small"><a href="https://docs.x.ai/x-subscription/referral-program" rel="noopener noreferrer" target="_blank">官方邀请说明</a> · <a href="https://docs.x.ai/x-subscription/cancel" rel="noopener noreferrer" target="_blank">官方取消订阅说明</a></p>
+</section>
+<div class="credits-pager" hidden="" id="credits-pager"><button class="credits-button" id="credits-prev" type="button">上一步</button><button class="credits-button credits-button-primary" id="credits-next" type="button">下一步</button></div>
+</div></div></main>
+<footer class="tutorial-footer"><a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a><p>独立教程 · 免费图文</p></footer><noscript><p class="noscript">所有步骤与截图均可直接阅读，点击截图可查看原图。启用 JavaScript 后可分步阅读并保存位置。</p></noscript></body></html>

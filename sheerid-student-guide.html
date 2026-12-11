@@ -1,25 +1,470 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>SheerID 学生验证材料 · AI 使用指南</title>
-  <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="public-guide.css">
-</head>
-<body>
-  <header class="site-header">
-    <nav aria-label="主导航">
-      <a class="brand" href="index.html"><img src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a>
-      <a href="tutorials.html">教程</a>
-      <a href="index.html#share">分享网站</a>
-    </nav>
-  </header>
-  <main><article>
-<h1>SheerID 学生验证材料</h1>
-<section><h2>准备本人真实材料</h2><p>根据验证页面列出的可接受材料，准备本人当前有效的在读证明。检查姓名、学校和有效时间是否清晰且与填表信息一致。</p></section>
-<section><h2>通过官方入口提交</h2><p>通过优惠页面提供的验证入口提交所需材料。遇到审核失败，先看反馈中需要补充的字段，再联系验证服务支持。</p></section>
-<p><a href="https://support.sheerid.com/en-US/help-center/student/">SheerID 学生帮助中心</a></p>
-</article></main>
-</body>
-</html>
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN"><head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#ffffff" name="theme-color"/><meta content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>SheerID 学生认证真实材料准备与排查指南 · AI 使用指南</title><link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/site-brand-book.png">
+<link rel="apple-touch-icon" href="assets/site-brand-book.png"><script data-inline-theme="">
+/* Runs before styles so a returning theme (light / dark / mecha) never flashes. */
+(() => {
+  'use strict';
+  const THEME_KEY = 'ai-guide-theme';
+  const EGG_KEY = 'ai-guide-eggs-v1';
+  const TOTAL_EGGS = 30;
+  const root = document.documentElement;
+
+  function isMechaUnlocked() {
+    try {
+      const raw = localStorage.getItem(EGG_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return parsed?.unlocked === true || (Array.isArray(parsed?.found) && parsed.found.length >= TOTAL_EGGS);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function valid(value) {
+    if (value === 'dark') return 'dark';
+    if (value === 'mecha' && isMechaUnlocked()) return 'mecha';
+    return 'light';
+  }
+
+  const icons = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    dark: '<path d="M20.7 13A8.9 8.9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/>',
+    mecha: '<path d="M12 14 3.2 6.8 6 11.6 12 16.5 18 11.6 20.8 6.8Z"/><path d="M12 5v9M8.5 18h7"/>'
+  };
+
+  const labels = { light: '晴昼', dark: '星夜', mecha: 'RX-78' };
+
+  function updateButtons(theme) {
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.classList.add('theme-toggle');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      if (!button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', '切换外观主题，当前：' + labels[theme]);
+      button.title = '当前「' + labels[theme] + '」模式，点击展开三档主题滑块';
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[theme] + '</svg><span>' + labels[theme] + '</span>';
+    });
+  }
+
+  function apply(theme, persist) {
+    theme = valid(theme);
+    const prev = root.dataset.theme;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.content = theme === 'dark' ? '#080611' : (theme === 'mecha' ? '#eef2f7' : '#ffffff');
+    });
+    updateButtons(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+    document.dispatchEvent(new CustomEvent('guide:theme-change', { detail: { theme, prev } }));
+    return theme;
+  }
+
+  let initial = 'light';
+  try { initial = valid(localStorage.getItem(THEME_KEY)); } catch (_) {}
+  apply(initial, false);
+
+  const bind = () => {
+    updateButtons(valid(root.dataset.theme));
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.sliderBound === '1') return;
+        apply(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+      });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+  else bind();
+
+  window.addEventListener('storage', event => {
+    if (event.key === THEME_KEY || event.key === EGG_KEY || event.key === null) {
+      let stored = 'light';
+      try { stored = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+      apply(valid(stored), false);
+    }
+  });
+
+  window.__AI_GUIDE_THEME__ = {
+    get: () => valid(root.dataset.theme),
+    set: (next, persist = true) => apply(next, persist),
+    isMechaUnlocked,
+    refreshButtons: () => updateButtons(valid(root.dataset.theme)),
+  };
+})();
+
+</script><meta content="website" property="og:type"/><meta content="AI 使用指南" property="og:site_name"/><meta content="由苏城与站主共创整理的 SheerID 学生身份认证指南：详解官方认可的真实在读材料清单、审核必备三要素、三种真实通过组合案例（含脱敏样张对照），以及「我们无法继续您的验证」等常见风控排查思路。" name="description"/><meta content="SheerID 学生认证真实材料准备与排查指南" property="og:title"/><meta content="梳理 SheerID 官方要求的姓名、校名与当前学年日期三要素，结合脱敏样张讲解三类真实通过组合与 IP / 邮箱风控排查。" property="og:description"/><link href="bundle-sheerid-student-guide-b623ac32e692.css" rel="stylesheet"/>
+<script defer="" src="static-google-ultra-4deaf93a1384.js"></script>
+<script defer="" src="static-enhance-693700280c38.js?site=local"></script>
+<script defer="" src="static-easter-eggs-a665ab8e9bde.js"></script>
+<script defer="" src="static-motion-system-edef8b0b9ad2.js"></script>
+<link data-local-theme="" href="orange-theme.css" rel="stylesheet"/>
+<script defer="" src="site-navigation.js"></script><meta property="og:image" content="assets/site-brand-book.png">
+<meta property="og:image:width" content="96">
+<meta property="og:image:height" content="96">
+</head><body class="credits-page"><svg aria-hidden="true" class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="t-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+<symbol id="t-external" viewbox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path></symbol>
+<symbol id="t-check" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="t-card" viewbox="0 0 24 24"><rect height="14" rx="3" width="18" x="3" y="5"></rect><path d="M3 10h18M7 15h4"></path></symbol>
+<symbol id="t-book" viewbox="0 0 24 24"><path d="M12 5v16M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2Z"></path></symbol>
+<symbol id="t-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="t-copy" viewbox="0 0 24 24"><rect height="13" rx="2" width="12" x="8" y="8"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></symbol>
+<symbol id="t-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+</defs></svg><a class="skip-link" href="#main">跳到教程内容</a><header class="tutorial-header"><div class="header-inner">
+<a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt=""><span>AI 使用指南</span></a>
+<nav aria-label="主要导航" id="top-nav"><a href="index.html">首页</a><a aria-current="page" href="tutorials.html">教程</a><a data-share="site" href="index.html#share">分享网站</a></nav>
+<a class="back-home" href="index.html">返回首页 <svg class="icon"><use href="#t-arrow"></use></svg></a>
+<button aria-label="切换至深色主题" class="theme-toggle" data-theme-toggle="" type="button"></button>
+<button aria-controls="top-nav" aria-expanded="false" aria-label="打开导航" class="menu-toggle"><svg class="icon"><use href="#t-menu"></use></svg></button>
+</div></header>
+<main class="tutorial-wrap credits-guide sg-guide" data-check-key="sheerid-student-guide-checklist-v1" data-credits-reader="sheerid-student-guide-reading-v1" id="main">
+<section aria-labelledby="credits-title" class="credits-intro">
+<div>
+<h1 id="credits-title">SheerID 学生认证真实材料准备与排查指南</h1>
+<p>近期风控收紧、第三方渠道通过率大幅波动。本篇系统梳理 <strong>SheerID 官方审核三要素</strong>、三类真实材料通过组合参考，以及 IP / 邮箱风控导致的失败排查思路。</p>
+<p class="credits-meta">共创图文指南 · 更新于 <time datetime="2026-12-05">2026年12月5日</time></p>
+</div>
+<button class="button secondary intro-share" data-share="sheeridstudentguide" type="button">分享教程 <svg aria-hidden="true" class="icon"><use href="#t-copy"></use></svg></button>
+</section>
+<div class="sg-return-bar" data-su-from-jp="" hidden="">
+<span>你正在从 <strong>「Google AI Pro 日本学生订阅教程」</strong> 查看 SheerID 材料与排查指南，核对完毕可一键返回继续认证。</span>
+<a class="sg-return-btn" href="google-pro-jp.html#jp-student-verification">← 返回日区学生订阅（3.2 SheerID 认证）</a>
+</div>
+<section aria-label="共创作者说明" class="sg-coauthor">
+<img alt="共创作者苏城的头像" class="sg-coauthor-avatar" decoding="async" height="56" src="assets/sheerid-student-guide/coauthor-sucheng.webp" width="56"/>
+<div class="sg-coauthor-copy">
+<div class="sg-coauthor-head">
+<span class="sg-badge">共创教程</span>
+<strong>苏城 × 站主 共创整理</strong>
+</div>
+<p>本篇前言致谢站友「苏城」提供一线实测反馈，结合 SheerID 官方学生认证标准共同整理。站内仅提倡使用本人真实有效的在读材料提交；页面展示的证件与课表样张均已做脱敏与示例水印处理，仅用于帮助核对审核要素。</p>
+</div>
+<a class="sg-coauthor-link" href="https://www.xiaoheihe.cn/bbs/user_profile_share?user_id=fe846a6c16e0&amp;h_src=heyboxapp&amp;qq_aio_chat_type=2" rel="noopener noreferrer" target="_blank">苏城的小黑盒主页 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+</section>
+<nav aria-label="教程分类" class="topic-tabs topic-cabinet">
+<a class="topic-tile" data-topic="chatgpt" href="tutorials.html?guide=chatgpt"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">ChatGPT 开通</span></span></a>
+<a class="topic-tile" data-topic="apicredits" href="api-credits.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">API 额度领取</span></span></a>
+<a class="topic-tile" data-topic="payment" href="tutorials.html?guide=payment"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="15" rx="3" width="19" x="2.5" y="4.5"></rect><path d="M3 9h18M6.5 15h3M14 15h3.5"></path></svg></span><span class="topic-copy"><span class="topic-title">虚拟卡准备</span></span></a>
+<a class="topic-tile" data-topic="residential" href="residential-ip.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M12 12v5m-4-2 4 2 4-2"></path><circle cx="12" cy="11" r="1"></circle><circle cx="8" cy="15" r="1"></circle><circle cx="16" cy="15" r="1"></circle></svg></span><span class="topic-copy"><span class="topic-title">家宽 IP 配置</span></span></a>
+<a class="topic-tile" data-topic="passport" href="passport.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="19" rx="2.5" width="16" x="4" y="2.5"></rect><circle cx="12" cy="10.5" r="3.2"></circle><path d="M8.8 10.5h6.4M12 7.3a4.6 4.6 0 0 1 0 6.4M12 7.3a4.6 4.6 0 0 0 0 6.4M8.5 17h7"></path></svg></span><span class="topic-copy"><span class="topic-title">护照办理</span></span></a>
+<a class="topic-tile" data-topic="claude" href="tutorials.html?guide=claude"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 教程概要</span></span></a>
+<a class="topic-tile" data-topic="claudesubscribe" href="claude-subscribe.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 订阅</span></span></a>
+<a class="topic-tile" data-topic="claudeguard" href="claude-network.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 固定 IP 保护</span></span></a>
+<a class="topic-tile" data-topic="geminiproxy" href="tutorials.html?guide=geminiproxy"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini 反代接入</span></span></a>
+<a class="topic-tile" data-topic="googleaccount" href="google-account.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">谷歌账号注册</span></span></a>
+<a class="topic-tile" data-topic="googleprojp" href="google-pro-jp.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Google AI Pro 日本学生订阅</span></span></a>
+<a class="topic-tile" data-topic="geministudentunlock" href="gemini-student-unlock.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">强制开启学生优惠</span></span></a>
+<a aria-current="page" class="topic-tile" data-topic="sheeridstudentguide" href="sheerid-student-guide.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">SheerID 材料指南</span></span></a>
+<a class="topic-tile" data-topic="geminiblackfriday" href="gemini-black-friday.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini黑五半价订阅（已结束）</span></span></a>
+<a class="topic-tile" data-topic="googleultra" href="google-ultra.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">google 5×ultra低价区订阅（已失效）</span></span></a>
+<a class="topic-tile" data-topic="claudemigrate" href="tutorials.html?guide=claudemigrate"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="7" x="2" y="4"></rect><rect height="16" rx="2" width="7" x="15" y="4"></rect><path d="M7 12h10m-3-3 3 3-3 3"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 迁移到 Codex</span></span></a>
+<a class="topic-tile" data-topic="cockpit" href="tutorials.html?guide=cockpit"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/codex.svg"/></span><span class="topic-copy"><span class="topic-title">Codex 账号切换</span></span></a>
+<a class="topic-tile" data-topic="grokbot" href="tutorials.html?guide=grokbot"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok Bot <span class="topic-phrase">安装使用</span></span></span></a>
+<a class="topic-tile" data-topic="groktrial" href="grok-trial.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok <span class="topic-phrase">试用教程</span></span></span></a>
+<a class="topic-tile" data-topic="muse" href="tutorials.html?guide=muse"><span aria-hidden="true" class="topic-emblem"><svg class="topic-muse" viewbox="0 0 24 24"><path d="M3 14 8 5 6 18l9-12-2 13 8-10"></path></svg></span><span class="topic-copy"><span class="topic-title">Muse 注册使用</span></span></a>
+<a class="topic-tile" data-topic="more" href="tutorials.html?guide=more"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="7" rx="2" width="7" x="3" y="3"></rect><rect height="7" rx="2" width="7" x="14" y="3"></rect><rect height="7" rx="2" width="7" x="3" y="14"></rect><path d="M14 17.5h7M17.5 14v7"></path></svg></span><span class="topic-copy"><span class="topic-title">更多 AI 教程</span></span></a>
+</nav>
+<div class="credits-layout">
+<aside aria-label="教程步骤" class="credits-sidebar">
+<p class="credits-reading" id="credits-reading">正在阅读 1 / 5 · 阅读进度</p>
+<div class="credits-step-picker" hidden="">
+<label class="sr-only" for="credits-step-select">选择教程步骤</label>
+<select id="credits-step-select">
+<option value="sg-rules">01 需要提交哪些材料</option>
+<option value="sg-cases">02 通过案例样张参考</option>
+<option value="sg-submit">03 填表核对与补件处理</option>
+<option value="sg-troubleshoot">04 常见报错与风控排查</option>
+<option value="sg-next">05 通过后订阅与 FAQ</option>
+</select>
+</div>
+<nav aria-label="SheerID 材料准备步骤目录"><ol>
+<li><a data-credits-step="sg-rules" href="#sg-rules"><span>01</span>需要提交哪些材料</a></li>
+<li><a data-credits-step="sg-cases" href="#sg-cases"><span>02</span>通过案例样张参考</a></li>
+<li><a data-credits-step="sg-submit" href="#sg-submit"><span>03</span>填表核对与补件处理</a></li>
+<li><a data-credits-step="sg-troubleshoot" href="#sg-troubleshoot"><span>04</span>常见报错与风控排查</a></li>
+<li><a data-credits-step="sg-next" href="#sg-next"><span>05</span>通过后订阅与 FAQ</a></li>
+</ol></nav>
+<p class="credits-storage" id="credits-storage">阅读位置保存在此浏览器</p>
+</aside>
+<div class="credits-body">
+<!-- STEP 01 -->
+<section aria-labelledby="sg-rules-title" class="credits-panel" data-credits-panel="" id="sg-rules" tabindex="-1">
+<h2 id="sg-rules-title">需要提交哪些材料</h2>
+<p>SheerID 认证只需要看清楚两件事：<strong>交哪份材料</strong>，以及<strong>材料上必须包含哪 3 项信息</strong>。</p>
+<h3>一、需要提交的材料：三选一（最低标准）</h3>
+<p>SheerID 官方给出以下 <strong>3 个核心选项，三选一即可</strong>；为了更稳，也有不少同学把多份真实材料一起提交。</p>
+<div aria-label="SheerID 官方三选一材料" class="sg-pick-grid">
+<div class="sg-pick-card">
+<span class="sg-pick-tag">选项 01</span>
+<strong>学生证</strong>
+<p>最常用，拍摄清晰完整原件（带发证日期或有效期更稳）。</p>
+</div>
+<div class="sg-pick-card">
+<span class="sg-pick-tag">选项 02</span>
+<strong>学费收据</strong>
+<p>当学期的官方缴费收据、学费发票或缴费单。</p>
+</div>
+<div class="sg-pick-card">
+<span class="sg-pick-tag">选项 03</span>
+<strong>课程表</strong>
+<p>当前学期的正式课表（需附带校名与本人姓名）。</p>
+</div>
+</div>
+<p class="sg-extra-docs"><strong>其他可用的真实补充材料：</strong>除上面三选一外，实际通过案例中还常用到<strong>学信网在线验证报告（保留完整二维码）</strong>、<strong>在读证明</strong>、<strong>成绩单</strong>和<strong>学生门户截图</strong>。比如「学信网 + 学费发票」或「学生证 + 学信网 + 课程表」三件套都很常见。</p>
+<h3>二、材料上必须包含的内容（3 项缺一不可）</h3>
+<div aria-label="材料必须包含的 3 项信息" class="sg-triad">
+<div class="sg-triad-item">
+<span class="sg-triad-num">01</span>
+<strong>与表格一致的姓名全名</strong>
+<p>文件上的本人全名必须和 SheerID 表单填写的姓名完全一致（留意中英文拼写与顺序）。</p>
+</div>
+<div class="sg-triad-item">
+<span class="sg-triad-num">02</span>
+<strong>学校名称或标识</strong>
+<p>清晰显示学校正式全称或校徽，且与表单中所选机构一致。</p>
+</div>
+<div class="sg-triad-item">
+<span class="sg-triad-num">03</span>
+<strong>当前学年内或 90 天内日期</strong>
+<p>带有能证明仍在读的有效日期、发证日期、当前学期或近 90 天内的开具日期。</p>
+</div>
+</div>
+<aside aria-label="原件提交提醒" class="sg-tip-box">
+<div class="sg-box-head">
+<span class="sg-badge">提交原则</span>
+<strong>使用本人真实清晰原件，保留完整边角与核验二维码</strong>
+</div>
+<p>切勿篡改原件信息或裁掉学信网报告底部的官方核验二维码。确认手头材料满足以上要求后，点「下一步」直接看脱敏通过案例对照即可。</p>
+</aside>
+</section>
+<!-- STEP 02 -->
+<section aria-labelledby="sg-cases-title" class="credits-panel" data-credits-panel="" id="sg-cases" tabindex="-1">
+<h2 id="sg-cases-title">三类真实材料通过组合案例参考</h2>
+<p>很多同学不确定自己手里的证件「够不够用」，或者为什么单交一张学生证却被要求补件。下面按实际通过的常见组合拆解三类代表案例，帮你对照自检手头材料（所有样张的个人隐私信息均已脱敏并加示例水印）。</p>
+<!-- 案例 01 -->
+<div class="sg-case-block">
+<div class="sg-case-head">
+<h3><span class="sg-badge is-success">案例 01</span>带发证 / 有效日期的学生证（单证直过或配学信网英文版）</h3>
+</div>
+<p>高校发行的实体学生证正面如果同时印有<strong>学校中英文全称/校徽</strong>、<strong>本人姓名全名</strong>以及<strong>明确的发证日期或有效期限</strong>，本身就完整覆盖了审核三要素；像图 1 的<strong>厦门大学马来西亚分校</strong>案例即采用了<strong>「学生证 + 学信网在线验证报告（官方英文版）」</strong>组合顺利通过。</p>
+<ul aria-label="案例一要点拆解" class="sg-case-points">
+<li><strong>学信网语种切换</strong>学信网验证报告默认导出为简体中文版；遇到海外高校或全英文审核页时，可直接在学信网官方申请导出对应的<strong>英文版验证报告（翻译件）</strong>搭配提交。</li>
+<li><strong>时间要素完整</strong>例如 <code>Issued: Sep 2025</code> 或 <code>Apr. 1, 2026 – Mar. 31, 2029</code>，直接证明当前仍在读。</li>
+<li><strong>拍摄与原件规范</strong>自然光平拍学生证四角完整入镜；学信网 PDF 直接导出原件并保留底部完整二维码。</li>
+</ul>
+<div class="sg-shot-grid">
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="案例 1-A：厦门大学马来西亚分校学生证样张（关键信息已脱敏）" href="assets/sheerid-student-guide/case-xmum-card-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="厦门大学马来西亚分校学生证脱敏样张，展示校名抬头与 Issued Sep 2025 发证日期" decoding="async" height="800" loading="lazy" sizes="(max-width:820px) calc(100vw - 96px), 380px" src="assets/sheerid-student-guide/case-xmum-card-prev.webp" srcset="assets/sheerid-student-guide/case-xmum-card-prev.webp 467w" width="467"/>
+<span class="credits-image-open">放大样张 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="sg-step-tag">图 1</span><strong>厦门大学马来西亚分校</strong>案例（已脱敏）：采用「学生证 + 学信网官方英文版在线验证报告」组合通过；证件自带完整校徽校名与 <code>Issued: Sep 2025</code>，搭配官方英文报告更便于 SheerID 核对。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="案例 1-B：名古屋大学学生证样张（人像与学号姓名已脱敏）" href="assets/sheerid-student-guide/case-nagoya-card-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="名古屋大学学生证脱敏样张，展示校名校徽与发行日和有效期限字段" decoding="async" height="864" loading="lazy" sizes="(max-width:820px) calc(100vw - 96px), 380px" src="assets/sheerid-student-guide/case-nagoya-card-prev.webp" srcset="assets/sheerid-student-guide/case-nagoya-card-prev.webp 860w, assets/sheerid-student-guide/case-nagoya-card-full.webp 886w" width="886"/>
+<span class="credits-image-open">放大样张 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="sg-step-tag">图 2</span><strong>名古屋大学</strong>学生证示例（已脱敏）：同时标有校徽校名、<code>発行日</code> 与 <code>有効期限</code>（含英文 <code>Date of Issue / Validity</code>），单证即可覆盖全部三要素。</figcaption>
+</figure>
+</div>
+</div>
+<!-- 案例 02 -->
+<div class="sg-case-block">
+<div class="sg-case-head">
+<h3><span class="sg-badge">案例 02</span>证件未印日期时：学籍在线验证报告 + 学费收据组合</h3>
+</div>
+<p>并非所有学校的学生证正面都会印刷有效期。比如图 3 所示的<strong>南开科技大学学生证</strong>，正面印有校徽、校名与持卡人信息，但<strong>缺少当前学年或有效截止日期</strong>。遇到这类证件，建议直接搭配<strong>真实完整的《教育部学籍在线验证报告》</strong>或<strong>当学期学费收据/官方发票</strong>共同提交，补齐「当前在读时间」证明。</p>
+<aside aria-label="本页文字与图注的编辑提示" class="sg-tip-box">
+<div class="sg-box-head">
+<span class="sg-badge is-lavender">排版示意</span>
+<strong>本页文字与图注都能在浏览器里直接改（F12 / Ctrl+F）</strong>
+</div>
+<p>案例中的报告是脱敏图片，说明文字与图注都写在页面 HTML 里：按 <code>F12</code> 打开开发者工具即可就地修改，按 <code>Ctrl</code> + <code>F</code> 检索「南开科技大学」「2026年09月」等字段可快速定位（仅当前浏览有效，刷新后恢复）。</p>
+<p>样张仅用于核对信息位置，请勿截图用于提交审核；正式提交时仍须使用学信网导出的官方 PDF 原件。</p>
+</aside>
+<figure class="credits-figure sg-shot-portrait" style="max-width:560px">
+<a class="credits-image-link" data-credits-image="案例 2：南开科技大学学生证样张（已脱敏，展示正面无有效期的常见情形）" href="assets/sheerid-student-guide/case-nankai-card-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="南开科技大学学生证脱敏样张，展示校名与学生证标识，正面未印刷有效期限" decoding="async" height="434" loading="lazy" sizes="(max-width:820px) calc(100vw - 96px), 520px" src="assets/sheerid-student-guide/case-nankai-card-prev.webp" srcset="assets/sheerid-student-guide/case-nankai-card-prev.webp 620w" width="620"/>
+<span class="credits-image-open">放大样张 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="sg-step-tag">图 3</span><strong>南开科技大学</strong>学生证示例（已脱敏）：正面无有效期标注时，建议一并上传在读证明、当学期学费收据或学籍报告，避免因缺少日期要素被打回。</figcaption>
+</figure>
+<figure class="credits-figure" style="max-width:590px;margin:16px auto 18px !important;">
+<a class="credits-image-link" data-credits-image="案例 2：教育部学籍在线验证报告脱敏样张（姓名、出生日期、专业与院系已打码）" href="assets/sheerid-student-guide/case-chsi-report-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="教育部学籍在线验证报告脱敏样张，显示院校名称南开科技大学、学制四年、入学日期 2026 年 09 月 10 日与预计毕业日期 2030 年 07 月 01 日，个人敏感字段已打码" decoding="async" height="1122" loading="lazy" sizes="(max-width:820px) calc(100vw - 96px), 590px" src="assets/sheerid-student-guide/case-chsi-report-prev.webp" srcset="assets/sheerid-student-guide/case-chsi-report-prev.webp 660w, assets/sheerid-student-guide/case-chsi-report-full.webp 813w" width="813"/>
+<span class="credits-image-open">放大样张 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="sg-step-tag">补充样张</span><strong>教育部学籍在线验证报告</strong>（已脱敏）：姓名、出生日期、专业与院系等字段已打码；核对时重点看<strong>院校名称、学制、入学日期、学籍状态与预计毕业日期</strong>是否与表单一致，并保留完整版面与官方核验信息。</figcaption>
+</figure>
+</div>
+<!-- 案例 03 -->
+<div class="sg-case-block">
+<div class="sg-case-head">
+<h3><span class="sg-badge is-lavender">案例 03</span>当前学期课程表 &amp; 补件「三件套」组合</h3>
+</div>
+<p>如果自动初审后 SheerID 发来邮件要求补充证明，很多真实在读用户采用<strong>「学生证 + 学籍在线验证报告/在读证明 + 当前学期课程表」三件套</strong>一次补全，通过率明显高于单张反复重传。</p>
+<p>提交<strong>课程表</strong>时有一个常见易错点：参考下方图 4，部分学校教务系统导出的纯课表区域虽然有清晰的 <code>Semester: 2026/09</code> 学期标识，但<strong>画面里没有显示学校名称与学生本人全名</strong>。因此提交真实课表时，请尽量截取<strong>包含学校页眉 Logo、右上角本人姓名与当前学期</strong>的完整教务门户页面，或者直接把课表与学生证/在读证明打包一同上传。</p>
+<aside aria-label="用 AI Agent 按模板生成 HTML 课表的提示" class="sg-tip-box">
+<div class="sg-box-head">
+<span class="sg-badge is-lavender">课表模板</span>
+<strong>可让 AI Agent 照这张课表的版式，生成本专业的 HTML 课表</strong>
+</div>
+<p>图 4 的课表本身就是标准 HTML 表格。把这张版式交给 agent（Claude、Gemini、ChatGPT 均可），并说明<strong>专业、学期、课程名与上课时段</strong>，它就能照同一模板写出一份 HTML 课表；<strong>建议同时加上学校页眉 Logo、右上角本人姓名与 <code>Semester: 2026/09</code> 学期标识</strong>，整页会更接近教务门户导出的完整页面。</p>
+<p>提示词可以直接这样写：「参照这张课表的排版，用 HTML 表格生成本学期课表，专业是 ××，学期 2026/09，顶部带学校 Logo 与本人姓名，课程为……」。生成的页面仅作版式模板参考，正式提交时请使用教务系统真实导出的页面。</p>
+</aside>
+<figure class="credits-figure" style="max-width:740px;margin:14px auto 6px !important;">
+<a class="credits-image-link" data-credits-image="案例 3：当前学期课程表样式参考（需留意补充校名抬头与本人姓名）" href="assets/sheerid-student-guide/case-timetable-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="高校当前学期课程表样式参考，顶部显示 Semester 2026/09 及各时段课程安排" decoding="async" height="1024" loading="lazy" sizes="(max-width:820px) calc(100vw - 96px), 700px" src="assets/sheerid-student-guide/case-timetable-prev.webp" srcset="assets/sheerid-student-guide/case-timetable-prev.webp 860w, assets/sheerid-student-guide/case-timetable-full.webp 1006w" width="1006"/>
+<span class="credits-image-open">放大样张 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="sg-step-tag">图 4</span><strong>当学期课程表样式参考</strong>：上方有明确学期 <code>2026/09</code>，但若页面未带校徽和本人姓名，请保留完整教务门户顶栏或配合学生证/学籍证明一起提交。</figcaption>
+</figure>
+</div>
+</section>
+<!-- STEP 03 -->
+<section aria-labelledby="sg-submit-title" class="credits-panel" data-credits-panel="" id="sg-submit" tabindex="-1">
+<h2 id="sg-submit-title">填表核对与补件反馈处理</h2>
+<p>真实材料被退回，十有八九不是因为「不符合学生身份」，而是表单填写细节与材料抬头没有对齐。按下面 4 步核对后再提交，能少走很多弯路：</p>
+<ol class="sg-steps-flow">
+<li>
+<div>
+<strong>理清「账号结算地区」与「学校所在地区」的关系</strong>
+<p>Google One 最终按哪种货币扣费（如日区 ¥720/月、美区按美元结算），取决于你的 <strong>Google 账号支付资料地区</strong>；而 SheerID 学生认证重点核验的是你所选高校是否在 SheerID 官方支持名单内，以及在读证明是否真实有效。学校支持范围以 SheerID 表单下拉实际可选列表为准。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>表单姓名、出生日期与学校官方全称逐字对齐</strong>
+<p>进入 SheerID 表单后，先选择正确的国家/地区再搜索学校正式全称。提交英文或双语材料时，请确认<strong>名字（First Name）与姓氏（Last Name）</strong>不要写反，出生日期与证件记录完全一致。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>收到初次退回或补件邮件，先逐句看英文原因</strong>
+<p>例如邮件提示 <code>The organization name entered on the verification form does not match the organization name that appears on the documentation submitted</code>，说明<strong>表单里选的学校名称与材料上的抬头名称不一致</strong>。此时应核对是否选错了分校/简称，并补交抬头完全对应的真实学生证、学费收据或官方在读证明。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>不要短时间反复重传，给人工复核留足时间</strong>
+<p>SheerID 每个账号的验证尝试次数有限。机器初审通常几分钟内出结果，但一旦进入<strong>人工审核队列</strong>（尤其是开学季或促销高峰期），审核周期可能需要<strong>数小时到 3 个工作日</strong>。确认邮件已提示收到材料后，耐心等待审核结果即可。</p>
+</div>
+</li>
+</ol>
+<div class="credits-actions">
+<a class="credits-button credits-button-primary" href="https://one.google.com/ai-student" rel="noopener noreferrer" target="_blank">打开 Google One 学生优惠页 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+<a class="credits-button" href="https://support.sheerid.com/en-US/help-center/student/?locale=en_US" rel="noopener noreferrer" target="_blank">SheerID 官方学生帮助中心 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+</div>
+</section>
+<!-- STEP 04 -->
+<section aria-labelledby="sg-troubleshoot-title" class="credits-panel" data-credits-panel="" id="sg-troubleshoot" tabindex="-1">
+<h2 id="sg-troubleshoot-title">常见报错与「同材料不同通过率」排查</h2>
+<p>很多同学反馈：明明准备的材料三要素都齐全，别人能顺利提交或秒过，自己却在点击验证后直接弹出<strong>「我们无法继续您的验证」</strong>（图 5）。这种情况通常不是文件清晰度问题，而是<strong>账号环境、IP 纯净度或收信邮箱触发了风控</strong>。</p>
+<figure class="credits-figure sg-shot-portrait" style="max-width:360px">
+<a class="credits-image-link" data-credits-image="Google One 弹出「我们无法继续您的验证」报错截图" href="assets/sheerid-student-guide/error-cannot-verify-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google One 提示我们无法继续您的验证，建议联系 SheerID 支持团队" decoding="async" height="453" loading="lazy" sizes="(max-width:560px) calc(100vw - 88px), 340px" src="assets/sheerid-student-guide/error-cannot-verify-prev.webp" srcset="assets/sheerid-student-guide/error-cannot-verify-prev.webp 414w" width="414"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="sg-step-tag">图 5</span>提交后直接出现「我们无法继续您的验证」，多与当前 IP 纯净度、账号属地异常或验证邮箱风控有关。</figcaption>
+</figure>
+<aside aria-label="同材料不同通过率排查重点" class="sg-danger-box">
+<div class="sg-box-head">
+<span class="sg-badge is-danger">核心排查</span>
+<strong>同样合规的材料，为什么有人过、有人直接报错？</strong>
+</div>
+<p>SheerID 在审核文件之前，会先对发起请求的<strong>网络 IP 信誉、浏览器环境、验证邮箱历史以及账号属地</strong>做风险评分。如果前置风控分过高，系统会在人工看文件前就直接拦截。</p>
+</aside>
+<ol class="sg-steps-flow">
+<li>
+<div>
+<strong>第一优先排查：网络节点与 IP 纯净度</strong>
+<p>多人共用的廉价机房节点、频繁在多个国家间切换的代理，非常容易被 SheerID 识别为异常流量。建议切换到干净、低风控、出口稳定的网络环境（如住宅 IP）后再尝试；还没配置干净网络可先看<a href="residential-ip.html">家宽 IP 配置教程</a>。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>第二优先排查：更换验证邮箱（解决邮箱风控）</strong>
+<p>SheerID 表单最下方填写的接收审核通知邮箱，如果此前短时间内提交过多次、或使用易被拦截的临时/冷门邮箱，容易直接触发拒绝。可以更换一个<strong>干净常用的个人邮箱</strong>，或者直接使用本人真实的<strong>学校官方教育邮箱</strong>重新提交。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>第三优先排查：核对账号属地与优惠入口资格</strong>
+<p>如果在进入 SheerID 之前就提示<strong>「无法享受此优惠」</strong>，说明问题出在 Google 账号资格或属地同步上（例如账号被判回非优惠区）。从未用过 Google Cloud 的账号可先按<a href="gemini-student-unlock.html?from=jp">强制开启学生优惠资格教程</a>排查解锁；老号则需核对 Google 账号关联地区与 Play 付款档案。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>真实在读却反复被拦：直接提交 SheerID 官方工单</strong>
+<p>若你本身就是符合条件的真实在读学生，检查网络和邮箱后仍出现图 5 报错，不必再死磕重试消耗次数——直接点击页面上的<strong>「联系 SheerID 支持团队」</strong>，附上清晰完整的本人官方在读证明，由客服人工核实放行即可。</p>
+</div>
+</li>
+</ol>
+</section>
+<!-- STEP 05 -->
+<section aria-labelledby="sg-next-title" class="credits-panel" data-credits-panel="" id="sg-next" tabindex="-1">
+<h2 id="sg-next-title">审核通过后联动订阅与常见问题</h2>
+<aside aria-label="验证通过后操作指引" class="sg-success-box">
+<div class="sg-box-head">
+<span class="sg-badge is-success">验证通过</span>
+<strong>收到「恭喜，您的身份已通过验证」邮件后，回到同一账号完成订阅</strong>
+</div>
+<p>收到 SheerID 通过通知后，请用<strong>发起认证时的同一个个人 Google 账号</strong>回到 Google One 学生优惠页，确认套餐名称（如日区 <strong>Google AI Pro · 720 日元/月</strong>）、结算币种、首次扣款日与续费渠道后再完成付款。</p>
+</aside>
+<h3>站内配套联动教程</h3>
+<div aria-label="相关联动教程" class="sg-next-grid">
+<a class="sg-next-card is-primary" href="google-pro-jp.html#jp-student-verification">
+<strong>Google AI Pro 日本学生订阅（720 日元/月）</strong>
+<span>回到日区学生订阅全流程，完成 SheerID 认证后的绑卡、付款、续费管理与权益核对。</span>
+<em>返回日区学生订阅 →</em>
+</a>
+<a class="sg-next-card" href="gemini-student-unlock.html">
+<strong>强制开启 Gemini 学生优惠资格教程</strong>
+<span>点开 one.google.com/ai-student 根本看不到 SheerID 入口、提示「无法享受此优惠」时先看这篇。</span>
+<em>排查无资格问题 →</em>
+</a>
+<a class="sg-next-card" href="residential-ip.html">
+<strong>家宽 IP 配置教程</strong>
+<span>提升认证与订阅全链路的网络纯净度，避免因共享机房 IP 触发 SheerID 风控拦截。</span>
+<em>查看住宅 IP 配置 →</em>
+</a>
+<a class="sg-next-card" href="google-account.html">
+<strong>外区谷歌账号注册教程</strong>
+<span>若当前账号多次受限或风控严重，可按双路线重新准备一个干净稳定的外区个人账号。</span>
+<em>查看账号注册指南 →</em>
+</a>
+</div>
+<h3>常见问题（FAQ）</h3>
+<div class="credits-faq">
+<details>
+<summary>学生证、学费收据和课程表，一定要三张一起上传吗？</summary>
+<p>不一定。SheerID 官方说明是<strong>三选一即可</strong>——只要单张真实材料清晰包含「与表单一致的全名、学校名称/标识、当前学年或 90 天内日期」这三要素，就可以直接通过。但如果学生证正面没有有效日期，或者课表截图缺少学校/姓名抬头，把多份真实材料（如学信网报告 + 学费收据，或三件套）组合提交会稳妥得多。</p>
+</details>
+<details>
+<summary>提交学信网在线验证报告时，为什么强调要保留底部的二维码？</summary>
+<p>底部的在线核验二维码与 CHSI 标识是官方文件的完整性特征之一。保持官方导出的原版文件完整清晰、不做裁切或二次改动，能最大程度避免被审核系统判定为异常文件而直接拒审。</p>
+</details>
+<details>
+<summary>点开优惠页直接显示「无法享受此优惠」，根本进不去 SheerID 怎么办？</summary>
+<p>这种情况发生在 SheerID 审核之前，属于 Google 账号资格或地区判定问题。如果该账号此前从未登录或使用过 Google Cloud，请先看<a href="gemini-student-unlock.html?from=jp">强制开启 Gemini 学生优惠资格教程</a>，完成解锁并刷新后再回来走学生认证。</p>
+</details>
+<details>
+<summary>提交材料后显示审核中，一般需要等多久？</summary>
+<p>自动核验通常几分钟内就有反馈；若转入人工复核（尤其是开学季或活动高峰期），一般需要数小时至 3 天左右。请留意表单填写的邮箱（含垃圾邮件箱），不要在审核结果出来前反复重新提交，以免耗尽有限的验证次数。</p>
+</details>
+</div>
+</section>
+<nav aria-label="翻页" class="credits-pager" hidden="" id="credits-pager">
+<button class="credits-button" id="credits-prev" type="button">上一步</button>
+<button class="credits-button credits-button-primary" id="credits-next" type="button">下一步</button>
+</nav>
+</div>
+</div>
+</main>
+<footer class="tutorial-footer"><a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a><p>独立教程 · 免费图文</p></footer><noscript><p class="noscript">所有步骤与样张均可直接阅读，点击图片可查看清晰大图。启用 JavaScript 后可分步阅读并保存位置。</p></noscript></body></html>

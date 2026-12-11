@@ -1,25 +1,393 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>普通护照办理准备 · AI 使用指南</title>
-  <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="public-guide.css">
-</head>
-<body>
-  <header class="site-header">
-    <nav aria-label="主导航">
-      <a class="brand" href="index.html"><img src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a>
-      <a href="tutorials.html">教程</a>
-      <a href="index.html#share">分享网站</a>
-    </nav>
-  </header>
-  <main><article>
-<h1>普通护照办理准备</h1>
-<section><h2>查询受理要求</h2><p>在移民管理服务平台查询办理地点、预约方式和所需材料。出发前以当地受理点的说明为准。</p></section>
-<section><h2>提交与查询</h2><p>按预约前往受理点，随身保管证件。办理后通过官方渠道查询进度。</p></section>
-<p><a href="https://s.nia.gov.cn/">国家移民管理局政务服务平台</a></p>
-</article></main>
-</body>
-</html>
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN"><head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#ffffff" name="theme-color"/><meta content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>普通护照办理全流程指南 · AI 使用指南</title><link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/site-brand-book.png">
+<link rel="apple-touch-icon" href="assets/site-brand-book.png"><script data-inline-theme="">
+/* Runs before styles so a returning theme (light / dark / mecha) never flashes. */
+(() => {
+  'use strict';
+  const THEME_KEY = 'ai-guide-theme';
+  const EGG_KEY = 'ai-guide-eggs-v1';
+  const TOTAL_EGGS = 30;
+  const root = document.documentElement;
+
+  function isMechaUnlocked() {
+    try {
+      const raw = localStorage.getItem(EGG_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return parsed?.unlocked === true || (Array.isArray(parsed?.found) && parsed.found.length >= TOTAL_EGGS);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function valid(value) {
+    if (value === 'dark') return 'dark';
+    if (value === 'mecha' && isMechaUnlocked()) return 'mecha';
+    return 'light';
+  }
+
+  const icons = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    dark: '<path d="M20.7 13A8.9 8.9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/>',
+    mecha: '<path d="M12 14 3.2 6.8 6 11.6 12 16.5 18 11.6 20.8 6.8Z"/><path d="M12 5v9M8.5 18h7"/>'
+  };
+
+  const labels = { light: '晴昼', dark: '星夜', mecha: 'RX-78' };
+
+  function updateButtons(theme) {
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.classList.add('theme-toggle');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      if (!button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', '切换外观主题，当前：' + labels[theme]);
+      button.title = '当前「' + labels[theme] + '」模式，点击展开三档主题滑块';
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[theme] + '</svg><span>' + labels[theme] + '</span>';
+    });
+  }
+
+  function apply(theme, persist) {
+    theme = valid(theme);
+    const prev = root.dataset.theme;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.content = theme === 'dark' ? '#080611' : (theme === 'mecha' ? '#eef2f7' : '#ffffff');
+    });
+    updateButtons(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+    document.dispatchEvent(new CustomEvent('guide:theme-change', { detail: { theme, prev } }));
+    return theme;
+  }
+
+  let initial = 'light';
+  try { initial = valid(localStorage.getItem(THEME_KEY)); } catch (_) {}
+  apply(initial, false);
+
+  const bind = () => {
+    updateButtons(valid(root.dataset.theme));
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.sliderBound === '1') return;
+        apply(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+      });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+  else bind();
+
+  window.addEventListener('storage', event => {
+    if (event.key === THEME_KEY || event.key === EGG_KEY || event.key === null) {
+      let stored = 'light';
+      try { stored = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+      apply(valid(stored), false);
+    }
+  });
+
+  window.__AI_GUIDE_THEME__ = {
+    get: () => valid(root.dataset.theme),
+    set: (next, persist = true) => apply(next, persist),
+    isMechaUnlocked,
+    refreshButtons: () => updateButtons(valid(root.dataset.theme)),
+  };
+})();
+
+</script><meta content="website" property="og:type"/><meta content="AI 使用指南" property="og:site_name"/><meta content="中国普通护照办理全流程图文教程：全国通办不限户籍，涵盖微信移民局12367预约、选网点、现场办理录指纹、扫码缴费120元、自助或邮寄取证及 Claude KYC 实名配合说明。" name="description"/><meta content="普通护照办理全流程指南" property="og:title"/><meta content="微信移民局 12367 线上预约 + 线下办理全流程图解，费用 120 元，适用于 Claude 身份验证（KYC）与海外服务实名。" property="og:description"/><link href="bundle-passport-a43aa48d15bb.css" rel="stylesheet"/>
+<script defer="" src="static-google-ultra-4deaf93a1384.js"></script>
+<script defer="" src="static-enhance-693700280c38.js?site=local"></script>
+<script defer="" src="static-easter-eggs-a665ab8e9bde.js"></script>
+<script defer="" src="static-motion-system-edef8b0b9ad2.js"></script>
+<link data-local-theme="" href="orange-theme.css" rel="stylesheet"/>
+<script defer="" src="site-navigation.js"></script><meta property="og:image" content="assets/site-brand-book.png">
+<meta property="og:image:width" content="96">
+<meta property="og:image:height" content="96">
+</head><body class="credits-page"><svg aria-hidden="true" class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="t-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+<symbol id="t-external" viewbox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path></symbol>
+<symbol id="t-check" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="t-card" viewbox="0 0 24 24"><rect height="14" rx="3" width="18" x="3" y="5"></rect><path d="M3 10h18M7 15h4"></path></symbol>
+<symbol id="t-book" viewbox="0 0 24 24"><path d="M12 5v16M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2Z"></path></symbol>
+<symbol id="t-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="t-copy" viewbox="0 0 24 24"><rect height="13" rx="2" width="12" x="8" y="8"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></symbol>
+<symbol id="t-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+</defs></svg><a class="skip-link" href="#main">跳到教程内容</a><header class="tutorial-header"><div class="header-inner">
+<a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt=""><span>AI 使用指南</span></a>
+<nav aria-label="主要导航" id="top-nav"><a href="index.html">首页</a><a aria-current="page" href="tutorials.html">教程</a><a data-share="site" href="index.html#share">分享网站</a></nav>
+<a class="back-home" href="index.html">返回首页 <svg class="icon"><use href="#t-arrow"></use></svg></a>
+<button aria-label="切换至深色主题" class="theme-toggle" data-theme-toggle="" type="button"></button>
+<button aria-controls="top-nav" aria-expanded="false" aria-label="打开导航" class="menu-toggle"><svg class="icon"><use href="#t-menu"></use></svg></button>
+</div></header>
+<main class="tutorial-wrap credits-guide passport-guide" data-credits-reader="passport-reading-v1" id="main">
+<section aria-labelledby="credits-title" class="credits-intro">
+<div>
+<h1 id="credits-title">普通护照办理全流程指南</h1>
+<p><span>实用工具 · Claude KYC 实名准备</span><span aria-hidden="true"> · </span><span>微信 12367 预约 + 线下办理图解</span></p>
+</div>
+<button class="button secondary intro-share" data-share="passport" type="button">分享教程 <svg aria-hidden="true" class="icon"><use href="#t-copy"></use></svg></button>
+</section>
+<div class="pp-return-bar" data-pp-from-claude="" hidden="">
+<span>你正在从 <strong>「Claude 教程概要」</strong> 查看护照办理步骤，看完可随时一键返回。</span>
+<a class="pp-return-btn" href="tutorials.html?guide=claude">← 返回 Claude 教程概要</a>
+</div>
+<nav aria-label="教程分类" class="topic-tabs topic-cabinet">
+<a class="topic-tile" data-topic="chatgpt" href="tutorials.html?guide=chatgpt"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">ChatGPT 开通</span></span></a>
+<a class="topic-tile" data-topic="apicredits" href="api-credits.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">API 额度领取</span></span></a>
+<a class="topic-tile" data-topic="payment" href="tutorials.html?guide=payment"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="15" rx="3" width="19" x="2.5" y="4.5"></rect><path d="M3 9h18M6.5 15h3M14 15h3.5"></path></svg></span><span class="topic-copy"><span class="topic-title">虚拟卡准备</span></span></a>
+<a class="topic-tile" data-topic="residential" href="residential-ip.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M12 12v5m-4-2 4 2 4-2"></path><circle cx="12" cy="11" r="1"></circle><circle cx="8" cy="15" r="1"></circle><circle cx="16" cy="15" r="1"></circle></svg></span><span class="topic-copy"><span class="topic-title">家宽 IP 配置</span></span></a>
+<a aria-current="page" class="topic-tile" data-topic="passport" href="passport.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="19" rx="2.5" width="16" x="4" y="2.5"></rect><circle cx="12" cy="10.5" r="3.2"></circle><path d="M8.8 10.5h6.4M12 7.3a4.6 4.6 0 0 1 0 6.4M12 7.3a4.6 4.6 0 0 0 0 6.4M8.5 17h7"></path></svg></span><span class="topic-copy"><span class="topic-title">护照办理</span></span></a>
+<a class="topic-tile" data-topic="claude" href="tutorials.html?guide=claude"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 教程概要</span></span></a>
+<a class="topic-tile" data-topic="claudesubscribe" href="claude-subscribe.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 订阅</span></span></a>
+<a class="topic-tile" data-topic="claudeguard" href="claude-network.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 固定 IP 保护</span></span></a>
+<a class="topic-tile" data-topic="geminiproxy" href="tutorials.html?guide=geminiproxy"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini 反代接入</span></span></a>
+<a class="topic-tile" data-topic="googleaccount" href="google-account.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">谷歌账号注册</span></span></a>
+<a class="topic-tile" data-topic="googleprojp" href="google-pro-jp.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Google AI Pro 日本学生订阅</span></span></a>
+<a class="topic-tile" data-topic="geministudentunlock" href="gemini-student-unlock.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">强制开启学生优惠</span></span></a>
+<a class="topic-tile" data-topic="sheeridstudentguide" href="sheerid-student-guide.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">SheerID 材料指南</span></span></a>
+<a class="topic-tile" data-topic="geminiblackfriday" href="gemini-black-friday.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini黑五半价订阅（已结束）</span></span></a>
+<a class="topic-tile" data-topic="googleultra" href="google-ultra.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">google 5×ultra低价区订阅（已失效）</span></span></a>
+<a class="topic-tile" data-topic="claudemigrate" href="tutorials.html?guide=claudemigrate"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="7" x="2" y="4"></rect><rect height="16" rx="2" width="7" x="15" y="4"></rect><path d="M7 12h10m-3-3 3 3-3 3"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 迁移到 Codex</span></span></a>
+<a class="topic-tile" data-topic="cockpit" href="tutorials.html?guide=cockpit"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/codex.svg"/></span><span class="topic-copy"><span class="topic-title">Codex 账号切换</span></span></a>
+<a class="topic-tile" data-topic="grokbot" href="tutorials.html?guide=grokbot"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok Bot <span class="topic-phrase">安装使用</span></span></span></a>
+<a class="topic-tile" data-topic="groktrial" href="grok-trial.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok <span class="topic-phrase">试用教程</span></span></span></a>
+<a class="topic-tile" data-topic="muse" href="tutorials.html?guide=muse"><span aria-hidden="true" class="topic-emblem"><svg class="topic-muse" viewbox="0 0 24 24"><path d="M3 14 8 5 6 18l9-12-2 13 8-10"></path></svg></span><span class="topic-copy"><span class="topic-title">Muse 注册使用</span></span></a>
+<a class="topic-tile" data-topic="more" href="tutorials.html?guide=more"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="7" rx="2" width="7" x="3" y="3"></rect><rect height="7" rx="2" width="7" x="14" y="3"></rect><rect height="7" rx="2" width="7" x="3" y="14"></rect><path d="M14 17.5h7M17.5 14v7"></path></svg></span><span class="topic-copy"><span class="topic-title">更多 AI 教程</span></span></a>
+</nav>
+<div class="credits-layout">
+<aside aria-label="教程步骤" class="credits-sidebar">
+<p class="credits-reading" id="credits-reading">正在阅读 1 / 6 · 阅读进度</p>
+<div class="credits-step-picker" hidden="">
+<label class="sr-only" for="credits-step-select">选择教程步骤</label>
+<select id="credits-step-select">
+<option value="pp-prep">01 办前准备与材料清单</option>
+<option value="pp-miniapp">02 打开移民局 12367 小程序</option>
+<option value="pp-service">03 进入中国公民服务与预约</option>
+<option value="pp-branch">04 选择网点与普通护照</option>
+<option value="pp-onsite">05 线下大厅现场办理流程</option>
+<option value="pp-after">06 进度查询、取证与 KYC 配合</option>
+</select>
+</div>
+<nav aria-label="护照办理步骤目录"><ol>
+<li><a data-credits-step="pp-prep" href="#pp-prep"><span>01</span>办前准备与材料清单</a></li>
+<li><a data-credits-step="pp-miniapp" href="#pp-miniapp"><span>02</span>打开 12367 小程序</a></li>
+<li><a data-credits-step="pp-service" href="#pp-service"><span>03</span>进入预约申请</a></li>
+<li><a data-credits-step="pp-branch" href="#pp-branch"><span>04</span>选网点与普通护照</a></li>
+<li><a data-credits-step="pp-onsite" href="#pp-onsite"><span>05</span>线下大厅现场办理</a></li>
+<li><a data-credits-step="pp-after" href="#pp-after"><span>06</span>领证与配合 KYC</a></li>
+</ol></nav>
+<p class="credits-storage" id="credits-storage">阅读位置保存在此浏览器</p>
+</aside>
+<div class="credits-body">
+<section aria-labelledby="pp-prep-title" class="credits-panel" data-credits-panel="" id="pp-prep" tabindex="-1">
+<h2 id="pp-prep-title">办前准备与材料清单</h2>
+<p>无论是遇到 <strong>Claude Persona 身份验证（KYC）</strong>、海外支付与虚拟卡实名认证，还是日常出国旅行，<strong>本人有效的中国普通护照</strong>都是最通用、通过率最高的官方政府证件。现在办理非常省事，全程只需「微信线上预约 + 去一次出入境大厅」即可搞定。</p>
+<div aria-label="办理核心信息一览" class="pp-facts-grid">
+<div class="pp-fact-card is-highlight">
+<span class="pp-fact-label">工本费用</span>
+<strong class="pp-fact-val">120 元 / 本</strong>
+<span class="pp-fact-sub">现场微信/支付宝扫码缴费</span>
+</div>
+<div class="pp-fact-card">
+<span class="pp-fact-label">户籍限制</span>
+<strong class="pp-fact-val">全国通办</strong>
+<span class="pp-fact-sub">不限户籍，异地就近直接办</span>
+</div>
+<div class="pp-fact-card">
+<span class="pp-fact-label">制证时效</span>
+<strong class="pp-fact-val">约 7 个工作日</strong>
+<span class="pp-fact-sub">跨省异地一般不超过 20 日</span>
+</div>
+<div class="pp-fact-card">
+<span class="pp-fact-label">证件有效期</span>
+<strong class="pp-fact-val">10 年</strong>
+<span class="pp-fact-sub">未满 16 周岁有效期 5 年</span>
+</div>
+</div>
+<h3>出门前核对清单（可逐项勾选，自动保存在本地）</h3>
+<ul class="pp-checklist">
+<li>
+<label>
+<input data-pp-check="idcard" type="checkbox"/>
+<span class="pp-check-body">
+<strong>有效居民身份证原件</strong>
+<span class="pp-check-desc">必带原件；如果身份证正好在补换期间，可凭有效临时居民身份证办理。</span>
+</span>
+</label>
+</li>
+<li>
+<label>
+<input data-pp-check="wechat" type="checkbox"/>
+<span class="pp-check-body">
+<strong>手机与微信（预约 + 缴费 120 元）</strong>
+<span class="pp-check-desc">线上使用「移民局 12367」微信小程序预约，线下拿到受理回执后现场扫码缴费。</span>
+</span>
+</label>
+</li>
+<li>
+<label>
+<input data-pp-check="photo" type="checkbox"/>
+<span class="pp-check-body">
+<strong>仪容着装与证件照准备</strong>
+<span class="pp-check-desc">大厅通常支持现场免费/自助拍证件照，也可提前在照相馆拍好并带上照片回执。<strong>切记穿深色有领上衣，不要浓妆，不要戴美瞳、粗框眼镜或首饰，耳朵和眉毛必须露出来。</strong></span>
+</span>
+</label>
+</li>
+<li>
+<label>
+<input data-pp-check="special" type="checkbox"/>
+<span class="pp-check-body">
+<strong>特殊人群补充材料（普通成年人跳过）</strong>
+<span class="pp-check-desc">未满 16 周岁须监护人陪同，并带监护证明（出生证明/户口簿）及监护人身份证；登记备案的国家工作人员及现役军人须单位出具同意办理意见。</span>
+</span>
+</label>
+</li>
+</ul>
+<div class="credits-note">
+<p><strong>全国通办说明：</strong>内地居民可在全国任一县级以上公安机关出入境接待大厅申办普通护照，所需手续与户籍地一致，在外地上班或上学不用专门回老家。</p>
+</div>
+</section>
+<section aria-labelledby="pp-miniapp-title" class="credits-panel" data-credits-panel="" id="pp-miniapp" tabindex="-1">
+<h2 id="pp-miniapp-title">打开「移民局 12367」微信小程序</h2>
+<p>打开手机微信，在顶部搜索框输入 <strong>「国家移民管理局」</strong>。</p>
+<ol>
+<li>在搜索结果中，点击「国家移民管理局」官方公众号卡片下方的 <strong>「微信小程序」</strong>（红框处），也可以直接点击下方的 <strong>「移民局12367」</strong> 官方小程序。</li>
+<li>首次进入小程序时，按页面提示完成手机号授权与实名核验即可登录。</li>
+</ol>
+<figure class="credits-figure pp-single-shot">
+<a class="credits-image-link" data-credits-image="第一步：微信搜索国家移民管理局小程序" href="assets/passport/step-01-search-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="微信搜索国家移民管理局，红框标出微信小程序入口与下方移民局12367小程序" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 460px" src="assets/passport/step-01-search-480.webp" srcset="assets/passport/step-01-search-480.webp 480w, assets/passport/step-01-search-full.webp 923w" width="923"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="pp-step-tag">图 1</span>认准「国家移民管理局」官方标识，点击红框内的「微信小程序」或直接进入下方「移民局12367」。</figcaption>
+</figure>
+</section>
+<section aria-labelledby="pp-service-title" class="credits-panel" data-credits-panel="" id="pp-service" tabindex="-1">
+<h2 id="pp-service-title">进入「中国公民服务」→「预约申请」</h2>
+<p>进入国家移民管理局 12367 政务服务平台首页后，依次点进以下两个红框入口：</p>
+<ol>
+<li>在平台首页点击左侧红框的 <strong>「中国公民服务」</strong>（包含预约申请、证件换补发与进度查询）。</li>
+<li>在「业务办理」功能区，点击左上角红框的 <strong>「预约申请」</strong>。</li>
+</ol>
+<div class="pp-shot-grid">
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="第二步：点击中国公民服务" href="assets/passport/step-02-citizen-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="移民局12367首页，红框标出左侧中国公民服务卡片" decoding="async" height="1024" loading="lazy" sizes="(max-width:820px) calc(100vw - 78px), 380px" src="assets/passport/step-02-citizen-480.webp" srcset="assets/passport/step-02-citizen-480.webp 480w, assets/passport/step-02-citizen-full.webp 662w" width="662"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="pp-step-tag">图 2</span>在 12367 首页点击红框「中国公民服务」。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="第三步：点击预约申请" href="assets/passport/step-03-booking-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="中国公民服务业务办理页，红框标出左上角预约申请" decoding="async" height="1024" loading="lazy" sizes="(max-width:820px) calc(100vw - 78px), 380px" src="assets/passport/step-03-booking-480.webp" srcset="assets/passport/step-03-booking-480.webp 480w, assets/passport/step-03-booking-full.webp 514w" width="514"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="pp-step-tag">图 3</span>进入业务办理后，点击左上角红框「预约申请」。</figcaption>
+</figure>
+</div>
+</section>
+<section aria-labelledby="pp-branch-title" class="credits-panel" data-credits-panel="" id="pp-branch" tabindex="-1">
+<h2 id="pp-branch-title">选择就近网点与「普通护照」</h2>
+<p>接下来按页面引导选好办证大厅、预约时段和证件类型：</p>
+<ol>
+<li><strong>选择地区与出入境大厅</strong>：点击右上角「选择地区」切换到你当前所在城市和区县，选择距离最近、且有剩余号源的<strong>公安局出入境接待大厅</strong>，再选定方便的日期和时间段。</li>
+<li><strong>勾选「普通护照」</strong>：在「办证类型（多选）」页面勾选红框中的 <strong>「普通护照」</strong>（如果顺路也想办港澳/台湾通行证，可以在这里一并勾选，一次跑完），点击底部蓝色 <strong>「下一步」</strong>。</li>
+<li><strong>核对信息提交预约</strong>：按提示核对姓名、身份证号、联系电话与取证方式，确认提交后保存预约成功回执即可。</li>
+</ol>
+<div class="pp-shot-grid">
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="第四步：选择地区与出入境接待大厅" href="assets/passport/step-04-branch-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="预约办理页面选择地区并点击出入境接待大厅示例" decoding="async" height="979" loading="lazy" sizes="(max-width:820px) calc(100vw - 78px), 380px" src="assets/passport/step-04-branch-480.webp" srcset="assets/passport/step-04-branch-480.webp 480w, assets/passport/step-04-branch-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="pp-step-tag">图 4</span>顶部切到当前城市区县，挑选就近的出入境接待大厅并选好时段。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="第五步：勾选普通护照并点击下一步" href="assets/passport/step-05-type-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="办证类型多选页，红框标出普通护照，下方为蓝色下一步按钮" decoding="async" height="1024" loading="lazy" sizes="(max-width:820px) calc(100vw - 78px), 380px" src="assets/passport/step-05-type-480.webp" srcset="assets/passport/step-05-type-480.webp 480w, assets/passport/step-05-type-full.webp 661w" width="661"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="pp-step-tag">图 5</span>勾选红框里的「普通护照」，点击底部「下一步」完成预约信息填写。</figcaption>
+</figure>
+</div>
+<div class="credits-note">
+<p><strong>截图小提示：</strong>示例图 5 因拍摄账号已有在办护照，故灰显提示「该证件有办理中的业务」；你首次办理或未在办时可以直接正常勾选。</p>
+</div>
+</section>
+<section aria-labelledby="pp-onsite-title" class="credits-panel" data-credits-panel="" id="pp-onsite" tabindex="-1">
+<h2 id="pp-onsite-title">线下大厅现场办理全流程</h2>
+<p>带好身份证原件和手机，按预约时段到达出入境接待大厅，顺着下面 4 步走完，通常 20–40 分钟即可办结：</p>
+<ol class="pp-onsite-steps">
+<li>
+<div>
+<strong>预约时间到现场取号</strong>
+<p>到达大厅后，按现场导引凭身份证或预约码取号（如果还没有证件照片回执，可先在大厅免费/自助照相区拍好照再取号）。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>进入出入境智慧小屋，填写信息、录指纹</strong>
+<p>按指引在智慧小屋或自助填表机完成信息核对、照片采集、十指指纹录入与电子签名，打印申请表。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>等待叫号，人工核对信息无误后，领取受理回执</strong>
+<p>到人工窗口交验身份证原件、核对申请信息，并确认领证方式（<strong>现场自助机取证</strong> 或 <strong>EMS 邮寄到家</strong>），窗口会发给你一张《中国公民出入境证件受理回执》。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>拿到受理回执后，扫码缴费就搞定</strong>
+<p>使用微信或支付宝扫描回执单或缴费区二维码支付 <strong>120 元</strong>工本费，即完成全部现场办理流程。</p>
+</div>
+</li>
+</ol>
+<figure class="credits-figure pp-flow-shot">
+<a class="credits-image-link" data-credits-image="现场办理流程图与注意事项" href="assets/passport/step-06-onsite-flow-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="现场办理流程图：取号、出入境智慧小屋填信息录指纹、人工核对领回执、扫码缴费，下方附三项注意事项" decoding="async" height="1024" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 560px" src="assets/passport/step-06-onsite-flow-480.webp" srcset="assets/passport/step-06-onsite-flow-480.webp 480w, assets/passport/step-06-onsite-flow-full.webp 897w" width="897"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="pp-step-tag">图 6</span>现场办理四步流程一览与三项关键注意事项，建议出门前保存或再扫一眼。</figcaption>
+</figure>
+<aside aria-label="现场办理注意事项" class="pp-tips-box">
+<h3><span class="pp-tips-badge">必看</span>现场办理 3 条注意事项</h3>
+<ul class="pp-tips-list">
+<li><strong>自助取证时效：</strong>选择自助取证的话，常规 <strong>7 个工作日</strong>后即可在办证点的自助取证机刷身份证领取（跨省异地一般不超过 20 日；怕再跑一趟也可以在窗口直接选 EMS 邮寄到家）。</li>
+<li><strong>受理回执不要丢：</strong>领证与查询办证进度时可能会用到回执单号，建议拿到手先用手机拍一张留底。</li>
+<li><strong>照片要求较严格：</strong>不要浓妆、不要戴美瞳或夸张耳饰/眼镜，<strong>耳朵和眉毛都需要露出来</strong>；穿深色上衣更容易一次通过，也可以提前在照相馆拍好并准备好照片回执。</li>
+</ul>
+</aside>
+</section>
+<section aria-labelledby="pp-after-title" class="credits-panel" data-credits-panel="" id="pp-after" tabindex="-1">
+<h2 id="pp-after-title">进度查询、取证与配合 Claude KYC</h2>
+<h3>1. 随时查看办证与制证进度</h3>
+<p>提交办理后，可随时回到微信 <strong>「移民局 12367」→「中国公民服务」→「办证进度查询」</strong>，输入受理编号或身份证号实时查看审批、制证和邮寄状态。</p>
+<div class="pp-hotline-row">
+<span>对当地网点号源、异地时限或材料有疑问，可随时拨打国家移民管理局 24 小时服务热线：<strong>12367</strong></span>
+<button class="credits-button" data-copy-text="12367" type="button">复制热线 12367</button>
+</div>
+<h3>2. 拿到实体护照后，如何配合 Claude 身份验证（KYC）与海外实名</h3>
+<ul class="credits-requirements">
+<li><strong>使用本人原件实拍</strong><span>进行 Claude Persona 身份验证、Yoti 年龄验证或海外虚拟卡 KYC 时，直接把实体护照个人信息页平放在光线均匀、无反光的桌面拍摄，确保四角完整、头像与底部 MRZ 机读码清晰无遮挡。</span></li>
+<li><strong>保持与账号资料一致</strong><span>使用自己的真实证件和长期可用账号，不要购买所谓「代过 KYC」服务，也切勿把护照原图发给陌生人或第三方脚本。</span></li>
+<li><strong>妥善保管实体证件</strong><span>护照有效期为 10 年，办完一次即可长期应对各类海外 AI 与金融实名需求，平时收在干燥安全处保存好。</span></li>
+</ul>
+<div class="credits-actions">
+<a class="credits-button credits-button-primary" href="claude-subscribe.html?step=cs-kyc">前往 Claude 订阅与 KYC 实拍步骤 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="credits-button" href="tutorials.html?guide=claude">返回 Claude 教程概要 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="credits-button" href="tutorials.html?guide=payment">查看虚拟卡准备教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="credits-button" href="residential-ip.html">查看家宽 IP 配置 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+</section>
+<nav aria-label="翻页" class="credits-pager" hidden="" id="credits-pager">
+<button class="credits-button" id="credits-prev" type="button">上一步</button>
+<button class="credits-button credits-button-primary" id="credits-next" type="button">下一步</button>
+</nav>
+</div>
+</div>
+</main>
+<footer class="tutorial-footer"><a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a><p>独立教程 · 免费图文</p></footer><noscript><p class="noscript">所有步骤与截图均可直接阅读，点击截图可查看原图。启用 JavaScript 后可分步阅读并保存位置。</p></noscript></body></html>

@@ -44,25 +44,25 @@ html{scroll-padding-top:105px;color-scheme:dark}input,select,button{font:inherit
 /* Real QQ excerpts: compact floating feedback and readable support exchanges. */
 .chat-stream {
   --chat-columns: 3;
-
+  
   position: relative;
   isolation: isolate;
   display: block;
-
+  
   width: 100%;
-
+  
   margin: 28px auto 0;
   padding: 0;
   overflow: hidden;
   contain: layout paint;
-
+  
   -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 82%, transparent);
 }
 .chat-float {
   position: absolute;
   top: 100%;
-
-
+  
+  
   animation: chatRise var(--duration, 40s) linear var(--delay, 0s) infinite;
   will-change: transform, opacity;
 }
@@ -70,7 +70,7 @@ html{scroll-padding-top:105px;color-scheme:dark}input,select,button{font:inherit
   display: flex;
   align-items: flex-start;
   gap: 12px;
-
+  
   border: 1px solid rgba(133, 245, 234, .24);
   border-radius: 16px 16px 16px 4px;
   background: linear-gradient(130deg, rgba(25, 48, 49, .94), rgba(22, 20, 37, .96));
@@ -246,11 +246,11 @@ html{scroll-padding-top:105px;color-scheme:dark}input,select,button{font:inherit
 .support-thread-dots[hidden] { display: none !important; }
 
 .support-conversations {
-
+  
   grid-template-columns: minmax(220px, .8fr) minmax(0, 1.3fr);
   align-items: center;
   gap: 70px;
-
+  
   margin-top: 54px;
   border-top: 1px solid var(--line, rgba(197, 190, 242, .16));
   border-bottom: 1px solid var(--line, rgba(197, 190, 242, .16));
@@ -275,8 +275,8 @@ html{scroll-padding-top:105px;color-scheme:dark}input,select,button{font:inherit
 .support-conversations .conversation-intro > .conversation-source-note { color: #aa9dbc; font-size: 12px; line-height: 1.9; }
 .support-conversations > div { min-width: 0; }
 .support-chat-stage {
-
-
+  
+  
   width: 100%;
   margin: 24px auto 0;
   isolation: isolate;
@@ -284,12 +284,12 @@ html{scroll-padding-top:105px;color-scheme:dark}input,select,button{font:inherit
 .support-thread { min-width: 0; }
 .support-thread-heading {
   padding-bottom: 17px;
-
+  
   border-bottom: 1px solid rgba(188, 177, 205, .16);
 }
 .support-thread-heading h3 {
   color: #f3effb;
-
+  
   line-height: 1.55;
   font-weight: 550;
   letter-spacing: -.015em;
@@ -299,9 +299,9 @@ html{scroll-padding-top:105px;color-scheme:dark}input,select,button{font:inherit
 .support-thread-lines { display: grid;  }
 .support-chat-line {
   display: grid;
-
+  
   align-items: start;
-
+  
   max-width: 94%;
 }
 
@@ -316,12 +316,12 @@ html{scroll-padding-top:105px;color-scheme:dark}input,select,button{font:inherit
 .support-chat-copy > p {
   display: inline-block;
   margin: 0;
-
+  
   color: #e9e4f2;
   background: #211a2e;
   border-radius: 4px 13px 13px 13px;
-
-
+  
+  
   overflow-wrap: anywhere;
 }
 .support-chat-line[data-role="support"] .support-chat-copy > p {
@@ -399,9 +399,9 @@ html{scroll-padding-top:105px;color-scheme:dark}input,select,button{font:inherit
 @media (max-width: 700px) {
   .chat-stream {
     --chat-columns: 1;
-
-
-
+    
+    
+    
     margin-top: 18px;
   }
   .chat-float {   animation-delay: var(--mobile-delay, 0s); }
@@ -443,11 +443,11 @@ html{scroll-padding-top:105px;color-scheme:dark}input,select,button{font:inherit
   --page-bg: #ffffff;
   --bg: #ffffff;
   --surface: #ffffff;
-
-
-
-
-
+  
+  
+  
+  
+  
   --accent: #4840d4;
   --accent-strong: #3830b8;
   --accent-soft: #f0effd;
@@ -456,11 +456,11 @@ html{scroll-padding-top:105px;color-scheme:dark}input,select,button{font:inherit
   --accent-ink: #ffffff;
   --cyan: #4840d4;
   --violet: #6952ab;
-
-
+  
+  
   --control-bg: #ffffff;
-
-
+  
+  
   --success: #117653;
   --success-soft: #edf8f2;
   --warning: #936000;
@@ -532,17 +532,17 @@ html{scroll-padding-top:105px;color-scheme:dark}input,select,button{font:inherit
 :root[data-theme="light"] #stardust { opacity: .23; mix-blend-mode: multiply; }
 :root[data-theme="light"] .logo-face,
 :root[data-theme="light"] :is(.float-gpt, .float-claude) .logo-face {
-
+  
   border-color: transparent;
-
+  
 }
 :root[data-theme="light"] .logo-face:before { background: none; }
 
 :root[data-theme="light"] :is(.float-muse, .float-ollama) { opacity: .8; }
 :root[data-theme="light"] .hero-panel {
-
+  
   border-color: transparent;
-
+  
 }
 :root[data-theme="light"] .hero-panel:before { background: none; }
 
@@ -1455,9 +1455,9 @@ body {
 /* 教程分类：从「一排排表单按钮」变成带图标底座的卡片 */
 
 :root[data-theme] .topic-cabinet .topic-tile {
-
-
-
+  
+  
+  
   transition: border-color .2s, box-shadow .3s var(--ease-out), transform .3s var(--ease-out), background .2s;
 }
 
@@ -1469,11 +1469,11 @@ body {
 :root[data-theme] .topic-cabinet .topic-emblem {
   display: grid;
   place-items: center;
-
-
-
-
-
+  
+  
+  
+  
+  
 }
 :root[data-theme] .topic-cabinet .topic-title {   letter-spacing: -.005em; }
 

@@ -1,24 +1,335 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Google AI Pro 学生订阅 · AI 使用指南</title>
-  <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="public-guide.css">
-</head>
-<body>
-  <header class="site-header">
-    <nav aria-label="主导航">
-      <a class="brand" href="index.html"><img src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a>
-      <a href="tutorials.html">教程</a>
-      <a href="index.html#share">分享网站</a>
-    </nav>
-  </header>
-  <main><article>
-<h1>Google AI Pro 学生订阅</h1>
-<section><h2>核对地区和资格</h2><p>用本人账号查看 Google 官方学生优惠页。如果当前地区有可申请的优惠，核对价格、验证方式及优惠结束后的续费设置。</p></section>
-<p><a href="https://one.google.com/ai-student">Google AI 学生优惠</a></p>
-</article></main>
-</body>
-</html>
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#ffffff" name="theme-color"/><meta content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>Google AI Pro 日本学生订阅教程 · AI 使用指南</title><link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/site-brand-book.png">
+<link rel="apple-touch-icon" href="assets/site-brand-book.png"><script data-inline-theme="">
+/* Runs before styles so a returning theme (light / dark / mecha) never flashes. */
+(() => {
+  'use strict';
+  const THEME_KEY = 'ai-guide-theme';
+  const EGG_KEY = 'ai-guide-eggs-v1';
+  const TOTAL_EGGS = 30;
+  const root = document.documentElement;
+
+  function isMechaUnlocked() {
+    try {
+      const raw = localStorage.getItem(EGG_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return parsed?.unlocked === true || (Array.isArray(parsed?.found) && parsed.found.length >= TOTAL_EGGS);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function valid(value) {
+    if (value === 'dark') return 'dark';
+    if (value === 'mecha' && isMechaUnlocked()) return 'mecha';
+    return 'light';
+  }
+
+  const icons = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    dark: '<path d="M20.7 13A8.9 8.9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/>',
+    mecha: '<path d="M12 14 3.2 6.8 6 11.6 12 16.5 18 11.6 20.8 6.8Z"/><path d="M12 5v9M8.5 18h7"/>'
+  };
+
+  const labels = { light: '晴昼', dark: '星夜', mecha: 'RX-78' };
+
+  function updateButtons(theme) {
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.classList.add('theme-toggle');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      if (!button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', '切换外观主题，当前：' + labels[theme]);
+      button.title = '当前「' + labels[theme] + '」模式，点击展开三档主题滑块';
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[theme] + '</svg><span>' + labels[theme] + '</span>';
+    });
+  }
+
+  function apply(theme, persist) {
+    theme = valid(theme);
+    const prev = root.dataset.theme;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.content = theme === 'dark' ? '#080611' : (theme === 'mecha' ? '#eef2f7' : '#ffffff');
+    });
+    updateButtons(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+    document.dispatchEvent(new CustomEvent('guide:theme-change', { detail: { theme, prev } }));
+    return theme;
+  }
+
+  let initial = 'light';
+  try { initial = valid(localStorage.getItem(THEME_KEY)); } catch (_) {}
+  apply(initial, false);
+
+  const bind = () => {
+    updateButtons(valid(root.dataset.theme));
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.sliderBound === '1') return;
+        apply(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+      });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+  else bind();
+
+  window.addEventListener('storage', event => {
+    if (event.key === THEME_KEY || event.key === EGG_KEY || event.key === null) {
+      let stored = 'light';
+      try { stored = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+      apply(valid(stored), false);
+    }
+  });
+
+  window.__AI_GUIDE_THEME__ = {
+    get: () => valid(root.dataset.theme),
+    set: (next, persist = true) => apply(next, persist),
+    isMechaUnlocked,
+    refreshButtons: () => updateButtons(valid(root.dataset.theme)),
+  };
+})();
+
+</script><meta content="website" property="og:type"/><meta content="AI 使用指南" property="og:site_name"/><meta content="面向符合条件的日本在读学生。按图核对账号与付款地区、完成 SheerID 验证，再确认每月 720 日元的 Pro 学生方案和续费。" name="description"/><meta content="Google AI Pro 日本学生订阅教程" property="og:title"/><meta content="面向符合条件的日本在读学生。按图核对账号与付款地区、完成 SheerID 验证，再确认每月 720 日元的 Pro 学生方案和续费。" property="og:description"/><link href="bundle-google-pro-jp-1bfc7226c843.css" rel="stylesheet"/>
+<script defer="" src="static-google-ultra-4deaf93a1384.js"></script><script defer="" src="static-enhance-693700280c38.js?site=local"></script> <script defer="" src="static-easter-eggs-a665ab8e9bde.js"></script>
+<script defer="" src="static-motion-system-edef8b0b9ad2.js"></script>
+<link data-local-theme="" href="orange-theme.css" rel="stylesheet"/>
+<script defer="" src="site-navigation.js"></script><meta property="og:image" content="assets/site-brand-book.png">
+<meta property="og:image:width" content="96">
+<meta property="og:image:height" content="96">
+</head><body class="credits-page"><svg aria-hidden="true" class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="t-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+<symbol id="t-external" viewbox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path></symbol>
+<symbol id="t-check" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="t-card" viewbox="0 0 24 24"><rect height="14" rx="3" width="18" x="3" y="5"></rect><path d="M3 10h18M7 15h4"></path></symbol>
+<symbol id="t-book" viewbox="0 0 24 24"><path d="M12 5v16M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2Z"></path></symbol>
+<symbol id="t-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="t-copy" viewbox="0 0 24 24"><rect height="13" rx="2" width="12" x="8" y="8"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></symbol>
+<symbol id="t-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+</defs></svg><a class="skip-link" href="#main">跳到教程内容</a><header class="tutorial-header"><div class="header-inner">
+<a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt=""><span>AI 使用指南</span></a>
+<nav aria-label="主要导航" id="top-nav"><a href="index.html">首页</a><a aria-current="page" href="tutorials.html">教程</a><a data-share="site" href="index.html#share">分享网站</a></nav>
+<a class="back-home" href="index.html">返回首页 <svg class="icon"><use href="#t-arrow"></use></svg></a>
+<button aria-label="切换至深色主题" class="theme-toggle" data-theme-toggle="" type="button"></button>
+<button aria-controls="top-nav" aria-expanded="false" aria-label="打开导航" class="menu-toggle"><svg class="icon"><use href="#t-menu"></use></svg></button>
+</div></header>
+<main class="tutorial-wrap credits-guide" data-credits-reader="google-pro-jp-reading-v1" id="main">
+<section aria-labelledby="credits-title" class="credits-intro">
+<div><h1 id="credits-title"><span style="white-space:nowrap">Google AI Pro</span> <span style="white-space:nowrap">日本学生订阅教程</span></h1>
+<p>日区学生版 Google AI Pro 每月 <strong>720 日元</strong>，约合 30 元人民币。</p>
+<p class="credits-meta">图文攻略 · 更新于 <time datetime="2026-11-21">2026年11月21日</time></p></div>
+<button class="button secondary intro-share" data-share="googleprojp" type="button">分享教程 <svg aria-hidden="true" class="icon"><use href="#t-copy"></use></svg></button>
+</section>
+<nav aria-label="教程分类" class="topic-tabs topic-cabinet">
+<a class="topic-tile" data-topic="chatgpt" href="tutorials.html?guide=chatgpt"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">ChatGPT 开通</span></span></a>
+<a class="topic-tile" data-topic="apicredits" href="api-credits.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">API 额度领取</span></span></a>
+<a class="topic-tile" data-topic="payment" href="tutorials.html?guide=payment"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="15" rx="3" width="19" x="2.5" y="4.5"></rect><path d="M3 9h18M6.5 15h3M14 15h3.5"></path></svg></span><span class="topic-copy"><span class="topic-title">虚拟卡准备</span></span></a>
+<a class="topic-tile" data-topic="residential" href="residential-ip.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M12 12v5m-4-2 4 2 4-2"></path><circle cx="12" cy="11" r="1"></circle><circle cx="8" cy="15" r="1"></circle><circle cx="16" cy="15" r="1"></circle></svg></span><span class="topic-copy"><span class="topic-title">家宽 IP 配置</span></span></a>
+<a class="topic-tile" data-topic="passport" href="passport.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="19" rx="2.5" width="16" x="4" y="2.5"></rect><circle cx="12" cy="10.5" r="3.2"></circle><path d="M8.8 10.5h6.4M12 7.3a4.6 4.6 0 0 1 0 6.4M12 7.3a4.6 4.6 0 0 0 0 6.4M8.5 17h7"></path></svg></span><span class="topic-copy"><span class="topic-title">护照办理</span></span></a>
+<a class="topic-tile" data-topic="claude" href="tutorials.html?guide=claude"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 教程概要</span></span></a>
+<a class="topic-tile" data-topic="claudesubscribe" href="claude-subscribe.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 订阅</span></span></a>
+<a class="topic-tile" data-topic="claudeguard" href="claude-network.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 固定 IP 保护</span></span></a>
+<a class="topic-tile" data-topic="geminiproxy" href="tutorials.html?guide=geminiproxy"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini 反代接入</span></span></a>
+<a class="topic-tile" data-topic="googleaccount" href="google-account.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">谷歌账号注册</span></span></a>
+<a aria-current="page" class="topic-tile" data-topic="googleprojp" href="google-pro-jp.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Google AI Pro 日本学生订阅</span></span></a>
+<a class="topic-tile" data-topic="geministudentunlock" href="gemini-student-unlock.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">强制开启学生优惠</span></span></a>
+<a class="topic-tile" data-topic="sheeridstudentguide" href="sheerid-student-guide.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">SheerID 材料指南</span></span></a>
+<a class="topic-tile" data-topic="geminiblackfriday" href="gemini-black-friday.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini黑五半价订阅（已结束）</span></span></a>
+<a class="topic-tile" data-topic="googleultra" href="google-ultra.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">google 5×ultra低价区订阅（已失效）</span></span></a>
+<a class="topic-tile" data-topic="claudemigrate" href="tutorials.html?guide=claudemigrate"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="7" x="2" y="4"></rect><rect height="16" rx="2" width="7" x="15" y="4"></rect><path d="M7 12h10m-3-3 3 3-3 3"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 迁移到 Codex</span></span></a>
+<a class="topic-tile" data-topic="cockpit" href="tutorials.html?guide=cockpit"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/codex.svg"/></span><span class="topic-copy"><span class="topic-title">Codex 账号切换</span></span></a>
+<a class="topic-tile" data-topic="grokbot" href="tutorials.html?guide=grokbot"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok Bot <span class="topic-phrase">安装使用</span></span></span></a>
+<a class="topic-tile" data-topic="groktrial" href="grok-trial.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok <span class="topic-phrase">试用教程</span></span></span></a>
+<a class="topic-tile" data-topic="muse" href="tutorials.html?guide=muse"><span aria-hidden="true" class="topic-emblem"><svg class="topic-muse" viewbox="0 0 24 24"><path d="M3 14 8 5 6 18l9-12-2 13 8-10"></path></svg></span><span class="topic-copy"><span class="topic-title">Muse 注册使用</span></span></a>
+<a class="topic-tile" data-topic="more" href="tutorials.html?guide=more"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="7" rx="2" width="7" x="3" y="3"></rect><rect height="7" rx="2" width="7" x="14" y="3"></rect><rect height="7" rx="2" width="7" x="3" y="14"></rect><path d="M14 17.5h7M17.5 14v7"></path></svg></span><span class="topic-copy"><span class="topic-title">更多 AI 教程</span></span></a>
+</nav>
+<div class="credits-layout">
+<aside aria-label="教程步骤" class="credits-sidebar">
+<p class="credits-reading" id="credits-reading">七步核对日本学生订阅</p>
+<div class="credits-step-picker" hidden=""><label class="sr-only" for="credits-step-select">选择教程步骤</label><select id="credits-step-select"><option value="jp-eligibility">前言与订阅截图</option>
+<option value="jp-account-region">Google 账号地区</option>
+<option value="jp-payment-profile">Play 换区与绑卡</option>
+<option value="jp-student-verification">选方案与验证</option>
+<option value="jp-checkout">付款与续费</option>
+<option value="jp-verify">确认会员与模型</option>
+<option value="jp-troubleshoot">排查与官方入口</option></select></div>
+<nav aria-label="步骤目录"><ol><li><a data-credits-step="jp-eligibility" href="#jp-eligibility"><span>01</span>前言与订阅截图</a></li>
+<li><a data-credits-step="jp-account-region" href="#jp-account-region"><span>02</span>Google 账号地区</a></li>
+<li><a data-credits-step="jp-payment-profile" href="#jp-payment-profile"><span>03</span>Play 换区与绑卡</a></li>
+<li><a data-credits-step="jp-student-verification" href="#jp-student-verification"><span>04</span>选方案与验证</a></li>
+<li><a data-credits-step="jp-checkout" href="#jp-checkout"><span>05</span>付款与续费</a></li>
+<li><a data-credits-step="jp-verify" href="#jp-verify"><span>06</span>确认会员与模型</a></li>
+<li><a data-credits-step="jp-troubleshoot" href="#jp-troubleshoot"><span>07</span>排查与官方入口</a></li></ol></nav>
+<p class="credits-storage" id="credits-storage">阅读位置保存在此浏览器</p>
+</aside>
+<div class="credits-body">
+<section aria-labelledby="jp-eligibility-title" class="credits-panel" data-credits-panel="" id="jp-eligibility" tabindex="-1">
+<h2 id="jp-eligibility-title">前言与订阅截图</h2>
+<p>这篇攻略走的是 <strong>每月 720 日元的日区 Google AI Pro</strong>。准备要订阅的个人 Google 账号、可用的付款方式和在读材料。先核对 Google 账号服务地区，再处理 Play 和付款资料，然后完成学生认证、付款和验收。</p>
+<p class="credits-small">Google 公告列出的申请期限为 <strong>2026 年 12 月 31 日</strong>。<a href="https://note.com/google_gemini/n/na2894f6aae1e" rel="noopener noreferrer" target="_blank">查看日本学割公告</a>。</p>
+<figure class="credits-figure" style="max-width:1964px"><a class="credits-image-link" data-credits-image="日本学生订阅页面" href="assets/google-pro-jp/student-plan-options-1964.webp" rel="noopener noreferrer" target="_blank"><img alt="日本学生订阅页，中间为 Google AI Pro 每月 720 日元，左侧为 Plus，右侧为含 YouTube Premium 的组合方案" decoding="async" height="442" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/student-plan-options-960.webp" srcset="assets/google-pro-jp/student-plan-options-480.webp 480w, assets/google-pro-jp/student-plan-options-960.webp 960w, assets/google-pro-jp/student-plan-options-1964.webp 1964w" width="1964"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>在日区学生订阅页选中间的 Google AI Pro，价格为 ¥720／月。按钮显示 Get student offer。</figcaption></figure>
+<h3>反重力（Antigravity）模型对照</h3>
+<figure class="credits-figure" style="max-width:876px"><a class="credits-image-link" data-credits-image="Antigravity 模型表" href="assets/google-pro-jp/antigravity-models-876.webp" rel="noopener noreferrer" target="_blank"><img alt="Antigravity 按套餐列出 Gemini 4 Neon、Carbon、Argon 和 Hydrogen" decoding="async" height="468" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/antigravity-models-876.webp" srcset="assets/google-pro-jp/antigravity-models-480.webp 480w, assets/google-pro-jp/antigravity-models-876.webp 876w" width="876"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>表中的 † 和 ** 分别标注了特定试用条件和付费要求。</figcaption></figure>
+<h3>为什么选择日区付费订阅？</h3>
+<p>主要是为了在反重力里用 Gemini 4。日区付费 Pro 可选 <strong>Neon、Argon 和 Hydrogen</strong>。普通美区学生 Pro 是免费试用，只可用反重力的基础模型。</p>
+<h3 id="jp-preparation">前期准备</h3>
+<ul>
+<li><strong>日区节点</strong>：准备一个干净、稳定的日本 IP 节点。</li>
+<li><strong>支付卡</strong>：准备一张 Visa 或万事达卡，国内发行的也可以先试。没有合适的卡可以看<a href="tutorials.html?guide=payment">虚拟卡教程</a>。</li>
+</ul>
+</section>
+<section aria-labelledby="jp-account-region-title" class="credits-panel" data-credits-panel="" id="jp-account-region" tabindex="-1">
+<h2 id="jp-account-region-title">Google 账号地区</h2>
+<h3>1.1 查看 Google 账号关联地区</h3>
+<p>登录要订阅的账号，打开 Google 服务条款，查看「国家/地区版本」。已经显示日本时，可直接去下一步核对 Play 和付款档案。</p>
+<div class="credits-actions"><a class="credits-button credits-button-primary" href="https://policies.google.com/terms" rel="noopener noreferrer" target="_blank">查看 Google 账号服务地区 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></div>
+<figure class="credits-figure" style="max-width:1376px"><a class="credits-image-link" data-credits-image="查看账号关联地区" href="assets/google-pro-jp/account-country-1376.webp" rel="noopener noreferrer" target="_blank"><img alt="Google 服务条款页面中的国家或地区版本字段" decoding="async" height="631" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/account-country-960.webp" srcset="assets/google-pro-jp/account-country-480.webp 480w, assets/google-pro-jp/account-country-960.webp 960w, assets/google-pro-jp/account-country-1376.webp 1376w" width="1376"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>在 Google 服务条款中查看「国家/地区版本」。截图用于定位字段。</figcaption></figure>
+<h3>1.2 提交账号关联地区更正</h3>
+<ol>
+<li>打开更正表单，选择申请关联的地区。日本区对应<strong>日本</strong>。</li>
+<li>需要自行填写理由时，选择<strong>「其他」</strong>，参照下方英日文示例的写法，填上自己的实际理由。</li>
+<li>在理由里写清<strong>当前显示的地区、与日本的实际关联、发生时间</strong>，核对账号和所选地区后提交。</li>
+</ol>
+<div class="credits-actions"><a class="credits-button credits-button-primary" href="https://policies.google.com/country-association-form" rel="noopener noreferrer" target="_blank">打开 Google 换区申请表 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></div>
+<div class="credits-note">
+<p><strong>申诉理由示例（已确定赴日工作时）</strong></p>
+<p lang="en">I will soon be relocating to Japan for work, and I would like to request that my account region be updated to Japan so I can access your newly released Antigravity product and the latest Gemini 4 models.</p>
+<p lang="ja">近々日本へ勤務するため引っ越します。アカウントの地域設定を日本に変更していただき、新しくリリースされたAntigravity製品とGemini 4モデルを利用できるようお願いいたします。</p>
+</div>
+<figure class="credits-figure" style="max-width:1152px"><a class="credits-image-link" data-credits-image="提交地区更正申请" href="assets/google-pro-jp/country-correction-1152.webp" rel="noopener noreferrer" target="_blank"><img alt="Google 账号地区关联更正表单及其原因选项" decoding="async" height="474" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/country-correction-960.webp" srcset="assets/google-pro-jp/country-correction-480.webp 480w, assets/google-pro-jp/country-correction-960.webp 960w, assets/google-pro-jp/country-correction-1152.webp 1152w" width="1152"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>选择日本，并在下方填写关联原因。</figcaption></figure>
+<h3>1.3 提交后查看处理结果</h3>
+<p>看到「请求已提交」后留意邮件。PPT 里的这次约 3 小时收到更正结果，处理时间会因账号而异。收到结果后再点「查看 Google 账号服务地区」，核对页面显示，再检查 Play 国家和付款档案。</p>
+<figure class="credits-figure" style="max-width:640px"><a class="credits-image-link" data-credits-image="地区申请已提交" href="assets/google-pro-jp/region-request-submitted-780.webp" rel="noopener noreferrer" target="_blank"><img alt="Google 确认收到将账号关联地区更改为日本的请求" decoding="async" height="593" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/region-request-submitted-780.webp" srcset="assets/google-pro-jp/region-request-submitted-480.webp 480w, assets/google-pro-jp/region-request-submitted-780.webp 780w" width="780"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>显示「您的请求已提交」后，留意同一账号的处理邮件。</figcaption></figure>
+<details class="credits-details"><summary>查看地区更正成功的邮件</summary><figure class="credits-figure" style="max-width:440px"><a class="credits-image-link" data-credits-image="地区更正结果邮件" href="assets/google-pro-jp/region-result-email-1272.webp" rel="noopener noreferrer" target="_blank"><img alt="Google 的处理邮件显示原关联地区中国，当前关联地区日本" decoding="async" height="2800" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 440px" src="assets/google-pro-jp/region-result-email-960.webp" srcset="assets/google-pro-jp/region-result-email-480.webp 480w, assets/google-pro-jp/region-result-email-960.webp 960w, assets/google-pro-jp/region-result-email-1272.webp 1272w" width="1272"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>收到审核结果后，再打开服务条款检查当前地区。</figcaption></figure></details>
+</section>
+<section aria-labelledby="jp-payment-profile-title" class="credits-panel" data-credits-panel="" id="jp-payment-profile" tabindex="-1">
+<h2 id="jp-payment-profile-title">Play 换区与绑卡</h2>
+<p><strong>Google Play 支付资料改为日区。</strong>继续绑卡前，先确认 Play 商店国家和用于结账的付款档案都显示日本。</p>
+<h3>2.1 核对 Google Play 国家与付款档案</h3>
+<ol>
+<li><strong>先核对 Play 商店国家。</strong>在安卓打开 Google Play 商店 → 头像 → 设置 → 常规 → 账号和设备偏好设置 → 国家/地区和个人资料。</li>
+<li>打开 <strong>Google Payments → 设置 → 付款资料 → 国家/地区</strong>，核对当前档案。需要换到日本时，按 Google Play 提示使用日本可用的付款方式，并在付款中心新建日本档案。资料同步最多可能需要 48 小时。</li>
+</ol>
+<div class="credits-actions"><a class="credits-button credits-button-primary" href="https://payments.google.com/" rel="noopener noreferrer" target="_blank">打开 Google 付款中心 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a><a class="credits-button" href="https://support.google.com/googleplay/answer/7431675?hl=zh-Hans" rel="noopener noreferrer" target="_blank">查看 Play 换区说明 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></div>
+<figure class="credits-figure" style="max-width:1454px">
+<a class="credits-image-link" data-credits-image="Google Payments 付款资料国家" href="assets/google-pro-jp/play-payments-region-1454.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google 付款中心的设置页面显示付款资料国家为 Japan (JP)" decoding="async" height="797" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/play-payments-region-960.webp" srcset="assets/google-pro-jp/play-payments-region-480.webp 480w, assets/google-pro-jp/play-payments-region-960.webp 960w, assets/google-pro-jp/play-payments-region-1454.webp 1454w" width="1454"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a>
+<figcaption>打开「设置」，在「付款资料」中核对 Country/Region 是否显示 Japan (JP)。</figcaption></figure>
+<h3>更换非日区付款档案</h3>
+<p>如果 2.1 的 Country/Region 显示的不是日本，先切换到日本付款档案。没有日本档案时，从「国家/地区」旁的编辑入口创建一份新资料。</p>
+<p>要移除旧的非日区档案，在右上角选中该档案，然后按下图点<strong>付款档案状态 → 关闭付款概况</strong>。先下载需要的账单并处理未结束的订阅。关闭会永久移除该档案的付款信息和交易记录。<a href="https://support.google.com/paymentscenter/answer/7688666?hl=zh-Hans" rel="noopener noreferrer" target="_blank">查看 Google 关闭付款档案说明</a>。</p>
+<figure class="credits-figure" style="max-width:990px">
+<a class="credits-image-link" data-credits-image="付款档案状态与关闭入口" href="assets/google-pro-jp/play-profile-close-28aae026c0-990.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google 付款中心的隐私设置和付款档案状态，红框标出关闭付款概况" decoding="async" height="480" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/play-profile-close-28aae026c0-960.webp" srcset="assets/google-pro-jp/play-profile-close-28aae026c0-480.webp 480w, assets/google-pro-jp/play-profile-close-28aae026c0-960.webp 960w, assets/google-pro-jp/play-profile-close-28aae026c0-990.webp 990w" width="990"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a>
+<figcaption>在「付款档案状态」里点击红框中的「关闭付款概况」。</figcaption></figure>
+<h3>2.2 绑定日本付款方式</h3>
+<p>确认选中日本付款档案后，打开<strong>付款方式 → 添加付款方式</strong>，绑定在日本区可用的 Visa 或 Mastercard 等卡片。账单地址使用发卡机构登记的资料。</p>
+<p>需要准备虚拟卡时，可按站内教程完成开卡。已经开卡的话，先确认这张卡能用于日本区 Google Play，再在这里绑定。</p>
+<div class="credits-actions"><a class="credits-button" href="tutorials.html?guide=payment">查看虚拟卡准备教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a></div>
+<figure class="credits-figure" style="max-width:978px">
+<a class="credits-image-link" data-credits-image="添加付款方式入口" href="assets/google-pro-jp/play-payment-method-tab-2291591957-978.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Wallet 付款方式页，红框标出添加付款方式按钮" decoding="async" height="363" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/play-payment-method-tab-2291591957-960.webp" srcset="assets/google-pro-jp/play-payment-method-tab-2291591957-480.webp 480w, assets/google-pro-jp/play-payment-method-tab-2291591957-960.webp 960w, assets/google-pro-jp/play-payment-method-tab-2291591957-978.webp 978w" width="978"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a>
+<figcaption>切到上方「付款方式」标签，点击红框中的 Add payment method，然后按页面提示绑定支持的卡。</figcaption></figure>
+<div class="credits-note">
+<p><strong>账单地址怎么填：</strong>卡片没有登记日本账单地址时，用下面的日本地址生成器生成一份邮编、都道府县、市区町村和街道齐全的地址，再按「地址详情」逐项填进付款资料。生成的地址用于补齐格式，实际扣款仍以发卡行校验为准。</p>
+</div>
+<div class="credits-actions"><a class="credits-button credits-button-primary" href="https://addresslab.net/zh/japan-address-generator/" rel="noopener noreferrer" target="_blank">打开日本地址生成器 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></div>
+<figure class="credits-figure" style="max-width:1278px">
+<a class="credits-image-link" data-credits-image="日本地址生成器" href="assets/google-pro-jp/japan-address-generator-1278.webp" rel="noopener noreferrer" target="_blank">
+<img alt="日本地址生成器页面，固定地址示例为北海道札幌市中央区旭ヶ丘1-1，并列出邮编 064-0941 和街道、城市、地区等地址详情" decoding="async" height="1073" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/japan-address-generator-960.webp" srcset="assets/google-pro-jp/japan-address-generator-480.webp 480w, assets/google-pro-jp/japan-address-generator-960.webp 960w, assets/google-pro-jp/japan-address-generator-1278.webp 1278w" width="1278"/>
+<span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a>
+<figcaption>打开后先看到固定地址示例。选好都道府县点「生成地址」，再按「地址详情」把街道、城市、州/省/地区和邮编分别填进账单地址。</figcaption></figure>
+<h3>2.3 处理旧 Google One 或 Jio 权益</h3>
+<p>如果这个账号仍有 Jio 等合作方提供的 Google One 优惠在生效，需要先结束旧优惠，才能领取这次日本学生优惠。</p>
+<ol>
+<li>在 Google One 查看旧权益的提供方，从 Jio 等原渠道取消或确认权益何时结束。</li>
+<li>若旧方案无法直接转移，且 Google 指引要求删除，打开下面的「Google 服务管理」，找到 <strong>Google One</strong>，按确认页取消并删除旧方案。删除会影响会员设置、家庭共享和存储额度。</li>
+<li>确认旧权益已结束后，用同一个 Google 账号重新打开学生优惠页，继续认证和订阅。</li>
+</ol>
+<div class="credits-actions"><a class="credits-button" href="https://myaccount.google.com/deleteservices" rel="noopener noreferrer" target="_blank">打开 Google 服务管理 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a><a class="credits-button" href="https://support.google.com/googleone/answer/9056360?hl=zh-Hans" rel="noopener noreferrer" target="_blank">查看取消与删除说明 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></div>
+<figure class="credits-figure" style="max-width:1260px"><a class="credits-image-link" data-credits-image="旧 Google One 服务管理入口" href="assets/google-pro-jp/google-one-delete-entry-1260.webp" rel="noopener noreferrer" target="_blank"><img alt="删除 Google 服务页面上标出的 Google One 会员资格条目" decoding="async" height="1386" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/google-one-delete-entry-960.webp" srcset="assets/google-pro-jp/google-one-delete-entry-480.webp 480w, assets/google-pro-jp/google-one-delete-entry-960.webp 960w, assets/google-pro-jp/google-one-delete-entry-1260.webp 1260w" width="1260"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>确认要处理的项目是 Google One。</figcaption></figure>
+</section>
+<section aria-labelledby="jp-student-verification-title" class="credits-panel" data-credits-panel="" id="jp-student-verification" tabindex="-1">
+<h2 id="jp-student-verification-title">选方案与验证</h2>
+<h3>3.1 打开优惠页，选 ¥720 的 Pro</h3>
+<p>用最后订阅的个人 Gmail 打开优惠页，选中间的 <strong>Google AI Pro，720 日元 / 月</strong>。左边是 Plus，右边是含 YouTube Premium 的组合。</p>
+<figure class="credits-figure" style="max-width:1964px"><a class="credits-image-link" data-credits-image="日本学生订阅页面" href="assets/google-pro-jp/student-plan-options-1964.webp" rel="noopener noreferrer" target="_blank"><img alt="日本学生订阅页，中间为 Google AI Pro 每月 720 日元，左侧为 Plus，右侧为含 YouTube Premium 的组合方案" decoding="async" height="442" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/student-plan-options-960.webp" srcset="assets/google-pro-jp/student-plan-options-480.webp 480w, assets/google-pro-jp/student-plan-options-960.webp 960w, assets/google-pro-jp/student-plan-options-1964.webp 1964w" width="1964"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>在日区学生订阅页选中间的 Google AI Pro，价格为 ¥720／月。按钮显示 Get student offer。</figcaption></figure>
+<div class="credits-actions"><a class="credits-button credits-button-primary" href="https://one.google.com/ai-student" rel="noopener noreferrer" target="_blank">打开日区学生订阅入口 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></div>
+<div class="credits-note">
+<p><strong>点开后显示「无法享受此优惠 / 没有资格」怎么办？</strong></p>
+<p>如果这个 Google 账号此前<strong>从未登录或使用过 Google Cloud</strong>，可以通过首次登录 Google Cloud 激活 Cloud Shell 并用手机浏览器手输验证短链，强制解锁学生优惠资格；解锁后再回到本页刷新即可看到 ¥720 学生方案。</p>
+<div class="credits-actions"><a class="credits-button credits-button-primary" href="gemini-student-unlock.html?from=jp">查看强制开启学生优惠资格教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a></div>
+</div>
+<h3>3.2 完成 SheerID 学生认证</h3>
+<p>跟随优惠页进入 SheerID，搜索学校的正式名称，填写姓名和出生日期。验证完成后回到原来的 Google 账号。</p>
+<figure class="credits-figure" style="max-width:1207px"><a class="credits-image-link" data-credits-image="Google One 学生优惠官方流程" href="assets/google-pro-jp/student-help-1207.webp" rel="noopener noreferrer" target="_blank"><img alt="Google One 帮助中的学生优惠领取与 SheerID 验证说明" decoding="async" height="381" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/student-help-960.webp" srcset="assets/google-pro-jp/student-help-480.webp 480w, assets/google-pro-jp/student-help-960.webp 960w, assets/google-pro-jp/student-help-1207.webp 1207w" width="1207"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>Google 的帮助页列出账号选择、身份验证和订阅的操作顺序。</figcaption></figure>
+<div class="credits-note">
+<p><strong>不知道准备哪些真实材料、或遇到「我们无法继续您的验证」怎么办？</strong></p>
+<p>建议先查看与站友<strong>「苏城」</strong>共创的 SheerID 学生认证材料指南：完整列出官方认可的真实材料清单、必备三要素、三种真实通过组合（含脱敏样张对照），以及 IP 纯净度与邮箱风控的排查方法。</p>
+<div class="credits-actions"><a class="credits-button credits-button-primary" href="sheerid-student-guide.html?from=jp">查看 SheerID 真实材料与案例指南 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a></div>
+</div>
+<div class="credits-note">
+<p><strong>第三方入口提醒：</strong>近期风控收紧，第三方 Bot 通过率波动较大且并非 Google 官方入口，费用、成功率和账号风险请自行判断；符合在读条件时，优先按上面的官方流程与材料指南自己提交。</p>
+</div>
+<p class="credits-index-label">学生认证 Bot</p>
+<div class="credits-index">
+<a class="credits-index-item" href="https://t.me/sheeridverifier_bot?start=REF8811095644" rel="noopener noreferrer" target="_blank"><span class="credits-index-name">SheerID Verifier<svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span><span class="credits-index-host">t.me/sheeridverifier_bot</span></a>
+<a class="credits-index-item" href="https://t.me/pipisheerid_bot?start=ref_8811095644" rel="noopener noreferrer" target="_blank"><span class="credits-index-name">Pipi SheerID<svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span><span class="credits-index-host">t.me/pipisheerid_bot</span></a>
+<a class="credits-index-item" href="https://t.me/gemin_sheerid_pass_bot?start=ref_8811095644" rel="noopener noreferrer" target="_blank"><span class="credits-index-name">Gemini SheerID Pass<svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span><span class="credits-index-host">t.me/gemin_sheerid_pass_bot</span></a>
+<a class="credits-index-item" href="https://t.me/SheerID_Gemini_2026_Channels" rel="noopener noreferrer" target="_blank"><span class="credits-index-name">SheerID Gemini 2026 Channels<svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span><span class="credits-index-host">t.me/SheerID_Gemini_2026_Channels</span></a>
+</div>
+</section>
+<section aria-labelledby="jp-checkout-title" class="credits-panel" data-credits-panel="" id="jp-checkout" tabindex="-1">
+<h2 id="jp-checkout-title">付款与续费</h2>
+<h3>3.3 确认订阅与实际权益</h3>
+<ol><li>验证通过后，用同一个 Google 账号返回领取页。核对套餐、本次扣款金额和币种、首扣日、续费金额与账单渠道。</li>
+<li>确认所选的是想要的付费 Pro 方案，再按页面提示完成付款。如果从试用切换，先看是否立即收费，以及剩余试用如何处理。由 12 个月试用升级后无法恢复该试用优惠。</li>
+<li>成功后保留订单邮件，在 <a href="https://one.google.com/" rel="noopener noreferrer" target="_blank">Google One 会员管理</a>记录下次扣款日期。计划停订时，到原扣费渠道取消并确认到期日期。</li></ol>
+<figure class="credits-figure" style="max-width:868px"><a class="credits-image-link" data-credits-image="订阅成功提示" href="assets/google-pro-jp/confirmed-868.webp" rel="noopener noreferrer" target="_blank"><img alt="Google Play 在 Google AI Pro 学生活动页显示已订阅" decoding="async" height="671" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/confirmed-868.webp" srcset="assets/google-pro-jp/confirmed-480.webp 480w, assets/google-pro-jp/confirmed-868.webp 868w" width="868"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>这是 Google Play 显示的订阅成功示例。实际价格及下次续费日请在账号内核对。</figcaption></figure>
+<div class="credits-note"><p>按活动条款，学割一般每 12 个月复核一次，在读期间最长可连续享用 4 年。资格结束后可能按常规价自动续订。<a href="https://one.google.com/offer/specialoffer?hl=ja-JP" rel="noopener noreferrer" target="_blank">查看 Google One 学生优惠条款</a>。</p></div>
+</section>
+<section aria-labelledby="jp-verify-title" class="credits-panel" data-credits-panel="" id="jp-verify" tabindex="-1">
+<h2 id="jp-verify-title">确认会员与模型</h2>
+<ul class="credits-requirements">
+<li><strong>Google One</strong><span>用刚才订阅的个人 Gmail 查看会员方案，确认显示已生效的付费 Google AI Pro，并检查实际账单金额。</span></li>
+<li><strong>Gemini 网页或 App</strong><span>用同一账号打开模型菜单，核对目前可用的模型和额度。</span></li>
+<li><strong>Antigravity</strong><span>需要时先更新客户端，用同一账号登录，在输入框下方打开模型菜单，选中目标模型后发送一条简单的测试消息。</span></li>
+</ul>
+<p>权益没出现时，依次查登录邮箱、订单状态和客户端版本，再用 <a href="https://antigravity.google/docs/models" rel="noopener noreferrer" target="_blank">Antigravity 官方模型表</a>核对当前档位。已有付款记录时先查订单，避免重复购买。</p>
+<div class="credits-actions"><a class="credits-button credits-button-primary" href="https://one.google.com/" rel="noopener noreferrer" target="_blank">查看 Google One 会员 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a><a class="credits-button" href="https://gemini.google.com/" rel="noopener noreferrer" target="_blank">打开 Gemini</a></div>
+</section>
+<section aria-labelledby="jp-troubleshoot-title" class="credits-panel" data-credits-panel="" id="jp-troubleshoot" tabindex="-1">
+<h2 id="jp-troubleshoot-title">排查与官方入口</h2>
+<figure class="credits-figure" style="max-width:981px"><a class="credits-image-link" data-credits-image="优惠不可用的提示" href="assets/google-pro-jp/offer-unavailable-981.webp" rel="noopener noreferrer" target="_blank"><img alt="Google One 提示此优惠不可用并提供查看计划按钮" decoding="async" height="540" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/google-pro-jp/offer-unavailable-960.webp" srcset="assets/google-pro-jp/offer-unavailable-480.webp 480w, assets/google-pro-jp/offer-unavailable-960.webp 960w, assets/google-pro-jp/offer-unavailable-981.webp 981w" width="981"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>遇到这条提示时，先确认它发生在验证前、验证后还是结账时。</figcaption></figure>
+<ul class="credits-requirements">
+<li><strong>打开学生页直接提示「无法享受此优惠 / 没有资格」</strong><span>如果该账号此前从未登录或使用过 Google Cloud，可先按强制开启教程首次登录 Google Cloud 激活 Cloud Shell，并用手机浏览器手输验证短链完成验证，完成后刷新即可恢复学生优惠入口。</span><div class="credits-actions"><a class="credits-button credits-button-primary" href="gemini-student-unlock.html?from=jp">强制开启 Gemini 学生优惠资格教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a></div></li>
+<li><strong>SheerID 审核退回或提示「我们无法继续您的验证」</strong><span>先核对真实材料是否同时具备「姓名全名一致、学校名称/标识、当前学年或 90 天内日期」三要素；若直接弹出无法继续验证，多与 IP 纯净度或验证邮箱风控有关，可按共创材料指南逐项排查。</span><div class="credits-actions"><a class="credits-button" href="sheerid-student-guide.html?from=jp">查看 SheerID 真实材料与排查指南 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a></div></li>
+<li><strong>网页打不开或加载超时</strong><span>先确认 Gemini 网页能正常打开，再用同一个人账号重开优惠页。需要配置或检查住宅网络时，可参考家宽教程的连接和检测步骤。该教程以美区为例。</span><div class="credits-actions"><a class="credits-button" href="residential-ip.html">查看家宽 IP 配置教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a></div></li>
+<li><strong>提示不支持地区</strong><span>分别核对账号关联地区、Play 国家和付款档案是否更新。刚改完先等同步，再回同一个账号查看。</span></li>
+<li><strong>提示年龄验证</strong><span>收到年龄提示后，回 Google 账号按提示完成年龄核验。</span><div class="credits-actions"><a class="credits-button" href="https://myaccount.google.com/age-verification?hl=zh-CN" rel="noopener noreferrer" target="_blank">打开 Google 年龄验证 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></div></li>
+<li><strong>能打开但没有 720 日元</strong><span>核对活动期限、实际居住地、学校、年龄及付款档案。若只显示 1,280 日元或其他价格，先核对套餐名称和是否包含 YouTube Premium。</span></li>
+<li><strong>SheerID 已通过，领取仍失败</strong><span>核对验证和领取使用同一个个人账号。检查是否仍在家庭共享方案中、账号是否受 Family Link 监管，以及是否有其他渠道管理的订阅。退出共享前先确认存储空间会怎样变化。</span></li>
+<li><strong>已有 Google Play、Apple 或合作方订阅</strong><span>先在 Google One 查实际扣费方。Google Play 可按申领页的提示检查切换条件。Apple、Jio 等第三方订阅请回原渠道核对何时生效、是否需要先取消或等旧套餐到期。</span></li>
+<li><strong>付款失败或要求验证</strong><span>查看付款中心提醒，并核对支付方式有效期、余额、账单地址及发卡方是否允许扣款。<a href="https://support.google.com/paymentscenter/answer/9034675?hl=en" rel="noopener noreferrer" target="_blank">查看 Google 付款失败说明</a>。</span></li>
+</ul>
+<p>学生材料和验证进度找 <a href="https://support.sheerid.com/en-US/help-center/student/?locale=en_US" rel="noopener noreferrer" target="_blank">SheerID 支持</a>。验证完成后仍有领取、套餐或账单问题，可携带报错和订单信息联系 <a href="https://support.google.com/googleone/gethelp" rel="noopener noreferrer" target="_blank">Google One 支持</a>。</p>
+<details class="credits-details"><summary>活动公告与官方帮助索引</summary><ul>
+<li><a href="https://note.com/google_gemini/n/na2894f6aae1e" rel="noopener noreferrer" target="_blank">Google 日本学割公告与价格</a> · <a href="https://one.google.com/ai-student" rel="noopener noreferrer" target="_blank">学生优惠领取入口</a> · <a href="https://one.google.com/offer/specialoffer?hl=ja-JP" rel="noopener noreferrer" target="_blank">优惠条款</a></li>
+<li><a href="https://support.google.com/googleone/answer/17422238?hl=zh-Hans" rel="noopener noreferrer" target="_blank">Google One 学生优惠帮助</a> · <a href="https://gemini.google/students/" rel="noopener noreferrer" target="_blank">美国学生优惠</a></li>
+<li><a href="https://support.google.com/googleplay/answer/7431675?hl=zh-Hans" rel="noopener noreferrer" target="_blank">设置 Google Play 国家</a> · <a href="https://support.google.com/faqs/answer/7644076?hl=zh-Hans" rel="noopener noreferrer" target="_blank">付款资料与账单地址</a></li>
+<li><a href="https://antigravity.google/docs/models" rel="noopener noreferrer" target="_blank">Antigravity 模型与套餐</a> · <a href="https://support.sheerid.com/en-US/help-center/student/?locale=en_US" rel="noopener noreferrer" target="_blank">SheerID 学生认证支持</a></li>
+</ul></details>
+<details class="credits-details"><summary>公开案例参考</summary><p><a href="https://x.com/Gadgets_chicken/status/2082371642119090248" rel="noopener noreferrer" target="_blank">旧试用用户的 720 日元续订个案</a>可用来对照当时的页面。<a href="https://support.google.com/googleone/thread/476696543?hl=en" rel="noopener noreferrer" target="_blank">Google One 社区的认证通过后领取失败个案</a>可用来识别报错症状。当前资格、价格和模型权限以官网和自己的账号为准。</p></details>
+</section>
+<div class="credits-pager" hidden="" id="credits-pager"><button class="credits-button" id="credits-prev" type="button">上一步</button><button class="credits-button credits-button-primary" id="credits-next" type="button">下一步</button></div>
+</div>
+</div></main><footer class="tutorial-footer"><a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a><p>独立教程 · 免费图文</p></footer><noscript><p class="noscript">所有步骤与截图均可直接阅读，点击截图可查看原图。启用 JavaScript 后可分步阅读并保存位置。</p></noscript></body></html>

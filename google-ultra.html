@@ -1,24 +1,179 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Google AI Ultra 订阅 · AI 使用指南</title>
-  <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="public-guide.css">
-</head>
-<body>
-  <header class="site-header">
-    <nav aria-label="主导航">
-      <a class="brand" href="index.html"><img src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a>
-      <a href="tutorials.html">教程</a>
-      <a href="index.html#share">分享网站</a>
-    </nav>
-  </header>
-  <main><article>
-<h1>Google AI Ultra 订阅</h1>
-<section><h2>查看当前方案</h2><p>原教程使用的旧订阅路径已经失效。请通过 Google One 查看账号当前可选的方案。</p></section>
-<p><a href="https://one.google.com/">Google One</a></p>
-</article></main>
-</body>
-</html>
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#ffffff" name="theme-color"/><meta content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>google 5×ultra低价区订阅（已失效） · AI 使用指南</title><link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/site-brand-book.png">
+<link rel="apple-touch-icon" href="assets/site-brand-book.png"><script data-inline-theme="">
+/* Runs before styles so a returning theme (light / dark / mecha) never flashes. */
+(() => {
+  'use strict';
+  const THEME_KEY = 'ai-guide-theme';
+  const EGG_KEY = 'ai-guide-eggs-v1';
+  const TOTAL_EGGS = 30;
+  const root = document.documentElement;
+
+  function isMechaUnlocked() {
+    try {
+      const raw = localStorage.getItem(EGG_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return parsed?.unlocked === true || (Array.isArray(parsed?.found) && parsed.found.length >= TOTAL_EGGS);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function valid(value) {
+    if (value === 'dark') return 'dark';
+    if (value === 'mecha' && isMechaUnlocked()) return 'mecha';
+    return 'light';
+  }
+
+  const icons = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    dark: '<path d="M20.7 13A8.9 8.9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/>',
+    mecha: '<path d="M12 14 3.2 6.8 6 11.6 12 16.5 18 11.6 20.8 6.8Z"/><path d="M12 5v9M8.5 18h7"/>'
+  };
+
+  const labels = { light: '晴昼', dark: '星夜', mecha: 'RX-78' };
+
+  function updateButtons(theme) {
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.classList.add('theme-toggle');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      if (!button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', '切换外观主题，当前：' + labels[theme]);
+      button.title = '当前「' + labels[theme] + '」模式，点击展开三档主题滑块';
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[theme] + '</svg><span>' + labels[theme] + '</span>';
+    });
+  }
+
+  function apply(theme, persist) {
+    theme = valid(theme);
+    const prev = root.dataset.theme;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.content = theme === 'dark' ? '#080611' : (theme === 'mecha' ? '#eef2f7' : '#ffffff');
+    });
+    updateButtons(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+    document.dispatchEvent(new CustomEvent('guide:theme-change', { detail: { theme, prev } }));
+    return theme;
+  }
+
+  let initial = 'light';
+  try { initial = valid(localStorage.getItem(THEME_KEY)); } catch (_) {}
+  apply(initial, false);
+
+  const bind = () => {
+    updateButtons(valid(root.dataset.theme));
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.sliderBound === '1') return;
+        apply(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+      });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+  else bind();
+
+  window.addEventListener('storage', event => {
+    if (event.key === THEME_KEY || event.key === EGG_KEY || event.key === null) {
+      let stored = 'light';
+      try { stored = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+      apply(valid(stored), false);
+    }
+  });
+
+  window.__AI_GUIDE_THEME__ = {
+    get: () => valid(root.dataset.theme),
+    set: (next, persist = true) => apply(next, persist),
+    isMechaUnlocked,
+    refreshButtons: () => updateButtons(valid(root.dataset.theme)),
+  };
+})();
+
+</script><meta content="website" property="og:type"/><meta content="AI 使用指南" property="og:site_name"/><meta content="此 Google 5× Ultra 低价区订阅方案已失效。2026年11月16日凌晨，土耳其区、埃及区等本教程涉及地区均已涨价，旧价格不再适用；原流程仅作历史参考。" name="description"/><meta content="google 5×ultra低价区订阅（已失效）" property="og:title"/><meta content="此 Google 5× Ultra 低价区订阅方案已失效。2026年11月16日凌晨，土耳其区、埃及区等本教程涉及地区均已涨价，旧价格不再适用；原流程仅作历史参考。" property="og:description"/><link href="bundle-google-ultra-a2bcea25889a.css" rel="stylesheet"/>
+<script defer="" src="static-google-ultra-4deaf93a1384.js"></script><script defer="" src="static-enhance-693700280c38.js?site=local"></script> <script defer="" src="static-easter-eggs-a665ab8e9bde.js"></script>
+<script defer="" src="static-motion-system-edef8b0b9ad2.js"></script>
+<link data-local-theme="" href="orange-theme.css" rel="stylesheet"/>
+<script defer="" src="site-navigation.js"></script><meta property="og:image" content="assets/site-brand-book.png">
+<meta property="og:image:width" content="96">
+<meta property="og:image:height" content="96">
+</head><body class="credits-page"><svg aria-hidden="true" class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="t-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+<symbol id="t-external" viewbox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path></symbol>
+<symbol id="t-check" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="t-card" viewbox="0 0 24 24"><rect height="14" rx="3" width="18" x="3" y="5"></rect><path d="M3 10h18M7 15h4"></path></symbol>
+<symbol id="t-book" viewbox="0 0 24 24"><path d="M12 5v16M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2Z"></path></symbol>
+<symbol id="t-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="t-copy" viewbox="0 0 24 24"><rect height="13" rx="2" width="12" x="8" y="8"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></symbol>
+<symbol id="t-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+</defs></svg><a class="skip-link" href="#main">跳到教程内容</a><header class="tutorial-header"><div class="header-inner">
+<a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt=""><span>AI 使用指南</span></a>
+<nav aria-label="主要导航" id="top-nav"><a href="index.html">首页</a><a aria-current="page" href="tutorials.html">教程</a><a data-share="site" href="index.html#share">分享网站</a></nav>
+<a class="back-home" href="index.html">返回首页 <svg class="icon"><use href="#t-arrow"></use></svg></a>
+<button aria-label="切换至深色主题" class="theme-toggle" data-theme-toggle="" type="button"></button>
+<button aria-controls="top-nav" aria-expanded="false" aria-label="打开导航" class="menu-toggle"><svg class="icon"><use href="#t-menu"></use></svg></button>
+</div></header>
+<main class="tutorial-wrap credits-guide ultra-guide" id="main"><section aria-labelledby="credits-title" class="credits-intro"><div><h1 id="credits-title">google 5×ultra低价区订阅（已失效）</h1><div class="credits-note" id="ultra-price-update"><p><strong>本低价方案已失效。</strong>2026年11月16日凌晨，土耳其区、埃及区等本教程涉及地区均已涨价，原低价不再适用。以下流程与截图仅作历史参考，请勿按旧价格充值或下单。</p></div><section aria-labelledby="ultra-benefits-title" class="ultra-benefits"><h2 id="ultra-benefits-title">原教程权益说明</h2><p>用上 Google 的旗舰模型和更高额度，还能在 Antigravity 中使用 Claude。</p><ul><li><strong>Gemini：</strong>可用 Gemini 4 Carbon、4 Argon；Gemini 用量上限为 Pro 的 5 倍。</li><li><strong>Claude：</strong>在 Google 编程工具 Antigravity 中，可选 Claude Opus 5.5、Sonnet 5.5。</li></ul><p class="credits-small">Antigravity 额度按 5 小时窗口刷新，另有每周上限，第三方模型单独限额。部分功能受地区与账号条件影响，以实际显示为准。<a href="https://one.google.com/about/google-ai-plans/?gl=US" rel="noopener noreferrer" target="_blank">官方权益</a> · <a href="https://antigravity.google/docs/models" rel="noopener noreferrer" target="_blank">模型列表</a> · <a href="https://antigravity.google/docs/plans" rel="noopener noreferrer" target="_blank">额度规则</a></p></section><p>本页保留原有操作记录，已不再作为可用的低价订阅方案推荐。</p><p class="credits-meta">历史教程 · 低价方案已失效 · 更新于 <time datetime="2026-11-16">2026年11月16日</time></p></div><button class="button secondary intro-share" data-share="googleultra" type="button">分享教程 <svg aria-hidden="true" class="icon"><use href="#t-copy"></use></svg></button></section>
+<nav aria-label="教程分类" class="topic-tabs topic-cabinet">
+<a class="topic-tile" data-topic="chatgpt" href="tutorials.html?guide=chatgpt"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">ChatGPT 开通</span></span></a>
+<a class="topic-tile" data-topic="apicredits" href="api-credits.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">API 额度领取</span></span></a>
+<a class="topic-tile" data-topic="payment" href="tutorials.html?guide=payment"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="15" rx="3" width="19" x="2.5" y="4.5"></rect><path d="M3 9h18M6.5 15h3M14 15h3.5"></path></svg></span><span class="topic-copy"><span class="topic-title">虚拟卡准备</span></span></a>
+<a class="topic-tile" data-topic="residential" href="residential-ip.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M12 12v5m-4-2 4 2 4-2"></path><circle cx="12" cy="11" r="1"></circle><circle cx="8" cy="15" r="1"></circle><circle cx="16" cy="15" r="1"></circle></svg></span><span class="topic-copy"><span class="topic-title">家宽 IP 配置</span></span></a>
+<a class="topic-tile" data-topic="passport" href="passport.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="19" rx="2.5" width="16" x="4" y="2.5"></rect><circle cx="12" cy="10.5" r="3.2"></circle><path d="M8.8 10.5h6.4M12 7.3a4.6 4.6 0 0 1 0 6.4M12 7.3a4.6 4.6 0 0 0 0 6.4M8.5 17h7"></path></svg></span><span class="topic-copy"><span class="topic-title">护照办理</span></span></a>
+<a class="topic-tile" data-topic="claude" href="tutorials.html?guide=claude"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 教程概要</span></span></a>
+<a class="topic-tile" data-topic="claudesubscribe" href="claude-subscribe.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 订阅</span></span></a>
+<a class="topic-tile" data-topic="claudeguard" href="claude-network.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 固定 IP 保护</span></span></a>
+<a class="topic-tile" data-topic="geminiproxy" href="tutorials.html?guide=geminiproxy"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini 反代接入</span></span></a>
+<a class="topic-tile" data-topic="googleaccount" href="google-account.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">谷歌账号注册</span></span></a>
+<a class="topic-tile" data-topic="googleprojp" href="google-pro-jp.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Google AI Pro 日本学生订阅</span></span></a>
+<a class="topic-tile" data-topic="geministudentunlock" href="gemini-student-unlock.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">强制开启学生优惠</span></span></a>
+<a class="topic-tile" data-topic="sheeridstudentguide" href="sheerid-student-guide.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">SheerID 材料指南</span></span></a>
+<a class="topic-tile" data-topic="geminiblackfriday" href="gemini-black-friday.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini黑五半价订阅（已结束）</span></span></a>
+<a aria-current="page" class="topic-tile" data-topic="googleultra" href="google-ultra.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">google 5×ultra低价区订阅（已失效）</span></span></a>
+<a class="topic-tile" data-topic="claudemigrate" href="tutorials.html?guide=claudemigrate"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="7" x="2" y="4"></rect><rect height="16" rx="2" width="7" x="15" y="4"></rect><path d="M7 12h10m-3-3 3 3-3 3"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 迁移到 Codex</span></span></a>
+<a class="topic-tile" data-topic="cockpit" href="tutorials.html?guide=cockpit"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/codex.svg"/></span><span class="topic-copy"><span class="topic-title">Codex 账号切换</span></span></a>
+<a class="topic-tile" data-topic="grokbot" href="tutorials.html?guide=grokbot"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok Bot <span class="topic-phrase">安装使用</span></span></span></a>
+<a class="topic-tile" data-topic="groktrial" href="grok-trial.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok <span class="topic-phrase">试用教程</span></span></span></a>
+<a class="topic-tile" data-topic="muse" href="tutorials.html?guide=muse"><span aria-hidden="true" class="topic-emblem"><svg class="topic-muse" viewbox="0 0 24 24"><path d="M3 14 8 5 6 18l9-12-2 13 8-10"></path></svg></span><span class="topic-copy"><span class="topic-title">Muse 注册使用</span></span></a>
+<a class="topic-tile" data-topic="more" href="tutorials.html?guide=more"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="7" rx="2" width="7" x="3" y="3"></rect><rect height="7" rx="2" width="7" x="14" y="3"></rect><rect height="7" rx="2" width="7" x="3" y="14"></rect><path d="M14 17.5h7M17.5 14v7"></path></svg></span><span class="topic-copy"><span class="topic-title">更多 AI 教程</span></span></a>
+</nav>
+<div class="credits-layout"><aside aria-label="教程步骤" class="credits-sidebar"><p class="credits-reading" id="credits-reading">七步核对订阅与升级</p><div class="credits-step-picker" hidden=""><label class="sr-only" for="credits-step-select">选择教程步骤</label><select id="credits-step-select"><option value="ultra-prepare">01 · 准备与适用范围</option><option value="ultra-google">02 · 找到 Google One</option><option value="ultra-lite">03 · 选择 Lite 月付</option><option value="ultra-pay">04 · 确认 Lite 付款</option><option value="ultra-apple">05 · 打开苹果订阅</option><option value="ultra-upgrade">06 · 升级 Ultra 5×</option><option value="ultra-check">07 · 核对权益与续费</option></select></div><nav aria-label="Ultra 订阅教程目录"><ol><li><a data-credits-step="ultra-prepare" href="#ultra-prepare"><span>01</span>准备与适用范围</a></li><li><a data-credits-step="ultra-google" href="#ultra-google"><span>02</span>找到 Google One</a></li><li><a data-credits-step="ultra-lite" href="#ultra-lite"><span>03</span>选择 Lite 月付</a></li><li><a data-credits-step="ultra-pay" href="#ultra-pay"><span>04</span>确认 Lite 付款</a></li><li><a data-credits-step="ultra-apple" href="#ultra-apple"><span>05</span>打开苹果订阅</a></li><li><a data-credits-step="ultra-upgrade" href="#ultra-upgrade"><span>06</span>升级 Ultra 5×</a></li><li><a data-credits-step="ultra-check" href="#ultra-check"><span>07</span>核对权益与续费</a></li></ol></nav><p class="credits-storage" id="credits-storage">只保存阅读位置，不读取你的 Google 或苹果账号。</p></aside><div class="credits-body"><section aria-labelledby="ultra-prepare-title" class="credits-panel" data-credits-panel="" id="ultra-prepare" tabindex="-1"><h2 id="ultra-prepare-title">01 · 准备与适用范围</h2><p><strong>土耳其区和埃及区的原低价均已失效。</strong>2026年11月16日凌晨相关地区已涨价，原埃及区约 275.4 元/月的参考价不再适用。本页保留旧流程与截图供查阅，不建议为复现旧价充值或购买 Lite。</p>
+<div class="credits-table-wrap"><table><caption>Ultra 5×（20 TB）历史价格记录（非当前报价）</caption><thead><tr><th scope="col">地区与来源</th><th scope="col">月价</th><th scope="col">说明</th></tr></thead><tbody><tr><th scope="row">埃及区 · 原参考价</th><td>约 275.4 元</td><td>已涨价，旧价失效</td></tr><tr><th scope="row">土区 · 旧截图</th><td>₺1,989.99</td><td>旧价已过时</td></tr><tr><th scope="row">美区官网 · 原对照价</th><td>US$99.99</td><td>约 667 元</td></tr></tbody></table></div><p class="credits-small">上表金额全部保留为历史记录，不代表当前可购买价格。<a href="https://gemini.google/eg/subscriptions/" rel="noopener noreferrer" target="_blank">Google 埃及区价格</a> · <a href="https://apps.apple.com/eg/app/google-more-ways-to-search/id284815942" rel="noopener noreferrer" target="_blank">埃及区 App Store</a> · <a href="https://one.google.com/about/google-ai-plans/?gl=US" rel="noopener noreferrer" target="_blank">Google 官方套餐</a>。当前套餐与金额请在官方结账页重新确认。</p><details class="credits-details" id="ultra-web-payment"><summary><span>为什么不直接在网页版买？</span><svg aria-hidden="true" class="ultra-faq-chevron" viewbox="0 0 24 24"><path d="m6 9 6 6 6-6"></path></svg></summary><p>网页版由 Google 结算，需符合 Google 付款资料地区和支付方式要求；原教程演示 Apple 内购，在所选地区的 App Store 付款并管理订阅。两种渠道价格可能不同。埃及区可用的余额充值、银行卡等方式以 Apple 支持列表与结账页为准；土区礼品卡不能直接用于埃及区账号，部分订阅可能仍需备用付款方式。</p><p class="credits-small"><a href="https://support.google.com/faqs/answer/7644076?hl=zh-Hans" rel="noopener noreferrer" target="_blank">Google 付款资料说明</a> · <a href="https://support.apple.com/zh-cn/111741" rel="noopener noreferrer" target="_blank">Apple 各地区付款方式</a> · <a href="https://support.apple.com/zh-cn/118245" rel="noopener noreferrer" target="_blank">Apple 余额使用说明</a></p></details><ul class="credits-requirements">
+<li><strong>设备与苹果账号</strong><span>iPhone / iPad；App Store 已登录你自己的所选地区 Apple 账号（如埃及区），并有该地区可用的付款方式或足够余额。</span></li>
+<li><strong>个人 Google 账号</strong><span>在 Google App 登录将要使用权益的账号。所在地区、年龄和现有订阅需符合 Google 的开通条件；部分功能另有年龄与地区限制。</span></li>
+<li><strong>确认订阅渠道</strong><span>本流程通过 Apple 购买。已有网页端、Android 或合作方订阅时，先在原渠道查看升级入口，不要重复付款。<a href="https://support.google.com/googleone/answer/16476748?co=GENIE.Platform%3DiOS&amp;hl=zh-Hans" rel="noopener noreferrer" target="_blank">查看 Google 的适用条件与订阅渠道说明</a>。</span></li>
+</ul>
+<p class="credits-small">本流程先开通 Lite（30 GB），再升级 Ultra。截图中的 ₺37.99/月是土区旧价，不作为当前付款金额。本次升级扣款、生效时间及旧套餐处理，以 Apple 确认页为准。</p>
+<div class="credits-note"><p>完成后的判断标准：Google 账号中显示 Ultra 权益，苹果订阅中显示目标套餐与续费信息。仅看到 Lite 付款成功，还没有完成升级。</p></div></section>
+<section aria-labelledby="ultra-google-title" class="credits-panel" data-credits-panel="" id="ultra-google" tabindex="-1"><h2 id="ultra-google-title">02 · 找到 Google One</h2><ol><li>在 App Store 搜索并下载 <strong>Google</strong> App，确认开发者为 Google。</li><li>打开 Google App，登录你自己的 Google 账号；进入右上角的设置入口。</li><li>在设置中向下找到“更多信息与支持”，点击 <strong>管理 Google One</strong>。</li></ol>
+<figure class="credits-figure ultra-screenshot" style="--screenshot-width:1000px"><a class="credits-image-link" data-credits-image="管理 Google One" href="assets/google-ultra/settings-46e587878b4c.png.webp" rel="noopener noreferrer" target="_blank"><img alt="Google App 设置页，在更多信息和支持下点击管理 Google One" decoding="async" height="977" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), 800px" src="assets/google-ultra/settings-46e587878b4c-720.webp" srcset="assets/google-ultra/settings-46e587878b4c-720.webp 720w, assets/google-ultra/settings-46e587878b4c-1200.webp 1200w" width="1494"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>在“更多信息和支持”中点击“管理 Google One”。</figcaption></figure>
+<p class="credits-small">先核对当前登录的 Google 账号；后续权益会绑定到这个账号。界面位置略有变化时，按“Google One”文字查找。</p></section>
+<section aria-labelledby="ultra-lite-title" class="credits-panel" data-credits-panel="" id="ultra-lite" tabindex="-1"><h2 id="ultra-lite-title">03 · 选择 Lite 月付</h2><p>这次演示先购买低档位，再从苹果订阅管理升级。选择 <strong>Lite（30 GB）</strong>，保持“每月”，点击 <strong>开始使用</strong>。</p>
+<figure class="credits-figure ultra-screenshot" style="--screenshot-width:500px"><a class="credits-image-link" data-credits-image="选择 Lite 月付" href="assets/google-ultra/lite-3a825d73c17a.jpg.webp" rel="noopener noreferrer" target="_blank"><img alt="Google One 套餐页选择 Lite 30 GB，每月 TRY 37.99，下方为开始使用按钮" decoding="async" height="461" loading="lazy" src="assets/google-ultra/lite-3a825d73c17a.webp" width="500"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>土区旧截图选中 Lite（30 GB），TRY 37.99 仅为当时价格；按所选地区当前价格核对。</figcaption></figure>
+<div class="credits-note"><p>如果当前账号已能直接选择目标 Ultra 套餐，先核对套餐与付款渠道，无需为了照图重复购买 Lite。本节展示的是从基础订阅升级的路径。</p></div></section>
+<section aria-labelledby="ultra-pay-title" class="credits-panel" data-credits-panel="" id="ultra-pay" tabindex="-1"><h2 id="ultra-pay-title">04 · 确认 Lite 付款</h2><p>苹果会弹出订阅确认页。检查 <strong>30 GB、当前月价、币种和付款账号</strong>，确认无误后按设备提示完成验证。</p>
+<figure class="credits-figure ultra-screenshot" style="--screenshot-width:446px"><a class="credits-image-link" data-credits-image="苹果确认 Lite 订阅" href="assets/google-ultra/lite-confirm-a57449b8a69e.jpg.webp" rel="noopener noreferrer" target="_blank"><img alt="App Store 确认订阅弹窗，显示 Google 的 30 GB 套餐及每月 37.99 土耳其里拉" decoding="async" height="358" loading="lazy" src="assets/google-ultra/lite-confirm-a57449b8a69e.webp" width="446"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>第一笔确认的是 Lite 30 GB，留意实际显示的价格与自动续费说明。</figcaption></figure>
+<figure class="credits-figure ultra-screenshot" style="--screenshot-width:500px"><a class="credits-image-link" data-credits-image="Lite 购买成功" href="assets/google-ultra/lite-success-6b41ea8c28c5.jpg.webp" rel="noopener noreferrer" target="_blank"><img alt="App Store 提示 You are all set 和 Your purchase was successful" decoding="async" height="456" loading="lazy" src="assets/google-ultra/lite-success-6b41ea8c28c5.webp" width="500"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>出现购买成功提示后点击 OK，再进入苹果订阅管理升级。</figcaption></figure>
+<p>如果付款失败或仍在处理中，先核对苹果订单状态，不要连续重复提交。<strong>这里的成功提示只代表 Lite 订阅成功。</strong></p></section>
+<section aria-labelledby="ultra-apple-title" class="credits-panel" data-credits-panel="" id="ultra-apple" tabindex="-1"><h2 id="ultra-apple-title">05 · 打开苹果订阅</h2><p>打开 <strong>App Store → 头像 / 账户 → 订阅（Subscriptions）</strong>，找到 <strong>Google One Membership</strong>。</p>
+<figure class="credits-figure ultra-screenshot" style="--screenshot-width:500px"><a class="credits-image-link" data-credits-image="苹果订阅列表" href="assets/google-ultra/apple-subscriptions-2fe17717d5ed.jpg.webp" rel="noopener noreferrer" target="_blank"><img alt="苹果订阅管理的有效订阅中有 Google One Membership，每月 37.99 土耳其里拉" decoding="async" height="552" loading="lazy" src="assets/google-ultra/apple-subscriptions-2fe17717d5ed.webp" width="500"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>在有效订阅里打开 Google One Membership。</figcaption></figure>
+<p>也可以从 iPhone / iPad 的 <strong>设置 → 你的姓名 → 订阅</strong> 进入。<a href="https://support.apple.com/zh-cn/118448" rel="noopener noreferrer" target="_blank">查看 Apple 更换订阅方案的操作说明</a>。</p>
+<details class="credits-details"><summary>找不到 Google One 订阅怎么办？</summary><p>检查 App Store 使用的苹果账号是否就是刚才付款的账号，并查看苹果购买记录。网页或 Android 渠道购买的 Google One 不一定出现在苹果订阅列表中；回原购买渠道管理。</p></details></section>
+<section aria-labelledby="ultra-upgrade-title" class="credits-panel" data-credits-panel="" id="ultra-upgrade" tabindex="-1"><h2 id="ultra-upgrade-title">06 · 升级 Ultra 5×</h2><p>打开 Google One 订阅详情，点击 <strong>See All Plans（查看所有方案）</strong>。</p>
+<figure class="credits-figure ultra-screenshot" style="--screenshot-width:500px"><a class="credits-image-link" data-credits-image="查看所有订阅方案" href="assets/google-ultra/all-plans-4b57e5b43ce7.jpg.webp" rel="noopener noreferrer" target="_blank"><img alt="Google One Membership 详情页显示 See All Plans 按钮" decoding="async" height="446" loading="lazy" src="assets/google-ultra/all-plans-4b57e5b43ce7.webp" width="500"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>从当前订阅详情进入全部方案。</figcaption></figure>
+<p>套餐列表较长，继续向下滚动。略过 Plus / Pro 等方案，找到 <strong>Google AI Ultra（20 TB）</strong>。</p>
+<figure class="credits-figure ultra-screenshot" style="--screenshot-width:490px"><a class="credits-image-link" data-credits-image="向下查找 Ultra" href="assets/google-ultra/plan-list-16ea5ed4a4bc.jpg.webp" rel="noopener noreferrer" target="_blank"><img alt="Google One 的其他月付套餐列表，包括 Plus 和 Pro，当前还未滚到 Ultra" decoding="async" height="440" loading="lazy" src="assets/google-ultra/plan-list-16ea5ed4a4bc.webp" width="490"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>列表还在 Plus / Pro 区域时，继续向下查找。</figcaption></figure>
+<figure class="credits-figure ultra-screenshot" style="--screenshot-width:500px"><a class="credits-image-link" data-credits-image="选中 Ultra 20 TB" href="assets/google-ultra/ultra-plan-342208a509e0.jpg.webp" rel="noopener noreferrer" target="_blank"><img alt="Google AI Ultra 20 TB 每月 1989.99 土耳其里拉已选中，下方是 Change Subscription 按钮" decoding="async" height="499" loading="lazy" src="assets/google-ultra/ultra-plan-342208a509e0.webp" width="500"/><span class="credits-image-open">放大截图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>目标是 20 TB 的 Ultra；截图为土区旧价，下方另有 30 TB 方案，不要选错。</figcaption></figure>
+<ol><li>选中 <strong>Google AI Ultra（20 TB）</strong>；土区旧截图为 <strong>₺1,989.99 / 月</strong>，现已涨价，请核对所选地区当前金额。</li><li>点击 <strong>Change Subscription（更改订阅）</strong>。</li><li>在苹果最终确认页再次检查套餐、本次扣款及续费信息，按提示完成验证。</li></ol>
+<p class="credits-small">Google 将 20 TB 档位称为 Ultra 5×；苹果旧界面可能只显示 Google AI Ultra（20 TB）。上图停在选择方案这一步，不代表已经扣款或权益生效。</p></section>
+<section aria-labelledby="ultra-check-title" class="credits-panel" data-credits-panel="" id="ultra-check" tabindex="-1"><h2 id="ultra-check-title">07 · 核对权益与续费</h2><ul class="credits-requirements"><li><strong>在 Google 端核对权益</strong><span>回到 Google App / Google One，用刚才同一个 Google 账号查看会员状态，确认已显示 Ultra 和对应 20 TB 存储空间；再打开 Gemini 检查可用权益。</span></li><li><strong>在苹果端核对订阅</strong><span>设置 → 你的姓名 → 订阅 → Google One，查看当前套餐、本次交易和下次续费日期。以账号内的实际状态为准。</span></li><li><strong>只扣款、未升级时</strong><span>先看苹果订单是否完成、是否显示稍后生效，并确认 Google App 登录账号一致；不要重复购买。仍不一致时，带订单号联系 Apple / Google 支持，截图请遮挡付款与账号信息。</span></li></ul>
+<div class="credits-actions"><a class="credits-button credits-button-primary" href="https://one.google.com/" rel="noopener noreferrer" target="_blank">查看 Google One 权益 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a><a class="credits-button" href="https://gemini.google.com/" rel="noopener noreferrer" target="_blank">打开 Gemini</a></div>
+<h3>可选：取消自动续费</h3><p>不准备继续订阅时，在 <strong>设置 → 你的姓名 → 订阅 → Google One → 取消订阅</strong> 中操作，并确认页面显示的到期时间。删除 App 不会取消订阅。<a href="https://support.apple.com/zh-cn/118428" rel="noopener noreferrer" target="_blank">查看 Apple 取消订阅说明</a>。</p>
+<details class="credits-details"><summary>20 TB 已显示，所有 AI 功能都会立即可用吗？</summary><p>套餐、功能开放地区与各产品用量限制需要分别核对。Google One 的购买通知不等于每项 AI 功能都已在当前账号开放。<a href="https://support.google.com/googleone/answer/16476748?co=GENIE.Platform%3DiOS&amp;hl=zh-Hans" rel="noopener noreferrer" target="_blank">以 Google Ultra 官方权益与条件说明为准</a>。</p></details>
+<div class="credits-actions"><a class="credits-button" href="tutorials.html?guide=geminiproxy">继续看 Gemini 反代接入教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a></div></section><div class="credits-pager" hidden="" id="credits-pager"><button class="credits-button" id="credits-prev" type="button">上一步</button><button class="credits-button credits-button-primary" id="credits-next" type="button">下一步</button></div></div></div></main><footer class="tutorial-footer"><a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a><p>独立教程 · 免费图文</p></footer><noscript><p class="noscript">所有步骤与截图均可直接阅读，点击截图可查看原图。启用 JavaScript 后可分步阅读并保存位置。</p></noscript></body></html>

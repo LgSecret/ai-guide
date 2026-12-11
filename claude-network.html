@@ -1,24 +1,319 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Claude 网络连接排查 · AI 使用指南</title>
-  <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="public-guide.css">
-</head>
-<body>
-  <header class="site-header">
-    <nav aria-label="主导航">
-      <a class="brand" href="index.html"><img src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a>
-      <a href="tutorials.html">教程</a>
-      <a href="index.html#share">分享网站</a>
-    </nav>
-  </header>
-  <main><article>
-<h1>Claude 网络连接排查</h1>
-<section><h2>检查连接</h2><p>确认普通网页可以打开，并用服务的官方状态页查看是否存在故障。若只在公司或学校网络出现问题，联系网络管理员核对访问设置。</p></section>
-<p><a href="https://status.claude.com/">Claude 服务状态</a></p>
-</article></main>
-</body>
-</html>
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#ffffff" name="theme-color"/><meta content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>Claude 固定 IP 与断网保护 · AI 使用指南</title><link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/site-brand-book.png">
+<link rel="apple-touch-icon" href="assets/site-brand-book.png"><script data-inline-theme="">
+/* Runs before styles so a returning theme (light / dark / mecha) never flashes. */
+(() => {
+  'use strict';
+  const THEME_KEY = 'ai-guide-theme';
+  const EGG_KEY = 'ai-guide-eggs-v1';
+  const TOTAL_EGGS = 30;
+  const root = document.documentElement;
+
+  function isMechaUnlocked() {
+    try {
+      const raw = localStorage.getItem(EGG_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return parsed?.unlocked === true || (Array.isArray(parsed?.found) && parsed.found.length >= TOTAL_EGGS);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function valid(value) {
+    if (value === 'dark') return 'dark';
+    if (value === 'mecha' && isMechaUnlocked()) return 'mecha';
+    return 'light';
+  }
+
+  const icons = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    dark: '<path d="M20.7 13A8.9 8.9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/>',
+    mecha: '<path d="M12 14 3.2 6.8 6 11.6 12 16.5 18 11.6 20.8 6.8Z"/><path d="M12 5v9M8.5 18h7"/>'
+  };
+
+  const labels = { light: '晴昼', dark: '星夜', mecha: 'RX-78' };
+
+  function updateButtons(theme) {
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.classList.add('theme-toggle');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      if (!button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', '切换外观主题，当前：' + labels[theme]);
+      button.title = '当前「' + labels[theme] + '」模式，点击展开三档主题滑块';
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[theme] + '</svg><span>' + labels[theme] + '</span>';
+    });
+  }
+
+  function apply(theme, persist) {
+    theme = valid(theme);
+    const prev = root.dataset.theme;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.content = theme === 'dark' ? '#080611' : (theme === 'mecha' ? '#eef2f7' : '#ffffff');
+    });
+    updateButtons(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+    document.dispatchEvent(new CustomEvent('guide:theme-change', { detail: { theme, prev } }));
+    return theme;
+  }
+
+  let initial = 'light';
+  try { initial = valid(localStorage.getItem(THEME_KEY)); } catch (_) {}
+  apply(initial, false);
+
+  const bind = () => {
+    updateButtons(valid(root.dataset.theme));
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.sliderBound === '1') return;
+        apply(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+      });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+  else bind();
+
+  window.addEventListener('storage', event => {
+    if (event.key === THEME_KEY || event.key === EGG_KEY || event.key === null) {
+      let stored = 'light';
+      try { stored = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+      apply(valid(stored), false);
+    }
+  });
+
+  window.__AI_GUIDE_THEME__ = {
+    get: () => valid(root.dataset.theme),
+    set: (next, persist = true) => apply(next, persist),
+    isMechaUnlocked,
+    refreshButtons: () => updateButtons(valid(root.dataset.theme)),
+  };
+})();
+
+</script><meta content="website" property="og:type"/><meta content="AI 使用指南" property="og:site_name"/><meta content="Windows Claude 桌面与专用网页版隔离教程（Skill 1.4.0）：本地清理、固定出口、进程内实时核验、一键版本刷新、断网保护与实时面板，附可复制提示词。" name="description"/><meta content="Claude 固定 IP 与断网保护" property="og:title"/><meta content="Windows Claude 桌面与专用网页版隔离教程（Skill 1.4.0）：本地清理、固定出口、进程内实时核验、一键版本刷新、断网保护与实时面板，附可复制提示词。" property="og:description"/><link href="bundle-claude-network-7c48303a1034.css" rel="stylesheet"/><script data-inline-images="">
+/* Reading previews preserve the original screenshot for the existing zoom controls. */
+(() => {
+  'use strict';
+  const manifest = {"images":{"assets/tutorial-v5/c2c-order.webp":[{"src":"assets/tutorial-v5/preview-0c3966e101ee-720.webp","w":720,"bytes":19508},{"src":"assets/tutorial-v5/preview-e81e7b94c3a6-1200.webp","w":1200,"bytes":48144}],"assets/tutorial-v5/card-ready.webp":[{"src":"assets/tutorial-v5/preview-afed86ac5d52-720.webp","w":720,"bytes":54026}],"assets/tutorial-v5/withdraw-network.webp":[{"src":"assets/tutorial-v5/preview-596708923630-649.webp","w":649,"bytes":20284}],"assets/grok-trial/02-773dbfa8688d.png.webp":[{"src":"assets/grok-trial/preview-726fed3f4b11-720.webp","w":720,"bytes":14858},{"src":"assets/grok-trial/preview-b90780b43b63-1200.webp","w":1200,"bytes":27274}],"assets/grok-trial/03-bac64c3f63ba.png.webp":[{"src":"assets/grok-trial/preview-1da909a8eedf-720.webp","w":720,"bytes":7058},{"src":"assets/grok-trial/preview-ca6fe17eb8bc-1200.webp","w":1200,"bytes":14852}],"assets/grok-trial/05-bceea35480d6.png.webp":[{"src":"assets/grok-trial/preview-2dca017e1cee-720.webp","w":720,"bytes":6056},{"src":"assets/grok-trial/preview-ee1ede4dbf5a-1200.webp","w":1200,"bytes":13268}],"assets/grok-trial/06-82962b7a8472.png.webp":[{"src":"assets/grok-trial/preview-d27df29c5983-720.webp","w":720,"bytes":19318},{"src":"assets/grok-trial/preview-2db75d3ffebf-1200.webp","w":1200,"bytes":36202}],"assets/grok-trial/08-518bfcb0fd05.png.webp":[{"src":"assets/grok-trial/preview-3cc3ae601b64-720.webp","w":720,"bytes":14660},{"src":"assets/grok-trial/preview-7ca43c72ecfb-1200.webp","w":1200,"bytes":30414}],"assets/grok-trial/09-16bac62f5934.png.webp":[{"src":"assets/grok-trial/preview-5aaeb78107e9-720.webp","w":720,"bytes":9996},{"src":"assets/grok-trial/preview-26ee5229ce7d-1200.webp","w":1200,"bytes":20970}],"assets/grok-trial/10-91a6c729546d.png.webp":[{"src":"assets/grok-trial/preview-a0bdd668b733-720.webp","w":720,"bytes":12588},{"src":"assets/grok-trial/preview-e68b0b2861f9-1200.webp","w":1200,"bytes":25906}],"assets/grok-trial/11-809863bf3999.png.webp":[{"src":"assets/grok-trial/preview-f23242a627eb-720.webp","w":720,"bytes":11062},{"src":"assets/grok-trial/preview-f55534b21829-1200.webp","w":1200,"bytes":23194}],"assets/grok-trial/12-caa92ce03d8b.png.webp":[{"src":"assets/grok-trial/preview-d7517af0df9c-720.webp","w":720,"bytes":19970},{"src":"assets/grok-trial/preview-92733e9e64e8-900.webp","w":900,"bytes":26152}],"assets/grok-trial/14-f09b45d3ab1e.png.webp":[{"src":"assets/grok-trial/preview-df2ba2be090e-720.webp","w":720,"bytes":14096},{"src":"assets/grok-trial/preview-6786d76ca01b-1200.webp","w":1200,"bytes":25094}],"assets/grok-trial/15-e3b7c51f096d.png.webp":[{"src":"assets/grok-trial/preview-0efe6a128c45-720.webp","w":720,"bytes":12414},{"src":"assets/grok-trial/preview-d523984c5d8d-1200.webp","w":1200,"bytes":22296}],"assets/grok-trial/ineligible-403a344bcd0b.jpg.webp":[{"src":"assets/grok-trial/preview-9c3f5535b055-720.webp","w":720,"bytes":14292},{"src":"assets/grok-trial/preview-2355c288b0a1-1200.webp","w":1200,"bytes":25796}],"assets/api-credits/01-rules-97146d6a8764.jpg.webp":[{"src":"assets/api-credits/preview-c22c1dd12f34-720.webp","w":720,"bytes":28384},{"src":"assets/api-credits/preview-d2b1ced487a6-1200.webp","w":1200,"bytes":66090}],"assets/api-credits/02-billing-entry-d1c815228422.jpg.webp":[{"src":"assets/api-credits/preview-a2bc087c9612-720.webp","w":720,"bytes":13960},{"src":"assets/api-credits/preview-986f2bea56f9-1200.webp","w":1200,"bytes":31680}],"assets/api-credits/03-claim-review-5535edbbacae.jpg.webp":[{"src":"assets/api-credits/preview-916b8ee47bf4-720.webp","w":720,"bytes":15176},{"src":"assets/api-credits/preview-cccdd37b9c34-1200.webp","w":1200,"bytes":34426}],"assets/api-credits/04-claim-processing-46b561236315.jpg.webp":[{"src":"assets/api-credits/preview-482687986154-720.webp","w":720,"bytes":14942},{"src":"assets/api-credits/preview-5a6ef1eb28c5-1200.webp","w":1200,"bytes":33932}],"assets/api-credits/05-linked-f9c021cb0ed4.jpg.webp":[{"src":"assets/api-credits/preview-3b3252314afb-720.webp","w":720,"bytes":15354},{"src":"assets/api-credits/preview-721c276e63d4-1200.webp","w":1200,"bytes":34104}],"assets/api-credits/06-api-balance-c77afd6b3911.jpg.webp":[{"src":"assets/api-credits/preview-5a85811207b6-720.webp","w":720,"bytes":12814},{"src":"assets/api-credits/preview-cdcd55dd0e8b-1200.webp","w":1200,"bytes":29954}],"assets/claude-network/ip-reputation-8463ce2b7196.png.webp":[{"src":"assets/claude-network/preview-68cb9869151a-720.webp","w":720,"bytes":26490},{"src":"assets/claude-network/preview-f294c04046e4-1125.webp","w":1125,"bytes":50834}],"assets/home-ip/chain-hysteria2.jpg.webp":[{"src":"assets/home-ip/preview-863e642a76e9-720.webp","w":720,"bytes":34316},{"src":"assets/home-ip/preview-c977173a1d6c-1200.webp","w":1200,"bytes":71334}],"assets/home-ip/comparison-latest.png.webp":[{"src":"assets/home-ip/preview-7ed01856c1e4-720.webp","w":720,"bytes":32692},{"src":"assets/home-ip/preview-137670f9df84-1200.webp","w":1200,"bytes":66180}],"assets/home-ip/replace-asn.png.webp":[{"src":"assets/home-ip/preview-62e790c142e5-720.webp","w":720,"bytes":10306},{"src":"assets/home-ip/preview-93428bc0d62d-1200.webp","w":1200,"bytes":21256}],"assets/home-ip/replace-country.png.webp":[{"src":"assets/home-ip/preview-30f3ed4ff57c-720.webp","w":720,"bytes":15332},{"src":"assets/home-ip/preview-b818afdcba96-1200.webp","w":1200,"bytes":32008}],"assets/home-ip/replace-menu.jpg.webp":[{"src":"assets/home-ip/preview-26d05327704c-720.webp","w":720,"bytes":18580},{"src":"assets/home-ip/preview-c2ebafdeff5d-1200.webp","w":1200,"bytes":37548}],"assets/home-ip/step-10.jpg.webp":[{"src":"assets/home-ip/preview-83ff8a7e487c-720.webp","w":720,"bytes":14118},{"src":"assets/home-ip/preview-851cdddf3eb0-1200.webp","w":1200,"bytes":30042}],"assets/home-ip/step-12.webp":[{"src":"assets/home-ip/preview-c39bc6c11b42-720.webp","w":720,"bytes":19480},{"src":"assets/home-ip/preview-afa30f2be0ed-1200.webp","w":1200,"bytes":39946}],"assets/home-ip/step-13.webp":[{"src":"assets/home-ip/preview-af5f07d94f10-720.webp","w":720,"bytes":18066},{"src":"assets/home-ip/preview-655255d6e16e-1200.webp","w":1200,"bytes":36784}],"assets/home-ip/step-14.webp":[{"src":"assets/home-ip/preview-ce5792ccddb0-720.webp","w":720,"bytes":19758},{"src":"assets/home-ip/preview-f85d2115fa8a-1200.webp","w":1200,"bytes":40086}],"assets/home-ip/step-15.webp":[{"src":"assets/home-ip/preview-77224e6cc0ce-720.webp","w":720,"bytes":15900},{"src":"assets/home-ip/preview-0e47d09d536e-1200.webp","w":1200,"bytes":33008}],"assets/home-ip/step-16.webp":[{"src":"assets/home-ip/preview-97459df775c2-720.webp","w":720,"bytes":14794},{"src":"assets/home-ip/preview-a6f153121f27-1200.webp","w":1200,"bytes":31880}],"assets/home-ip/step-18.webp":[{"src":"assets/home-ip/preview-339ef5673b98-720.webp","w":720,"bytes":16824},{"src":"assets/home-ip/preview-6910d9a03656-1200.webp","w":1200,"bytes":34992}],"assets/home-ip/step-20.webp":[{"src":"assets/home-ip/preview-adb54710f3ca-720.webp","w":720,"bytes":15992},{"src":"assets/home-ip/preview-28fdf08ff341-1200.webp","w":1200,"bytes":30980}],"assets/home-ip/step-21.webp":[{"src":"assets/home-ip/preview-39bb0f9a3ba5-720.webp","w":720,"bytes":17562},{"src":"assets/home-ip/preview-019cce3b60ac-1200.webp","w":1200,"bytes":34302}],"assets/home-ip/step-22.webp":[{"src":"assets/home-ip/preview-73924c4cf4c7-720.webp","w":720,"bytes":16102},{"src":"assets/home-ip/preview-9cfed0d3a346-1200.webp","w":1200,"bytes":31714}],"assets/home-ip/step-23.webp":[{"src":"assets/home-ip/preview-f48a6240b687-720.webp","w":720,"bytes":22518},{"src":"assets/home-ip/preview-0b68c2f5e207-1200.webp","w":1200,"bytes":43074}],"assets/home-ip/step-24.webp":[{"src":"assets/home-ip/preview-d80aff7da691-720.webp","w":720,"bytes":10838},{"src":"assets/home-ip/preview-9eb487bd96f6-1200.webp","w":1200,"bytes":19956}],"assets/home-ip/step-25.webp":[{"src":"assets/home-ip/preview-c5fdaaf2cdc8-720.webp","w":720,"bytes":30972},{"src":"assets/home-ip/preview-240778e6c1bf-1200.webp","w":1200,"bytes":61342}],"assets/home-ip/step-26.webp":[{"src":"assets/home-ip/preview-1f950d644d4e-720.webp","w":720,"bytes":33574},{"src":"assets/home-ip/preview-b95d074968df-1200.webp","w":1200,"bytes":67480}],"assets/home-ip/step-31.webp":[{"src":"assets/home-ip/preview-5ab6ca9b7121-720.webp","w":720,"bytes":9144},{"src":"assets/home-ip/preview-d127444c8875-1200.webp","w":1200,"bytes":19760}],"assets/home-ip/step-33.png.webp":[{"src":"assets/home-ip/preview-1eda4c30048e-720.webp","w":720,"bytes":17772},{"src":"assets/home-ip/preview-083adf800c96-1200.webp","w":1200,"bytes":35256}],"assets/home-ip/step-9.webp":[{"src":"assets/home-ip/preview-e30769d1595d-720.webp","w":720,"bytes":19402},{"src":"assets/home-ip/preview-0377465c43ed-1200.webp","w":1200,"bytes":39422}],"assets/home-ip/step-addons.jpg.webp":[{"src":"assets/home-ip/preview-7af228572696-720.webp","w":720,"bytes":22692},{"src":"assets/home-ip/preview-88fa7f2d9553-1200.webp","w":1200,"bytes":73120}],"assets/evidence-v3/legacy-03.webp":[{"src":"assets/evidence-v3/preview-0f2619b3d64a-655.webp","w":655,"bytes":32558}],"assets/evidence-v3/legacy-04.webp":[{"src":"assets/evidence-v3/preview-24d93a872dd8-720.webp","w":720,"bytes":13694},{"src":"assets/evidence-v3/preview-021b69c4f909-978.webp","w":978,"bytes":22382}],"assets/evidence-v3/legacy-05.webp":[{"src":"assets/evidence-v3/preview-c25bd8d0d969-720.webp","w":720,"bytes":10076},{"src":"assets/evidence-v3/preview-6f1423d78100-1200.webp","w":1200,"bytes":18130}],"assets/evidence-v3/legacy-06.webp":[{"src":"assets/evidence-v3/preview-359a2c3bc085-720.webp","w":720,"bytes":12304},{"src":"assets/evidence-v3/preview-37563cd03e16-1170.webp","w":1170,"bytes":20438}],"assets/card-risk/question-1.jpg.webp":[{"src":"assets/card-risk/preview-ad9e7cf9b9de-720.webp","w":720,"bytes":63270},{"src":"assets/card-risk/preview-1fd52724ee6f-1200.webp","w":1200,"bytes":111838}],"assets/card-risk/question-2.jpg.webp":[{"src":"assets/card-risk/preview-67cb5f75d0ee-720.webp","w":720,"bytes":65978},{"src":"assets/card-risk/preview-fd5845d480a8-1200.webp","w":1200,"bytes":117604}],"assets/card-risk/question-3.jpg.webp":[{"src":"assets/card-risk/preview-963523f384ca-720.webp","w":720,"bytes":49408},{"src":"assets/card-risk/preview-215d798fbf46-1200.webp","w":1200,"bytes":90930}],"assets/card-risk/question-4.jpg.webp":[{"src":"assets/card-risk/preview-8e4be0fb9f18-720.webp","w":720,"bytes":65580},{"src":"assets/card-risk/preview-a308007a6392-1200.webp","w":1200,"bytes":117270}],"assets/card-risk/question-5.jpg.webp":[{"src":"assets/card-risk/preview-905c802e3aac-720.webp","w":720,"bytes":84104},{"src":"assets/card-risk/preview-6a810d03173f-1200.webp","w":1200,"bytes":147156}],"assets/card-risk/question-6.jpg.webp":[{"src":"assets/card-risk/preview-4f782cfa6de7-720.webp","w":720,"bytes":54130},{"src":"assets/card-risk/preview-0f54c42c6598-1200.webp","w":1200,"bytes":95500}],"assets/card-risk/question-7.jpg.webp":[{"src":"assets/card-risk/preview-10df4e2e3632-720.webp","w":720,"bytes":49514},{"src":"assets/card-risk/preview-9a135efe7f51-1200.webp","w":1200,"bytes":87740}]},"crops":{"assets/gemini-proxy/download.webp|0,0,1980,430|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-09de255e9eba-720.webp","w":720,"bytes":12986},{"src":"assets/gemini-proxy/preview-0a28b87a8a87-1200.webp","w":1200,"bytes":30360}],"box":[0,0,1980,430]},"assets/gemini-proxy/dashboard.webp|0,0,1950,650|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-44eddada238d-720.webp","w":720,"bytes":10994},{"src":"assets/gemini-proxy/preview-45ea46c7ed48-1200.webp","w":1200,"bytes":22968}],"box":[0,0,1950,650]},"assets/gemini-proxy/authorize.webp|50,20,790,1010|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-005d3a8856da-720.webp","w":720,"bytes":28970},{"src":"assets/gemini-proxy/preview-5622c4945ab6-790.webp","w":790,"bytes":33096}],"box":[50,20,790,1010]},"assets/gemini-proxy/pool.webp|0,25,2055,760|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-3291fc58e77d-720.webp","w":720,"bytes":20732},{"src":"assets/gemini-proxy/preview-837c2a726a5e-1200.webp","w":1200,"bytes":44596}],"box":[0,25,2055,760]},"assets/gemini-proxy/service.webp|0,0,1875,650|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-bb4aa2789d6d-720.webp","w":720,"bytes":11888},{"src":"assets/gemini-proxy/preview-20942df4120e-1200.webp","w":1200,"bytes":24790}],"box":[0,0,1875,650]},"assets/gemini-proxy/protocol.webp|0,0,1240,800|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-014a18bc36a6-720.webp","w":720,"bytes":21714}],"box":[0,0,1240,800]},"assets/gemini-proxy/key.webp|0,370,1899,140|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-f9dd6e1dfd77-720.webp","w":720,"bytes":2158},{"src":"assets/gemini-proxy/preview-ef28f0680d5c-1200.webp","w":1200,"bytes":4128}],"box":[0,370,1899,140]},"assets/gemini-proxy/settings.webp|0,60,860,1075|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-305b0512f07b-720.webp","w":720,"bytes":40414},{"src":"assets/gemini-proxy/preview-0bfcfd0bc9ca-860.webp","w":860,"bytes":50662}],"box":[0,60,860,1075]},"assets/gemini-proxy/config.webp|850,60,1025,650|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-57d2d50825c6-720.webp","w":720,"bytes":12212},{"src":"assets/gemini-proxy/preview-60f1449a2e4a-1025.webp","w":1025,"bytes":19158}],"box":[850,60,1025,650]},"assets/gemini-proxy/connected.webp|395,0,1023,705|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-b2cdb5d590c8-720.webp","w":720,"bytes":13834},{"src":"assets/gemini-proxy/preview-f3a1019ed9e0-1023.webp","w":1023,"bytes":20940}],"box":[395,0,1023,705]},"assets/gemini-proxy/chat.webp|490,60,1360,720|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-84a00d71ac77-720.webp","w":720,"bytes":17702},{"src":"assets/gemini-proxy/preview-2baa22e37c31-1200.webp","w":1200,"bytes":36114}],"box":[490,60,1360,720]},"assets/gemini-proxy/autherror.webp|330,190,855,603|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-d4f714b3e13d-720.webp","w":720,"bytes":11496},{"src":"assets/gemini-proxy/preview-1885bfc28216-855.webp","w":855,"bytes":15486}],"box":[330,190,855,603]},"assets/gemini-proxy/verification.webp|0,110,1800,380|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-136d40b3936e-720.webp","w":720,"bytes":14180},{"src":"assets/gemini-proxy/preview-8340dfc969a6-1200.webp","w":1200,"bytes":40050}],"box":[0,110,1800,380]},"assets/gemini-proxy/disabled.webp|0,180,1510,165|0,0":{"variants":[{"src":"assets/gemini-proxy/preview-e9f060abd83c-720.webp","w":720,"bytes":4482},{"src":"assets/gemini-proxy/preview-e150c97f82f4-1200.webp","w":1200,"bytes":8588}],"box":[0,180,1510,165]},"assets/cockpit/install.webp|165,180,1170,490|0,0":{"variants":[{"src":"assets/cockpit/preview-258cbdc684f6-720.webp","w":720,"bytes":17566}],"box":[165,180,1170,490]},"assets/cockpit/accounts.webp|0,170,1880,440|0,0":{"variants":[{"src":"assets/cockpit/preview-bb2716859e7c-720.webp","w":720,"bytes":9426},{"src":"assets/cockpit/preview-077846321b77-1200.webp","w":1200,"bytes":18980}],"box":[0,170,1880,440]},"assets/cockpit/authorize.webp|35,145,1100,885|0,0":{"variants":[{"src":"assets/cockpit/preview-870349c6ff72-720.webp","w":720,"bytes":21234},{"src":"assets/cockpit/preview-e1123a434434-1100.webp","w":1100,"bytes":38776}],"box":[35,145,1100,885]},"assets/cockpit/switch.webp|0,350,1536,620|0,0":{"variants":[{"src":"assets/cockpit/preview-12670f381215-720.webp","w":720,"bytes":20106},{"src":"assets/cockpit/preview-763bee238c85-1200.webp","w":1200,"bytes":40734}],"box":[0,350,1536,620]},"assets/cockpit/preview.webp|20,10,1325,1130|0,0":{"variants":[{"src":"assets/cockpit/preview-2a0c8cb0b9ca-720.webp","w":720,"bytes":25316},{"src":"assets/cockpit/preview-80bdad0de5fb-1200.webp","w":1200,"bytes":53032}],"box":[20,10,1325,1130]},"assets/cockpit/complete.webp|0,0,932,1023|0,0":{"variants":[{"src":"assets/cockpit/preview-76bbe30b33bf-720.webp","w":720,"bytes":25888}],"box":[0,0,932,1023]},"assets/muse/waitlist.jpg.webp|0,420,1178,820|0,0":{"variants":[{"src":"assets/muse/preview-50e7b280b362-720.webp","w":720,"bytes":17650},{"src":"assets/muse/preview-c4a18a3da034-1178.webp","w":1178,"bytes":29428}],"box":[0,420,1178,820]},"assets/muse/work.png.webp|140,80,1845,1290|0,0":{"variants":[{"src":"assets/muse/preview-290e6dfd747a-720.webp","w":720,"bytes":17860},{"src":"assets/muse/preview-31f6e9eb4913-1200.webp","w":1200,"bytes":41186}],"box":[140,80,1845,1290]},"assets/muse/login.png.webp|770,245,1180,870|0,0":{"variants":[{"src":"assets/muse/preview-7eebfd9abd2f-720.webp","w":720,"bytes":6380},{"src":"assets/muse/preview-c35472bfb28d-1180.webp","w":1180,"bytes":11736}],"box":[770,245,1180,870]},"assets/muse/age-safe.png.webp|1340,290,1180,840|1340,290":{"variants":[{"src":"assets/muse/preview-17b0b9905645-720.webp","w":720,"bytes":7928},{"src":"assets/muse/preview-50c17e8b474c-1180.webp","w":1180,"bytes":16328}],"box":[1340,290,1180,840]},"assets/muse/ready.png.webp|0,0,2549,1403|0,0":{"variants":[{"src":"assets/muse/preview-80edf7086622-720.webp","w":720,"bytes":6930},{"src":"assets/muse/preview-0fc0de2a196c-1200.webp","w":1200,"bytes":15842}],"box":[0,0,2549,1403]},"assets/muse/invite-settings.png.webp|36,40,1210,890|0,0":{"variants":[{"src":"assets/muse/preview-2f9fba5486c3-720.webp","w":720,"bytes":13830},{"src":"assets/muse/preview-4f10164377f6-1200.webp","w":1200,"bytes":27162}],"box":[36,40,1210,890]},"assets/muse/invite-redeem.png.webp|0,0,753,824|0,0":{"variants":[{"src":"assets/muse/preview-28b4a75396ad-720.webp","w":720,"bytes":29716},{"src":"assets/muse/preview-250525912610-753.webp","w":753,"bytes":31188}],"box":[0,0,753,824]},"assets/grok-bot/download.png.webp|470,120,1610,600|0,0":{"variants":[{"src":"assets/grok-bot/preview-df24b7e77961-720.webp","w":720,"bytes":10104},{"src":"assets/grok-bot/preview-9ba6daf688fd-1200.webp","w":1200,"bytes":20788}],"box":[470,120,1610,600]},"assets/grok-bot/login.png.webp|75,65,650,800|0,0":{"variants":[{"src":"assets/grok-bot/preview-f162f0258d26-650.webp","w":650,"bytes":31902}],"box":[75,65,650,800]},"assets/grok-bot/plan.png.webp|675,310,1220,820|0,0":{"variants":[{"src":"assets/grok-bot/preview-92af1f8c3fe5-720.webp","w":720,"bytes":18970},{"src":"assets/grok-bot/preview-f1f99cd5d184-1200.webp","w":1200,"bytes":35630}],"box":[675,310,1220,820]},"assets/grok-bot/card-safe.jpg.webp|0,0,650,1370|0,0":{"variants":[{"src":"assets/grok-bot/preview-e3c3d5ebf991-650.webp","w":650,"bytes":33712}],"box":[0,0,650,1370]},"assets/grok-bot/authorize.png.webp|195,72,690,510|0,0":{"variants":[{"src":"assets/grok-bot/preview-c3da6fe97bd4-690.webp","w":690,"bytes":16586}],"box":[195,72,690,510]},"assets/grok-bot/initialize.png.webp|450,395,680,300|0,0":{"variants":[{"src":"assets/grok-bot/preview-272a41c91845-680.webp","w":680,"bytes":3988}],"box":[450,395,680,300]},"assets/grok-bot/use.png.webp|420,145,1145,995|0,0":{"variants":[{"src":"assets/grok-bot/preview-30d87691ee30-720.webp","w":720,"bytes":27854},{"src":"assets/grok-bot/preview-393bf22ea3d1-1145.webp","w":1145,"bytes":50512}],"box":[420,145,1145,995]},"assets/grok-bot/plan-20261101-580244364941.png.webp|530,145,510,740|0,0":{"variants":[{"src":"assets/grok-bot/preview-d5a01a0c47f8-510.webp","w":510,"bytes":24912}],"box":[530,145,510,740]},"assets/grok-bot/alipay-20261101-837075688bcc.png.webp|24,275,610,675|0,0":{"variants":[{"src":"assets/grok-bot/preview-e149714c85a7-610.webp","w":610,"bytes":22960}],"box":[24,275,610,675]},"assets/grok-bot/card-20261101-63c87d463f4b.png.webp|35,280,610,680|0,0":{"variants":[{"src":"assets/grok-bot/preview-ec7a2c21d53c-610.webp","w":610,"bytes":17964}],"box":[35,280,610,680]},"assets/grok-bot/plan-20261101-580244364941.png.webp|0,0,2067,1146|0,0":{"variants":[{"src":"assets/grok-bot/preview-7248d2006136-720.webp","w":720,"bytes":24496},{"src":"assets/grok-bot/preview-236ef98dbf5c-1200.webp","w":1200,"bytes":52876}],"box":[0,0,2067,1146]}}};
+  const escape = value => String(value).replace(/[&"<>]/g, c => ({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]));
+  const key = src => String(src).split('?')[0].replace(/^\.?\//, '');
+  const sizes = '(max-width: 760px) calc(100vw - 64px), 860px';
+  const variant = rows => {
+    const width = Math.min(1200, (innerWidth < 760 ? Math.max(280, innerWidth - 64) : 860) * Math.min(devicePixelRatio || 1, 2));
+    return rows.find(row => row.w >= width) || rows.at(-1);
+  };
+  function attrs(src, full = false) {
+    const rows = !full && manifest.images[key(src)];
+    if (!rows?.length) return `src="${escape(src)}"`;
+    return `src="${escape(rows[0].src)}" srcset="${rows.map(row => escape(row.src)+' '+row.w+'w').join(', ')}" sizes="${sizes}" data-image-original="${escape(src)}"`;
+  }
+  function set(img, src) {
+    const rows = manifest.images[key(src)];
+    img.removeAttribute('srcset');
+    img.removeAttribute('data-image-fallback');
+    img.removeAttribute('data-image-original');
+    if (rows?.length) {
+      img.setAttribute('data-image-original', src);
+      img.sizes = sizes;
+      img.srcset = rows.map(row => row.src+' '+row.w+'w').join(', ');
+      img.src = rows[0].src;
+    } else img.src = src;
+  }
+  function svg(src, figure, full = false) {
+    const original = [figure.x || 0, figure.y || 0, figure.w, figure.h];
+    const crop = !full && manifest.crops[key(src)+'|'+figure.view.join(',')+'|'+original[0]+','+original[1]];
+    const row = crop && variant(crop.variants), box = crop?.box || original;
+    return `href="${escape(row ? row.src : src)}" x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}"${row ? ` data-image-original="${escape(src)}" data-image-geometry="${original.join(',')}"` : ''}`;
+  }
+  document.addEventListener('error', event => {
+    const img = event.target, original = img.getAttribute?.('data-image-original');
+    if (!original || img.hasAttribute('data-image-fallback')) return;
+    img.setAttribute('data-image-fallback','true');
+    if (img.localName === 'image') {
+      const box = img.getAttribute('data-image-geometry').split(',');
+      ['x','y','width','height'].forEach((name, index) => img.setAttribute(name, box[index]));
+      img.setAttribute('href', original);
+    } else if (img.localName === 'img') {
+      img.removeAttribute('srcset');
+      img.src = original;
+    }
+  }, true);
+  window.GuideImages = Object.freeze({attrs, set, svg, preview: src => {
+    const rows = manifest.images[key(src)];
+    return rows?.length ? variant(rows).src : src;
+  }});
+})();
+
+</script>
+<script defer="" src="static-claude-network-f49570ad1689.js"></script><script defer="" src="static-enhance-693700280c38.js?site=local"></script> <script defer="" src="static-easter-eggs-a665ab8e9bde.js"></script>
+<script defer="" src="static-motion-system-edef8b0b9ad2.js"></script>
+<link data-local-theme="" href="orange-theme.css" rel="stylesheet"/>
+<script defer="" src="site-navigation.js"></script><meta property="og:image" content="assets/site-brand-book.png">
+<meta property="og:image:width" content="96">
+<meta property="og:image:height" content="96">
+</head><body class="guard-page"><svg aria-hidden="true" class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="t-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+<symbol id="t-external" viewbox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path></symbol>
+<symbol id="t-check" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="t-card" viewbox="0 0 24 24"><rect height="14" rx="3" width="18" x="3" y="5"></rect><path d="M3 10h18M7 15h4"></path></symbol>
+<symbol id="t-book" viewbox="0 0 24 24"><path d="M12 5v16M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2Z"></path></symbol>
+<symbol id="t-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="t-copy" viewbox="0 0 24 24"><rect height="13" rx="2" width="12" x="8" y="8"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></symbol>
+<symbol id="t-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+</defs></svg><a class="skip-link" href="#main">跳到教程内容</a><header class="tutorial-header"><div class="header-inner">
+<a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt=""><span>AI 使用指南</span></a>
+<nav aria-label="主要导航" id="top-nav"><a href="index.html">首页</a><a aria-current="page" href="tutorials.html">教程</a><a data-share="site" href="index.html#share">分享网站</a></nav>
+<a class="back-home" href="index.html">返回首页 <svg class="icon"><use href="#t-arrow"></use></svg></a>
+<button aria-label="切换至深色主题" class="theme-toggle" data-theme-toggle="" type="button"></button>
+<button aria-controls="top-nav" aria-expanded="false" aria-label="打开导航" class="menu-toggle"><svg class="icon"><use href="#t-menu"></use></svg></button>
+</div></header>
+<main class="tutorial-wrap guard-guide" id="main">
+<section aria-labelledby="guard-title" class="guard-intro"><div><h1 id="guard-title">让 Claude 只走指定 IP。</h1><p>在 Windows 上清理本地旧记录，为 Claude 桌面版和专用网页版分别配置隔离环境与固定出口：网页版使用独立 Brave／Edge 手动入口，桌面版已升级为无常驻 DevTools 的进程内实时核验（支持最小化常驻与新版本一键刷新），并用实时面板查看状态。本教程使用的 Skill 由站主<strong>玩家22186848</strong>免费制作并开源。</p><p>教程更新于 <time datetime="2026-12-05">2026年12月5日</time>（对应 Skill 1.4.0）</p></div><button class="intro-share" data-share="claudeguard" type="button"><svg aria-hidden="true" class="icon" viewbox="0 0 24 24"><circle cx="18" cy="5" r="2.5"></circle><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="m8.2 10.8 7.6-4.4m-7.6 6.8 7.6 4.4"></path></svg>分享这篇教程</button></section>
+<nav aria-label="教程分类" class="topic-tabs topic-cabinet">
+<a class="topic-tile" data-topic="chatgpt" href="tutorials.html?guide=chatgpt"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">ChatGPT 开通</span></span></a>
+<a class="topic-tile" data-topic="apicredits" href="api-credits.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">API 额度领取</span></span></a>
+<a class="topic-tile" data-topic="payment" href="tutorials.html?guide=payment"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="15" rx="3" width="19" x="2.5" y="4.5"></rect><path d="M3 9h18M6.5 15h3M14 15h3.5"></path></svg></span><span class="topic-copy"><span class="topic-title">虚拟卡准备</span></span></a>
+<a class="topic-tile" data-topic="residential" href="residential-ip.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M12 12v5m-4-2 4 2 4-2"></path><circle cx="12" cy="11" r="1"></circle><circle cx="8" cy="15" r="1"></circle><circle cx="16" cy="15" r="1"></circle></svg></span><span class="topic-copy"><span class="topic-title">家宽 IP 配置</span></span></a>
+<a class="topic-tile" data-topic="passport" href="passport.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="19" rx="2.5" width="16" x="4" y="2.5"></rect><circle cx="12" cy="10.5" r="3.2"></circle><path d="M8.8 10.5h6.4M12 7.3a4.6 4.6 0 0 1 0 6.4M12 7.3a4.6 4.6 0 0 0 0 6.4M8.5 17h7"></path></svg></span><span class="topic-copy"><span class="topic-title">护照办理</span></span></a>
+<a class="topic-tile" data-topic="claude" href="tutorials.html?guide=claude"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 教程概要</span></span></a>
+<a class="topic-tile" data-topic="claudesubscribe" href="claude-subscribe.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 订阅</span></span></a>
+<a aria-current="page" class="topic-tile" data-topic="claudeguard" href="claude-network.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 固定 IP 保护</span></span></a>
+<a class="topic-tile" data-topic="geminiproxy" href="tutorials.html?guide=geminiproxy"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini 反代接入</span></span></a>
+<a class="topic-tile" data-topic="googleaccount" href="google-account.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">谷歌账号注册</span></span></a>
+<a class="topic-tile" data-topic="googleprojp" href="google-pro-jp.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Google AI Pro 日本学生订阅</span></span></a>
+<a class="topic-tile" data-topic="geministudentunlock" href="gemini-student-unlock.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">强制开启学生优惠</span></span></a>
+<a class="topic-tile" data-topic="sheeridstudentguide" href="sheerid-student-guide.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">SheerID 材料指南</span></span></a>
+<a class="topic-tile" data-topic="geminiblackfriday" href="gemini-black-friday.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini黑五半价订阅（已结束）</span></span></a>
+<a class="topic-tile" data-topic="googleultra" href="google-ultra.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">google 5×ultra低价区订阅（已失效）</span></span></a>
+<a class="topic-tile" data-topic="cockpit" href="tutorials.html?guide=cockpit"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/codex.svg"/></span><span class="topic-copy"><span class="topic-title">Codex 账号切换</span></span></a>
+<a class="topic-tile" data-topic="grokbot" href="tutorials.html?guide=grokbot"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok Bot <span class="topic-phrase">安装使用</span></span></span></a>
+<a class="topic-tile" data-topic="groktrial" href="grok-trial.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok <span class="topic-phrase">试用教程</span></span></span></a>
+<a class="topic-tile" data-topic="muse" href="tutorials.html?guide=muse"><span aria-hidden="true" class="topic-emblem"><svg class="topic-muse" viewbox="0 0 24 24"><path d="M3 14 8 5 6 18l9-12-2 13 8-10"></path></svg></span><span class="topic-copy"><span class="topic-title">Muse 注册使用</span></span></a>
+<a class="topic-tile" data-topic="more" href="tutorials.html?guide=more"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="7" rx="2" width="7" x="3" y="3"></rect><rect height="7" rx="2" width="7" x="14" y="3"></rect><rect height="7" rx="2" width="7" x="3" y="14"></rect><path d="M14 17.5h7M17.5 14v7"></path></svg></span><span class="topic-copy"><span class="topic-title">更多 AI 教程</span></span></a>
+</nav>
+<div class="guard-layout"><aside aria-label="教程步骤" class="guard-sidebar"><p class="guard-reading" id="guard-reading">共 7 步</p><label class="guard-step-picker" hidden=""><span class="sr-only">选择教程步骤</span><select id="guard-step-select"><option value="guard-route">01 · 确认本机记录</option><option value="guard-install">02 · 下载开源 Skill</option><option value="guard-cleanup">03 · 盘点与清理</option><option value="guard-ip">04 · 填写固定出口</option><option value="guard-deploy">05 · 部署联网保护</option><option value="guard-verify">06 · 实测验收</option><option value="guard-launch">07 · 安全启动与维护</option></select></label><nav aria-label="Claude 固定出口配置步骤"><ol><li><a data-guard-step="guard-route" href="#guard-route"><span>01</span>确认本机记录</a></li><li><a data-guard-step="guard-install" href="#guard-install"><span>02</span>下载开源 Skill</a></li><li><a data-guard-step="guard-cleanup" href="#guard-cleanup"><span>03</span>盘点与清理</a></li><li><a data-guard-step="guard-ip" href="#guard-ip"><span>04</span>填写固定出口</a></li><li><a data-guard-step="guard-deploy" href="#guard-deploy"><span>05</span>部署联网保护</a></li><li><a data-guard-step="guard-verify" href="#guard-verify"><span>06</span>实测验收</a></li><li><a data-guard-step="guard-launch" href="#guard-launch"><span>07</span>安全启动与维护</a></li></ol></nav><p class="guard-storage" id="guard-storage">只保存阅读位置和路线。<span class="guard-mode-summary" id="guard-mode-summary">尚未选择路线</span></p></aside>
+<div class="guard-body">
+<section aria-labelledby="guard-route-title" class="guard-panel" data-guard-panel="" id="guard-route" tabindex="-1">
+<h2 id="guard-route-title">清理旧记录，固定出口，分别验证。</h2>
+<p>整理旧登录状态后，桌面版从安全入口启动，网页版用独立浏览器资料；两者都只走允许的固定出口。</p>
+<figure aria-labelledby="guard-scheme-caption" class="guard-schematic">
+<div class="guard-scheme-flow">
+<div class="guard-scheme-stage">
+<div class="guard-scheme-title"><svg aria-hidden="true" viewbox="0 0 24 24"><rect height="16" rx="2" width="18" x="3" y="4"></rect><path d="M3 9h18M7 6.5h.01M10 6.5h.01M8 13h8M8 16h5"></path></svg><strong>清理本地残留</strong></div>
+<ul aria-label="先盘点本机记录" class="guard-scheme-data"><li>旧登录状态</li><li>Cookie 与缓存</li><li>应用与浏览器记录</li></ul>
+<div class="guard-scheme-action"><span>逐项确认</span><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 12h16m-5-5 5 5-5 5"></path></svg><span>定向清理</span></div>
+</div>
+<svg aria-hidden="true" class="guard-scheme-connector" viewbox="0 0 32 32"><path d="M3 16h25m-7-7 7 7-7 7"></path></svg>
+<div class="guard-scheme-stage">
+<div class="guard-scheme-title"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg><strong>固定出口 IP</strong></div>
+<div class="guard-scheme-gateway"><span>桌面安全入口 · 专用网页环境</span><strong>指定公网 IP</strong><small>出口校验 · 页面环境检测</small></div>
+<div class="guard-scheme-branches">
+<div class="guard-scheme-result guard-scheme-allow"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></svg><span><strong>IP 匹配</strong><small>允许访问</small></span></div>
+<div class="guard-scheme-result guard-scheme-block"><svg aria-hidden="true" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="m6.5 6.5 11 11"></path></svg><span><strong>变化或校验失效</strong><small>阻断受保护连接</small></span></div>
+</div>
+</div>
+</div>
+<figcaption id="guard-scheme-caption">先处理本地旧状态，再持续检查出口；检测到异常，拒绝新连接并关闭已有转发。</figcaption>
+</figure>
+<div class="guard-rationale">
+<p><strong>为什么清理？</strong>旧 Cookie、凭据和缓存可能继续沿用之前的会话，造成登录冲突或状态混杂。按清单清理，是为了减少这些旧状态的干扰，重新确认本机使用环境。<a href="https://support.claude.com/en/articles/12466728-troubleshoot-claude-error-messages" rel="noopener noreferrer" target="_blank">官方登录排查</a>也包含清理浏览器缓存与 Cookie。</p>
+<p><strong>为什么固定 IP？</strong>Claude 会把 IP 等信息用于安全与反滥用判断。稳定出口能避免 IP、地区频繁变化；本教程据此把控制出口跳变作为减少异常环境变量的措施。<a href="https://privacy.claude.com/en/articles/11186740-does-claude-use-my-location" rel="noopener noreferrer" target="_blank">查看官方说明</a>。</p>
+<p class="guard-rationale-limit">这是环境管理思路，不是已获官方验证的“防封”方案。有历史记录不代表一定触发风控；清理不抹除云端记录，固定 IP 也不保证免验证、免限制。检测到出口异常后阻断，仍存在实际探测周期。</p>
+</div>
+<h3>这次完成后，你应该拿到什么？</h3><ul><li>Claude 桌面安全入口（日常不再常驻 DevTools 窗口）、独立 Brave 隐私入口、备用 Edge 手动入口，以及【刷新 Claude 新版本保护】一键升级工具。</li><li>只允许自己固定出口的网关与保护规则，异常时暂停、复验后恢复，并支持开机重启自恢复。</li><li>本机验收清单、可选运行面板和软件自动更新后的 10 秒刷新维护方法。</li></ul><p>本教程面向 Windows。先备齐自己的住宅代理、入口节点和构建依赖；按第 5 步完成实际部署，再按第 6 步核对结果。截图用于对照界面，不要求 IP、分数或规则数量与站主完全相同。</p><p><a class="guard-button" href="residential-ip.html" id="guard-residential-entry">还没有家宽？查看家宽 IP 配置教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a></p><h3 class="guard-route-question">这台电脑，用过 Claude 吗？</h3>
+<p>先选本机情况。<strong>现在有账号，也不跳过清理。</strong>是否需要处理残留，看这台电脑过去有没有使用记录。</p>
+<fieldset><legend>包括 Claude 网页、桌面应用、Claude Code 及其他 Anthropic 产品</legend>
+<label class="guard-route"><input name="guard-mode" type="radio" value="clean"/><span><strong>1 · 用过，先逐项确认清理</strong><small>列出本地文件、应用数据、浏览器记录及相关凭据项目；你同意哪一项，才处理哪一项。</small></span></label>
+<label class="guard-route"><input name="guard-mode" type="radio" value="skip"/><span><strong>2 · 没用过，先只读盘点</strong><small>没有相关记录就不删除；如果发现残留，再列清单，由你逐项确认。</small></span></label>
+</fieldset><p class="guard-error" id="guard-route-status" role="status"></p>
+<ol aria-label="后续顺序" class="guard-path"><li>下载 Skill</li><li>盘点与清理</li><li>固定出口</li><li>验收与安全启动</li></ol>
+<div class="guard-note"><p>准备 Windows 10 / 11、可以操作本机文件的 Codex，以及你自己的可用固定出口。联网保护的实施可能需要管理员权限；尚未部署和验收前，不能当作保护已生效。</p></div>
+</section>
+<section aria-labelledby="guard-install-title" class="guard-panel" data-guard-panel="" id="guard-install" tabindex="-1">
+<h2 id="guard-install-title">下载或更新 Skill 1.4.0</h2>
+<p>打开 <a href="https://github.com/SWL-1229/claude-windows-privacy-guard" rel="noopener noreferrer" target="_blank">claude-windows-privacy-guard 开源项目</a>。这是站主<strong>玩家22186848</strong>免费制作并开源的项目。把下面的提示词发给本机 Codex，让它核对版本和提交，安装或更新完整技能，以及 <code>backend</code> 后端源码和 <code>detector</code> 实时面板。</p>
+<div class="guard-note guard-star-invite"><p>如果这个 Skill 对你有帮助，欢迎各位群友给<a href="https://github.com/SWL-1229/claude-windows-privacy-guard" rel="noopener noreferrer" target="_blank">GitHub 项目点个 Star</a>。点完后，凭截图找站主<strong>玩家22186848</strong>，领取一句夸奖。</p></div>
+<ol><li>确认项目地址是 <strong>SWL-1229 / claude-windows-privacy-guard</strong>。</li><li>让 Codex 按自己的安装环境确认技能目录，不照搬其他电脑的磁盘路径。</li><li>安装后开新对话，输入 <code>$claude-windows-privacy-guard</code> 确认识别；没有出现时再重启 Codex。</li></ol>
+<div class="guard-command"><h3>下载与安装提示词</h3><textarea aria-label="下载与安装提示词" id="guard-install-prompt" readonly="" spellcheck="false">启用 JavaScript 后可生成并复制提示词；也可按照本页文字步骤操作。</textarea><div class="guard-actions"><button class="guard-button" data-guard-copy="guard-install-prompt" disabled="" type="button">复制下载提示词</button></div></div>
+<details class="guard-references"><summary>Skill 1.4.0 相比旧版重点升级了什么？</summary><ul><li><strong>彻底解决桌面端 75–90 秒必断网</strong>：取消常驻 DevTools 窗口与每秒 UIA 轮询，改为哈希锁定的 Electron 主进程 250ms 只读页面核验 + 进程内四重校验，窗口最小化也能稳定运行。</li><li><strong>自动适配新版 Claude 内置 Electron</strong>：从已通过 WFP 与签名核验的 <code>claude.exe</code> 动态提取唯一 <code>Electron/X.Y.Z</code>（已适配 Claude <code>18.35363.2.0</code> / Electron <code>45.6.1</code> 及后续版本）。</li><li><strong>开机重启自恢复与浏览器心跳容错</strong>：兼容 Windows <code>SharedAccess</code> 开机占 53 端口、<code>ingress_follow.py</code> 跨重启残留锁自动核验放行，以及 Brave／Edge 心跳瞬时文件锁重试。</li><li><strong>新增一键版本刷新工具</strong>：<code>backend/source/wfp/refresh_claude_package.py</code> 支持核验新版 Claude 与 Brave 官方签名、原子更新 WFP 规则并同步检测面板，以后自动更新不再卡住。</li></ul></details><details class="guard-references"><summary>想手动下载？</summary><p>在 GitHub 项目中选择 Code → Download ZIP。解压后确认同时有 SKILL.md、scripts、references、backend、detector 等内容，再让 Codex 检查并安装到它实际支持的技能目录。源码包不是双击安装程序。</p></details>
+<div class="guard-note"><p><strong>装好 Skill ≠ 已开启断网保护。</strong>仓库现已提供可构建的桌面／网页后端源码和只读面板，但还不是跨电脑一键安装包；构建、生成配置后，仍需完成本机部署和验收。</p></div>
+</section>
+<section aria-labelledby="guard-cleanup-title" class="guard-panel" data-guard-panel="" id="guard-cleanup" tabindex="-1">
+<h2 id="guard-cleanup-title">先列清单，再逐项处理</h2>
+<div class="guard-note" role="note"><p><strong>清理前，关闭所有浏览器和 Claude 相关程序。</strong><br/>先把下面的提示词复制到 Codex，保存好工作，再正常退出所有浏览器及 Claude 相关程序（包括 Claude Code），并确认相关后台进程已退出。只关闭窗口或最小化不算完整退出，不要强行结束尚未保存的工作。</p></div>
+<p>用过的电脑执行清理路线；未用过的电脑先只读检查。<strong>账号仍在使用也要盘点，但不能在你确认前删除。</strong></p>
+<div class="guard-table-wrap"><table><thead><tr><th scope="col">检查位置</th><th scope="col">需要分清的内容</th></tr></thead><tbody>
+<tr><td>用户目录 <code>.claude</code></td><td>主要涉及 Claude Code；历史会话、缓存、规则、记忆、技能和设置分别列明，工作内容不能当成缓存随手清空。</td></tr>
+<tr><td>Claude 桌面应用数据</td><td>先用 <code>scripts/layout_inventory.py</code> 发现实际目录；新版可能在 <code>%LOCALAPPDATA%\Claude-Data</code>。检查新旧目录与已知 OAuth 缓存，不能只删 Cookie 就认定已退出。</td></tr>
+<tr><td>各浏览器配置</td><td>只处理 Claude / Anthropic 相关记录，保留无关网站登录、书签、下载文件和通用第三方登录。</td></tr>
+<tr><td>Windows 凭据管理器</td><td>只列出实际存在、能够明确归属的条目名称；不要显示凭据内容，不使用 macOS 钥匙串命令。</td></tr>
+</tbody></table></div>
+<div class="guard-command"><h3 id="guard-clean-heading">逐项确认清理提示词</h3><textarea aria-label="逐项确认清理提示词" id="guard-clean-prompt" readonly="" spellcheck="false">启用 JavaScript 后可生成并复制提示词；也可按照本页文字步骤操作。</textarea><div class="guard-actions"><button class="guard-button" data-guard-copy="guard-clean-prompt" disabled="" id="guard-clean-copy" type="button">复制清理提示词</button></div></div>
+<div class="guard-note"><p>清理可能移除本地历史和未同步内容，确认前看清每项影响。本地清理不删除云端记录，也不重置硬件指纹。</p></div>
+</section>
+<section aria-labelledby="guard-ip-title" class="guard-panel" data-guard-panel="" id="guard-ip" tabindex="-1">
+<h2 id="guard-ip-title">指定允许的公网出口</h2>
+<p>先从自己准备使用的固定通道核对实际公网 IPv4，再填到这里。当前公开后端按 IPv4 精确名单配置，不在这里填 IPv6。<strong>地区只是选出口的条件，实际放行要精确匹配 IP。</strong>同一地区换了另一个 IP，也应该拦截。</p>
+<section aria-labelledby="guard-quality-title" class="guard-quality">
+<h3 id="guard-quality-title">固定前，先选干净的 IP</h3>
+<p><strong>要固定使用，先检查 IP 是否干净、信誉是否良好。</strong>只固定地址，并不会消除它已有的滥用记录或风险标签。先检测、筛选，再把合适的地址加入允许名单。</p>
+<div aria-label="IP 纯净度检测入口" class="guard-actions"><a class="guard-button" href="https://ipsuper.com/" rel="noopener noreferrer" target="_blank">IPSuper · 风险与网络属性 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a><a class="guard-button" href="https://ippure.com/" rel="noopener noreferrer" target="_blank">IPPure · IP 纯净度检测 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></div>
+<ol><li>让检测网站通过准备固定的通道访问，核对看到的是同一个公网 IP，再看地区、ASN 和 IP 类型。</li><li>交叉查看风险标签、纯净度与实际访问表现。两个网站的评分口径不同，不要直接比较分数，也不要把某个百分比当作统一合格线。</li><li>结果不理想时，先按<a href="residential-ip.html?step=replace">家宽教程更换 IP</a>并重新检测；选好之后，再填写下方的实际公网地址。</li></ol>
+<figure class="guard-quality-sample"><a aria-label="查看 IP 纯净度检测示例大图（新窗口）" class="guard-quality-open" href="assets/claude-network/ip-reputation-8463ce2b7196.png.webp" rel="noopener noreferrer" target="_blank"><img alt="站主的 IP 检测截图：AS6079，标为原生住宅 IP，IPPure 系数 11%，页面显示极度纯净；完整 IP 已遮挡。" data-image-original="assets/claude-network/ip-reputation-8463ce2b7196.png.webp" decoding="async" height="986" loading="lazy" sizes="(max-width: 760px) calc(100vw - 64px), 860px" src="assets/claude-network/preview-68cb9869151a-720.webp" srcset="assets/claude-network/preview-68cb9869151a-720.webp 720w, assets/claude-network/preview-f294c04046e4-1125.webp 1125w" width="1125"/><span>查看原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span></a><figcaption>站主当次检测示例：原生住宅 IP，IPPure 系数 11%，页面标注“极度纯净”。图中完整 IP 已遮挡，不要把 IP 范围当作允许地址。</figcaption></figure>
+<p class="guard-quality-limit">“纯净度”是第三方检测参考，不是 Claude 的审核结果；低风险标签或住宅属性都不保证免验证、免限制。数据库间的地区标注也可能不同，先确认实际出口一致。</p>
+</section>
+<label class="guard-ip-label" for="guard-ips">允许的固定公网 IPv4</label><textarea aria-describedby="guard-ip-status guard-ip-privacy" autocomplete="off" class="guard-ips" id="guard-ips" placeholder="填写你自己的公网 IP；多个地址用换行分隔" rows="2" spellcheck="false"></textarea>
+<p class="guard-ip-help" id="guard-ip-status" role="status"></p><p class="guard-ip-help" id="guard-ip-privacy">地址只在本页生成提示词，不上传、不保存。刷新或离开页面后需要重新填写。</p>
+<ol><li><strong>填出口地址</strong>，不是本机的局域网地址、代理服务器登录地址、端口或密码。</li><li><strong>已有固定通道就沿用</strong>；没有时先完成家宽配置。网页本身不会购买或分配固定 IP。</li><li><strong>最终从专用通道实测</strong>；打开其他查 IP 网页看到的地址，不一定是 Claude 实际使用的出口。</li></ol>
+</section>
+<section aria-labelledby="guard-deploy-title" class="guard-panel" data-guard-panel="" id="guard-deploy" tabindex="-1">
+<h2 id="guard-deploy-title">配置桌面安全入口与独立浏览器</h2>
+<p>新版以 <strong>Brave 独立隐私入口</strong>作为日常网页路线，Edge 手动入口留作备用；Claude 桌面软件使用自己的安全入口。<strong>1.4.0 起，无论网页版还是桌面版，日常运行都不再常驻 DevTools 窗口</strong>：桌面版仅在冷启动离线阶段通过官方菜单短暂启用本地 <code>6665</code> 端口安装哈希锁定的原生运行时并立刻关闭端口，随后由后台进程内持续核验维持 4 秒租约。</p>
+<h3>先准备自己的参数</h3><div class="guard-table-wrap"><table><thead><tr><th scope="col">准备项</th><th scope="col">填写／确认内容</th></tr></thead><tbody><tr><td>固定出口</td><td>第 4 步填写的实际公网 IPv4；不是 SOCKS5 服务端地址。</td></tr><tr><td>住宅代理与入口</td><td>自己的 SOCKS5 地址、端口及凭据；在 Clash 中手动连好入口 → 住宅出口，凭据只保存在本机。</td></tr><tr><td>运行环境</td><td>Windows x64、官方 Claude MSIX、Clash Verge Rev／Mihomo、Edge；网页隐私路线另装官方 Brave。</td></tr><tr><td>构建依赖</td><td>Python 3.10+（含 Tkinter）、Node.js 22+、Windows .NET Framework 编译组件及后端说明中的依赖。</td></tr><tr><td>时区与语言</td><td>当前快照为 America/Denver（Windows：Mountain Standard Time）与 en-US,en。冬季 UTC−7、夏季 UTC−6；整机时区变更须先确认。</td></tr></tbody></table></div>
+<h3>1. 构建与配置，再完成本机安装</h3><p>把下方提示词交给 Codex，要求它实际完成“盘点 → 构建 → 私人配置 → 本机部署 → 验收”。已有保护先维护，不重复覆盖。GitHub 提供完整后端源码，但<strong>尚无通用的一键安装包</strong>；缺参数或权限时先补齐，不能停在“下载完成”就报告已保护。</p>
+<details class="guard-references"><summary>给执行者的具体文件与完成条件</summary><ol><li>按 <code>backend/README.md</code> 在新目录运行 <code>backend/build.py --output</code>，依实际路径填写私人 settings 与 core 配置，再用 <code>backend/configure.py</code> 准备。</li><li>Brave 从官方网站安装。本快照适配用户级安装；用 <code>backend/configure_brave.py --output</code> 绑定本机签名与摘要，不复制他人的绑定文件。</li><li>按复现说明完成稳定目录、WFP、DNS、网关、入口跟随和真实登记，再验证允许与拒绝。构建工具不代替安装事务，不能手写“已通过”登记。</li><li>使用自己的手动链式 select 组时，由部署者准备 <code>ingress-follow-policy.json</code> 的 <code>manual-group</code> 配置；跟随器只核对，不替你连接或切节点。</li><li>同步部署 <code>wfp/refresh_claude_package.py</code>（可创建桌面【刷新 Claude 新版本保护】入口），用于后续 Claude 桌面版或 Brave 更新后的签名核验、WFP 原子刷新与 <code>detector/wfp-audit.json</code> 同步。</li></ol></details>
+<h3>2. 网页：Brave 日常使用，Edge 备用</h3><p>两个浏览器各用独立资料目录，不复制普通窗口的 Cookie 或登录。Brave 使用官方内置隐私功能；日常入口不附着 CDP／WebDriver，不注入 Canvas、WebGL 或 webdriver 伪装脚本。首次登录由你自己完成，之后保存在对应资料目录。</p>
+<p><strong>这次修复的重点是实际 WebRTC 偏好：</strong>完整退出对应独立浏览器后，让 Codex 核对其 <code>Default/Preferences</code> 中 <code>webrtc.ip_handling_policy</code> 为 <code>disable_non_proxied_udp</code>，写入后重新读取，再在检测站复测。只添加启动参数不够；该策略也不等于彻底关闭 WebRTC。</p>
+<h3>3. 桌面：进程边界与无 DevTools 进程内实时核验</h3><p>当前包与全部真实 EXE 通过 WFP 限制到专用网关；冷启动离线阶段仅短暂通过 Claude 官方菜单开启本地 <code>127.0.0.1:6665</code> 安装哈希锁定的原生 WebRTC 与只读页面元数据运行时，随即关闭 <code>6665</code> 端口。运行期由 <code>environment_watchdog.py</code> 在进程内持续四重校验（渲染页实时元数据、Electron 非代理 UDP 禁用策略、Win32 丹佛时区与启动参数），<strong>不再弹出常驻 DevTools 窗口，支持最小化到后台稳定运行</strong>。冷启动首次如弹出【继续配置】提示，亲手点一次并保持焦点等待完成即可。</p>
+<details class="guard-references"><summary>兼容与检测范围</summary><p>当前浏览器快照继承并核对 Windows 丹佛时区，不是在任意系统时区上自动覆盖。若要使用其他地区，应先适配和验收；不要只为检测分数随意改时区。独立资料目录不等于按 profile 的 WFP 硬隔离，桌面页面检测也不自动覆盖 Code、外部 MCP、原生组件或云端 Cowork。</p><p>Brave 能减少部分指纹关联，不能隐藏所有硬件信息。设备、地区与账号资格仍按服务规则判断；不使用自动验证码、stealth 插件或反检测补丁。参考 <a href="https://github.com/SWL-1229/claude-windows-privacy-guard/blob/main/references/manual-browsers.md" rel="noopener noreferrer" target="_blank">当前手动浏览器工作流</a>、<a href="https://brave.com/download/" rel="noopener noreferrer" target="_blank">Brave 官方下载</a>。</p></details>
+<div class="guard-command"><h3>按本机路线生成的部署提示词</h3><textarea aria-label="按本机路线生成的部署提示词" id="guard-deploy-prompt" readonly="" spellcheck="false">启用 JavaScript 后可生成并复制提示词；也可按照本页文字步骤操作。</textarea><div class="guard-actions"><button class="guard-button" data-guard-copy="guard-deploy-prompt" disabled="" type="button">复制部署提示词</button></div><p class="guard-copy-hint" id="guard-deploy-hint"></p></div>
+<div class="guard-note"><p>“立即阻断”指检测到异常后执行阻断。实际探测有检测窗口，需要在验收结果中写明周期；不能把定期检查说成零延迟、逐包检测。</p></div>
+</section>
+<section aria-labelledby="guard-verify-title" class="guard-panel" data-guard-panel="" id="guard-verify" tabindex="-1">
+<h2 id="guard-verify-title">能联网，还要证明错误出口连不上</h2>
+<p>保护配置完成后，单独做一次验收。下面这些结果需要在读者自己的电脑上实测，网站不会检测电脑，也不会代替真实验收。</p>
+<div class="guard-table-wrap"><table><thead><tr><th scope="col">测试情形</th><th scope="col">应该得到的结果</th></tr></thead><tbody>
+<tr><td>实际出口在白名单</td><td>受保护请求成功，出口与填写的地址一致。</td></tr>
+<tr><td>错误 IP、主动锁定或校验失败</td><td>新连接拒绝，已有受保护转发关闭。</td></tr>
+<tr><td>网关或上游断开</td><td>不会借用直连、共享代理或其他出口继续访问。</td></tr>
+<tr><td>目标应用尝试绕过</td><td>直连、其他本地端口及未允许的协议被规则拦截。</td></tr>
+<tr><td>专用网页与普通浏览器</td><td>专用资料目录、实际 DNS 与 WebRTC 路径分别验证；普通网络保留原路由。</td></tr>
+<tr><td>桌面长时运行与最小化</td><td>日常无常驻 DevTools 窗口、本地 <code>6665</code> 端口已关闭；当前进程时区、语言与原生 WebRTC 策略持续有效，连续运行超 2 分钟及最小化后均不意外断网。</td></tr>
+<tr><td>入口切换与监控中断</td><td>只更换入口，最终住宅出口不变；执行保护的监控器失效时暂停，重新验证才恢复。</td></tr>
+<tr><td>更新或旧主进程</td><td>版本或代理参数不匹配时拒绝安全启动；确认 <code>wfp/refresh_claude_package.py --diagnose</code> 可正确识别新旧版本与官方签名，维护后重新验收。</td></tr>
+</tbody></table></div>
+<h3>在同一个受保护窗口中复测</h3><p>从第 7 步交付的 Brave 或 Edge 安全入口打开下面的网站，等待 DNS、WebRTC 等项目加载完成再截图。普通浏览器的结果不能代表专用窗口，浏览器的结果也不能代表 Claude 桌面版。</p><ol class="guard-check-sites"><li><a href="https://ip.net.coffee/claude/" rel="noopener noreferrer" target="_blank">Net.Coffee · Claude IP 检测</a><span>对照 HTTP 出口、DNS、WebRTC、时区与语言。</span></li><li><a href="https://ippure.com/claude" rel="noopener noreferrer" target="_blank">IPPure · Claude 环境检测</a><span>交叉查看网络出口和浏览器环境信号。</span></li><li><a href="https://cleanip.io/claude" rel="noopener noreferrer" target="_blank">CleanIP · Claude 访问环境</a><span>核对出口一致性、DNS 和 WebRTC 报告。</span></li><li><a href="https://who.1ms.dog/zh-cn/" rel="noopener noreferrer" target="_blank">Who Are You · 浏览器环境概览</a><span>补充查看浏览器特征、指纹关联与延迟提示。</span></li></ol><p class="guard-quality-limit">这些站点会读取浏览器环境并发起联网检测。结果仅供交叉排查；某项空白或仍在加载时记为未验证，不按“没有发现”计算通过。</p><h3>站主的前后对比：重点看哪里？</h3><p>以下为站主提供的原始截图，来自不同阶段与浏览器。它们展示当次结果；图中 IP 是站主实例，配置时填写自己的地址。第三方分数不是 Anthropic 官方评分，也不替代本机验收。</p><div class="guard-comparison"><figure class="guard-evidence"><h4>修改前：HTTP 出口正确仍可能有泄露</h4><a aria-label="放大查看：修改前：HTTP 出口正确仍可能有泄露（新窗口）" href="assets/claude-network/network-before-2230a440d3cc.png.webp" rel="noopener noreferrer" target="_blank"><img alt="HTTP 已走美国出口，但 DNS 与 WebRTC 报告了其他出口，语言和时区也不一致。" decoding="async" height="1380" loading="lazy" sizes="(max-width: 760px) calc(100vw - 80px), 410px" src="assets/claude-network/preview-93b2377c3545-720.webp" srcset="assets/claude-network/preview-93b2377c3545-720.webp 720w, assets/claude-network/preview-9d3238b216c1-972.webp 972w" width="972"/><span>查看原图</span></a><figcaption>HTTP 已走美国出口，但 DNS 与 WebRTC 报告了其他出口，语言和时区也不一致。</figcaption></figure><figure class="guard-evidence"><h4>修改后：使用 DNS 已加载完整的结果</h4><a aria-label="放大查看：修改后：使用 DNS 已加载完整的结果（新窗口）" href="assets/claude-network/network-after-e426bea082c2.png.webp" rel="noopener noreferrer" target="_blank"><img alt="这次三处 HTTP 与 DNS 出口一致；页面显示未检测到 DNS 泄露、WebRTC 已禁用或无泄露，丹佛时区和 en-US 一致。" decoding="async" height="1332" loading="lazy" sizes="(max-width: 760px) calc(100vw - 80px), 410px" src="assets/claude-network/preview-c7d973cbc43c-720.webp" srcset="assets/claude-network/preview-c7d973cbc43c-720.webp 720w, assets/claude-network/preview-9166cdefcdad-1107.webp 1107w" width="1107"/><span>查看原图</span></a><figcaption>这次三处 HTTP 与 DNS 出口一致；页面显示未检测到 DNS 泄露、WebRTC 已禁用或无泄露，丹佛时区和 en-US 一致。</figcaption></figure></div><details class="guard-references"><summary>对比语言与区域检测：57 → 23</summary><div class="guard-comparison"><figure class="guard-evidence"><h4>修改前 · 57 / 100</h4><a aria-label="放大查看：修改前 · 57 / 100（新窗口）" href="assets/claude-network/language-before-f4cbcb0ddf87.png.webp" rel="noopener noreferrer" target="_blank"><img alt="该站命中浏览器语言、中文字体、Intl 区域和 Emoji 特征。" decoding="async" height="1080" loading="lazy" sizes="(max-width: 760px) calc(100vw - 80px), 410px" src="assets/claude-network/preview-f1fdaa303226-720.webp" srcset="assets/claude-network/preview-f1fdaa303226-720.webp 720w, assets/claude-network/preview-bc1f04cd4bc3-1173.webp 1173w" width="1173"/><span>查看原图</span></a><figcaption>该站命中浏览器语言、中文字体、Intl 区域和 Emoji 特征。</figcaption></figure><figure class="guard-evidence"><h4>修改后 · 23 / 100</h4><a aria-label="放大查看：修改后 · 23 / 100（新窗口）" href="assets/claude-network/language-after-91b5a156f178.png.webp" rel="noopener noreferrer" target="_blank"><img alt="仍列出中文字体与 Emoji 特征。本项目没有为了分数删除系统中文字体。" decoding="async" height="1097" loading="lazy" sizes="(max-width: 760px) calc(100vw - 80px), 410px" src="assets/claude-network/preview-3e33cc5edab7-720.webp" srcset="assets/claude-network/preview-3e33cc5edab7-720.webp 720w, assets/claude-network/preview-ca73c3a4d783-1200.webp 1200w" width="1206"/><span>查看原图</span></a><figcaption>仍列出中文字体与 Emoji 特征。本项目没有为了分数删除系统中文字体。</figcaption></figure></div><p>这是第三方启发式分值，不代表国籍判断或 Claude 官方风控结论；不要求把所有项目刷成零分。</p></details><details class="guard-references"><summary>对比保护面板：锁定与正常监控</summary><div class="guard-comparison"><figure class="guard-evidence"><h4>历史锁定示例</h4><a aria-label="放大查看：历史锁定示例（新窗口）" href="assets/claude-network/panel-blocked-f20aae456972.png.webp" rel="noopener noreferrer" target="_blank"><img alt="保护锁定、没有有效出口或桌面安全登记时，显示异常／待验证，不能当成配置成功。" decoding="async" height="1116" loading="lazy" sizes="(max-width: 760px) calc(100vw - 80px), 410px" src="assets/claude-network/preview-136f6565ac4a-720.webp" srcset="assets/claude-network/preview-136f6565ac4a-720.webp 720w, assets/claude-network/preview-ef5ae0d0c117-1200.webp 1200w" width="1656"/><span>查看原图</span></a><figcaption>保护锁定、没有有效出口或桌面安全登记时，显示异常／待验证，不能当成配置成功。</figcaption></figure><figure class="guard-evidence"><h4>当次正常监控示例</h4><a aria-label="放大查看：当次正常监控示例（新窗口）" href="assets/claude-network/panel-monitoring-8b03463b5f38.png.webp" rel="noopener noreferrer" target="_blank"><img alt="桌面和专用网页监控正常，丹佛时区、英语、20 项有效；36 条规则是这台电脑当时的数量。" decoding="async" height="1109" loading="lazy" sizes="(max-width: 760px) calc(100vw - 80px), 410px" src="assets/claude-network/preview-c158c3f5a612-720.webp" srcset="assets/claude-network/preview-c158c3f5a612-720.webp 720w, assets/claude-network/preview-ba20877c0af5-1200.webp 1200w" width="1485"/><span>查看原图</span></a><figcaption>桌面和专用网页监控正常，丹佛时区、英语、20 项有效；36 条规则是这台电脑当时的数量。</figcaption></figure></div><p>规则数量随软件版本和 EXE 清单变化。内核身份与条件核验通过，不等于另做了真实 UDP／IPv6 数据包正负对照。</p></details><details class="guard-references" id="guard-environment-comparison"><summary>修改前后的区别</summary><p>DNS 从 25 个国内解析器变为 6 个美国解析器，WebRTC 从暴露 CN IP 变为未暴露，中文环境特征从 57 / 100 降为 23 / 100。</p><div class="guard-comparison"><figure class="guard-evidence"><h4>修改前：2 个高风险问题</h4><a aria-label="放大查看：修改前：2 个高风险问题（新窗口）" href="assets/claude-network/overview-before-5704a90c80c6.png.webp" rel="noopener noreferrer" target="_blank"><img alt="DNS 检测到 25 个国内解析器，WebRTC 暴露 CN IP；中文环境特征为 57 / 100，时区不一致。" decoding="async" height="1200" loading="lazy" sizes="(max-width: 760px) calc(100vw - 80px), 410px" src="assets/claude-network/preview-2f36f5d50dc5-720.webp" srcset="assets/claude-network/preview-2f36f5d50dc5-720.webp 720w, assets/claude-network/preview-e453453406f4-1200.webp 1200w" width="1509"/><span>查看原图</span></a><figcaption>DNS 检测到 25 个国内解析器，WebRTC 暴露 CN IP；中文环境特征为 57 / 100，时区不一致。</figcaption></figure><figure class="guard-evidence"><h4>修改后：没有高风险问题</h4><a aria-label="放大查看：修改后：没有高风险问题（新窗口）" href="assets/claude-network/overview-after-7c6db9b0fcfa.png.webp" rel="noopener noreferrer" target="_blank"><img alt="DNS 未泄露，WebRTC 未暴露，中文环境特征降为 23 / 100；截图仍提示时区不一致及浏览器处于自动化控制状态。" decoding="async" height="1035" loading="lazy" sizes="(max-width: 760px) calc(100vw - 80px), 410px" src="assets/claude-network/preview-001065d807d4-720.webp" srcset="assets/claude-network/preview-001065d807d4-720.webp 720w, assets/claude-network/preview-83b952cc166d-1200.webp 1200w" width="1620"/><span>查看原图</span></a><figcaption>DNS 未泄露，WebRTC 未暴露，中文环境特征降为 23 / 100；截图仍提示时区不一致及浏览器处于自动化控制状态。</figcaption></figure></div><p>这张修改后截图来自当时的调试阶段，仍有时区和自动化状态提示；日常使用请从前文的无调试安全入口打开。</p></details><details class="guard-references" id="guard-brave-result"><summary>Brave 独立检测结果</summary><figure class="guard-evidence guard-evidence-single"><h4>Brave：环境检测概览</h4><a aria-label="放大查看：Brave：环境检测概览（新窗口）" href="assets/claude-network/brave-current-acdeb9ae57f9.png.webp" rel="noopener noreferrer" target="_blank"><img alt="本次 DNS、WebRTC、时区与浏览器语言检查正常，页面显示 B 级；仍有往返延迟提示。" decoding="async" height="1143" loading="lazy" sizes="(max-width: 760px) calc(100vw - 80px), 760px" src="assets/claude-network/preview-93958cd91dce-720.webp" srcset="assets/claude-network/preview-93958cd91dce-720.webp 720w, assets/claude-network/preview-cb5f4cf8f0f9-1200.webp 1200w" width="1496"/><span>查看原图</span></a><figcaption>本次 DNS、WebRTC、时区与浏览器语言检查正常，页面显示 B 级；仍有往返延迟提示。</figcaption></figure></details><div class="guard-command"><h3>独立验收提示词</h3><textarea aria-label="独立验收提示词" id="guard-verify-prompt" readonly="" spellcheck="false">启用 JavaScript 后可生成并复制提示词；也可按照本页文字步骤操作。</textarea><div class="guard-actions"><button class="guard-button" data-guard-copy="guard-verify-prompt" disabled="" type="button">复制验收提示词</button></div><p class="guard-copy-hint" id="guard-verify-hint"></p></div>
+</section>
+<section aria-labelledby="guard-launch-title" class="guard-panel" data-guard-panel="" id="guard-launch" tabindex="-1">
+<h2 id="guard-launch-title">最后，生成安全联网启动入口</h2>
+<p>本机验收通过后，由 Codex 创建并实际测试下面四个入口（前三个为日常使用入口，第四个用于应用或浏览器更新后一键刷新保护）。先连接自己的链式代理，再从对应入口打开，等待出口与保护检查通过后自行登录。</p><div class="guard-table-wrap"><table><thead><tr><th scope="col">用途</th><th scope="col">桌面入口</th></tr></thead><tbody><tr><td>日常网页使用</td><td><strong>Claude Brave 隐私环境（丹佛·英语）</strong></td></tr><tr><td>备用网页入口</td><td>Claude 网页安全环境（丹佛·英语）· Edge</td></tr><tr><td>Claude 桌面软件</td><td>Claude 安全联网（无常驻 DevTools，支持最小化）</td></tr><tr><td>软件／浏览器更新后刷新</td><td><strong>刷新 Claude 新版本保护</strong>（一键核验 Claude 与 Brave 签名并更新 WFP）</td></tr></tbody></table></div>
+<label class="guard-check"><input id="guard-verified" type="checkbox"/><span>我已在本机完成上一页的允许与拒绝测试，确认保护范围和未覆盖项。</span></label>
+<div class="guard-command"><h3>创建本机安全启动入口</h3><textarea aria-label="创建本机安全启动入口" id="guard-launch-prompt" readonly="" spellcheck="false">启用 JavaScript 后可生成并复制提示词；也可按照本页文字步骤操作。</textarea><div class="guard-actions"><button class="guard-button" data-guard-copy="guard-launch-prompt" disabled="" type="button">复制启动方式提示词</button></div><p class="guard-copy-hint" id="guard-launch-hint"></p></div>
+<h3>以后这样使用</h3><ol><li>先打开代理，确认选中的是自己的固定住宅出口；入口节点可以换，最终出口保持不变。</li><li>日常网页用 Brave 隐私入口，Edge 留作备用；桌面软件用【Claude 安全联网】。普通 Brave／Edge 图标不是专用入口。</li><li>网页手动入口与 1.4.0 桌面入口日常均无需打开 DevTools 窗口，桌面版支持切后台或最小化持续监控；后台保护监控器静默运行，正常使用不用每次清缓存。</li><li>出口暂时无法确认也可能触发保护暂停。先查线路与服务，等待复验；持续异常时保存工作、完整退出，再从安全入口打开。</li><li>Claude 桌面版或 Brave 自动更新后若提示版本不一致，先从托盘完整退出对应软件，直接双击<strong>【刷新 Claude 新版本保护】</strong>（Claude 更新需点一次 Windows 管理员 UAC，Brave 单独更新无需 UAC）即可在 10 秒内完成签名核验、WFP 规则原子刷新与面板同步；固定出口或底层配置变更后仍需重新验收，不要改用普通入口绕过错误提示。</li></ol>
+<details class="guard-references"><summary>Claude 桌面版或 Brave 自动更新后突然没网／提示版本不一致？</summary><p>Claude 自动热更新并重启时不会带上专用代理参数，WFP 内核防火墙会立刻按 fail-closed 拦断其直连以防真实 IP 泄露；Brave 更新后文件哈希变化同样会触发拦截。<strong>两步即可恢复：</strong>先从右下角托盘右键彻底退出当前 Claude（或关闭 Brave），再双击桌面的<strong>【刷新 Claude 新版本保护】</strong>按提示确认（Claude 需一次 UAC，Brave 无需 UAC），提示「适配完成」后重新从安全入口启动即可。</p></details><details class="guard-references"><summary>无法连接或提示“环境验证未识别”？</summary><p>先让 Codex 只读检查网关、核心、DNS 和入口跟随器是否就绪，再查选中的最终住宅出口、旧主进程及版本登记。这个提示不一定代表家宽 IP 变了，也可能是后台服务未启动、刚开机 DNS 引导未完成或证据过期；不要直接删锁、放宽白名单或关闭保护。</p></details>
+<details class="guard-references"><summary>人机验证或检测结果有提示？</summary><p>先确认打开的是无调试的日常网页入口，官方浏览器为当前版本，Cookie 和 JavaScript 可用。关闭有冲突的扩展后手动重试，保留网络保护；不要附着自动化工具去检测后再把结果当日常环境。中文字体、设备型号、往返延迟等仍可能显示，不能为了分数删除系统字体或承诺完全不可追踪。</p></details><h3>可选：添加实时运行环境面板</h3>
+<p>部署并验收后，可添加【Claude 运行环境面板】，约每秒自动显示桌面／专用网页的出口、放行或阻断原因、DNS 定向、WebRTC 策略、时区和语言。<strong>关闭面板不影响原保护；执行保护的监控器需要继续运行。</strong></p>
+<p>面板新增的【管理员核验】需要 Windows UAC 确认，只读取实际 WFP 条件，不安装或删除规则；若未准备当前版本的读取器、权限不足或证据过期，显示待验证。读取器须按项目说明从本机真实 EXE 清单准备，不能套用站主的 36 条规则数量。</p><p>“通过”只代表该行注明的证据有效；“异常”请查看具体原因，“待验证”表示证据不足或过期，“未运行”表示对应实例未启动。策略状态不等于重新完成了 DNS、WebRTC 或流量泄露实测。</p>
+<div class="guard-command"><h3>安装与查看面板提示词</h3><textarea aria-label="安装与查看面板提示词" id="guard-monitor-prompt" readonly="" spellcheck="false">启用 JavaScript 后可生成并复制提示词；也可按项目说明操作。</textarea><div class="guard-actions"><button class="guard-button" data-guard-copy="guard-monitor-prompt" disabled="" type="button">复制面板提示词</button></div></div>
+<details class="guard-references"><summary>项目与技术说明</summary><ul><li><a href="https://github.com/SWL-1229/claude-windows-privacy-guard/blob/main/references/manual-browsers.md" rel="noopener noreferrer" target="_blank">新版 Edge／Brave 手动入口说明</a></li><li><a href="https://github.com/SWL-1229/claude-windows-privacy-guard/blob/main/docs/before-after.md" rel="noopener noreferrer" target="_blank">GitHub 前后对比图集</a></li><li><a href="https://github.com/SWL-1229/claude-windows-privacy-guard/tree/main/backend" rel="noopener noreferrer" target="_blank">桌面与网页后端源码、依赖和构建说明</a></li><li><a href="https://github.com/SWL-1229/claude-windows-privacy-guard/tree/main/detector" rel="noopener noreferrer" target="_blank">实时面板使用说明</a></li><li><a href="https://github.com/SWL-1229/claude-windows-privacy-guard/blob/main/references/acceptance.md" rel="noopener noreferrer" target="_blank">逐项验收清单</a></li><li><a href="https://www.electronjs.org/docs/latest/api/web-contents#contentsopendevtoolsoptions" rel="noopener noreferrer" target="_blank">Electron 官方 DevTools 接口</a></li><li><a href="https://github.com/SWL-1229/claude-windows-privacy-guard" rel="noopener noreferrer" target="_blank">开源 Skill 项目</a></li><li><a href="https://github.com/SWL-1229/claude-windows-privacy-guard/blob/main/references/exit-protection.md" rel="noopener noreferrer" target="_blank">保护范围与验收方法</a></li><li><a href="https://github.com/SWL-1229/claude-windows-privacy-guard/blob/main/references/startup-prevention.md" rel="noopener noreferrer" target="_blank">启动与更新排查</a></li><li><a href="https://learn.chatgpt.com/docs/build-skills" rel="noopener noreferrer" target="_blank">OpenAI 官方技能安装与加载说明</a></li></ul><p>只读预检、端口有监听或网页能打开，都不能单独证明固定出口保护有效。账号登录和云端内容仍由读者自行管理。</p></details>
+</section>
+<div class="guard-pager" hidden="" id="guard-pager"><button class="guard-button" id="guard-prev" type="button">上一步</button><button class="guard-button guard-button-primary" id="guard-next" type="button">下一步</button></div>
+<p aria-live="polite" class="guard-status" id="guard-status" role="status"></p>
+</div></div></main>
+<footer class="tutorial-footer"><a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a><p>独立教程 · 免费图文</p></footer><noscript><p class="noscript">本页文字步骤可直接阅读。启用 JavaScript 后可选择路线、填写 IP 并生成可复制提示词。</p></noscript></body></html>

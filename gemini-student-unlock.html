@@ -1,24 +1,519 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>查询 Gemini 学生优惠资格 · AI 使用指南</title>
-  <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="public-guide.css">
-</head>
-<body>
-  <header class="site-header">
-    <nav aria-label="主导航">
-      <a class="brand" href="index.html"><img src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a>
-      <a href="tutorials.html">教程</a>
-      <a href="index.html#share">分享网站</a>
-    </nav>
-  </header>
-  <main><article>
-<h1>查询 Gemini 学生优惠资格</h1>
-<section><h2>查看适用条件</h2><p>用本人 Google 账号访问学生优惠页，核对地区、学校和活动期限。页面显示的可申请条件以当前官方说明为准。</p></section>
-<p><a href="https://one.google.com/ai-student">Google AI 学生优惠</a></p>
-</article></main>
-</body>
-</html>
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN"><head>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#ffffff" name="theme-color"/><meta content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>强制开启 Gemini 学生优惠资格教程 · AI 使用指南</title><link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/site-brand-book.png">
+<link rel="apple-touch-icon" href="assets/site-brand-book.png"><script data-inline-theme="">
+/* Runs before styles so a returning theme (light / dark / mecha) never flashes. */
+(() => {
+  'use strict';
+  const THEME_KEY = 'ai-guide-theme';
+  const EGG_KEY = 'ai-guide-eggs-v1';
+  const TOTAL_EGGS = 30;
+  const root = document.documentElement;
+
+  function isMechaUnlocked() {
+    try {
+      const raw = localStorage.getItem(EGG_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return parsed?.unlocked === true || (Array.isArray(parsed?.found) && parsed.found.length >= TOTAL_EGGS);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function valid(value) {
+    if (value === 'dark') return 'dark';
+    if (value === 'mecha' && isMechaUnlocked()) return 'mecha';
+    return 'light';
+  }
+
+  const icons = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    dark: '<path d="M20.7 13A8.9 8.9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/>',
+    mecha: '<path d="M12 14 3.2 6.8 6 11.6 12 16.5 18 11.6 20.8 6.8Z"/><path d="M12 5v9M8.5 18h7"/>'
+  };
+
+  const labels = { light: '晴昼', dark: '星夜', mecha: 'RX-78' };
+
+  function updateButtons(theme) {
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.classList.add('theme-toggle');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      if (!button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', '切换外观主题，当前：' + labels[theme]);
+      button.title = '当前「' + labels[theme] + '」模式，点击展开三档主题滑块';
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[theme] + '</svg><span>' + labels[theme] + '</span>';
+    });
+  }
+
+  function apply(theme, persist) {
+    theme = valid(theme);
+    const prev = root.dataset.theme;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.content = theme === 'dark' ? '#080611' : (theme === 'mecha' ? '#eef2f7' : '#ffffff');
+    });
+    updateButtons(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+    document.dispatchEvent(new CustomEvent('guide:theme-change', { detail: { theme, prev } }));
+    return theme;
+  }
+
+  let initial = 'light';
+  try { initial = valid(localStorage.getItem(THEME_KEY)); } catch (_) {}
+  apply(initial, false);
+
+  const bind = () => {
+    updateButtons(valid(root.dataset.theme));
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.sliderBound === '1') return;
+        apply(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+      });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+  else bind();
+
+  window.addEventListener('storage', event => {
+    if (event.key === THEME_KEY || event.key === EGG_KEY || event.key === null) {
+      let stored = 'light';
+      try { stored = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+      apply(valid(stored), false);
+    }
+  });
+
+  window.__AI_GUIDE_THEME__ = {
+    get: () => valid(root.dataset.theme),
+    set: (next, persist = true) => apply(next, persist),
+    isMechaUnlocked,
+    refreshButtons: () => updateButtons(valid(root.dataset.theme)),
+  };
+})();
+
+</script><meta content="website" property="og:type"/><meta content="AI 使用指南" property="og:site_name"/><meta content="解决打开 Google One 学生优惠页面提示「无法享受此优惠 / 没有资格」的问题：适用于从未登录或使用过 Google Cloud 的账号，通过 Google Cloud Shell 触发账户验证并手动输入短链到手机浏览器跳转 Play 商店完成验证，刷新即可解锁学生优惠资格。" name="description"/><meta content="强制开启 Gemini 学生优惠资格教程" property="og:title"/><meta content="点进 Google One 学生优惠显示没有资格怎么办？通过首次登录 Google Cloud 激活 Cloud Shell + 手机浏览器手输验证短链，6 步强制解锁学生优惠资格。" property="og:description"/><link href="bundle-gemini-student-unlock-c1ab7195d136.css" rel="stylesheet"/>
+<script defer="" src="static-google-ultra-4deaf93a1384.js"></script>
+<script defer="" src="static-enhance-693700280c38.js?site=local"></script>
+<script defer="" src="static-easter-eggs-a665ab8e9bde.js"></script>
+<script defer="" src="static-motion-system-edef8b0b9ad2.js"></script>
+<link data-local-theme="" href="orange-theme.css" rel="stylesheet"/>
+<script defer="" src="site-navigation.js"></script><meta property="og:image" content="assets/site-brand-book.png">
+<meta property="og:image:width" content="96">
+<meta property="og:image:height" content="96">
+</head><body class="credits-page"><svg aria-hidden="true" class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="t-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+<symbol id="t-external" viewbox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path></symbol>
+<symbol id="t-check" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="t-card" viewbox="0 0 24 24"><rect height="14" rx="3" width="18" x="3" y="5"></rect><path d="M3 10h18M7 15h4"></path></symbol>
+<symbol id="t-book" viewbox="0 0 24 24"><path d="M12 5v16M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2Z"></path></symbol>
+<symbol id="t-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="t-copy" viewbox="0 0 24 24"><rect height="13" rx="2" width="12" x="8" y="8"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></symbol>
+<symbol id="t-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+</defs></svg><a class="skip-link" href="#main">跳到教程内容</a><header class="tutorial-header"><div class="header-inner">
+<a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt=""><span>AI 使用指南</span></a>
+<nav aria-label="主要导航" id="top-nav"><a href="index.html">首页</a><a aria-current="page" href="tutorials.html">教程</a><a data-share="site" href="index.html#share">分享网站</a></nav>
+<a class="back-home" href="index.html">返回首页 <svg class="icon"><use href="#t-arrow"></use></svg></a>
+<button aria-label="切换至深色主题" class="theme-toggle" data-theme-toggle="" type="button"></button>
+<button aria-controls="top-nav" aria-expanded="false" aria-label="打开导航" class="menu-toggle"><svg class="icon"><use href="#t-menu"></use></svg></button>
+</div></header>
+<main class="tutorial-wrap credits-guide su-guide" data-check-key="gemini-student-unlock-checklist-v1" data-credits-reader="gemini-student-unlock-reading-v1" id="main">
+<section aria-labelledby="credits-title" class="credits-intro">
+<div>
+<h1 id="credits-title">强制开启 Gemini 学生优惠资格教程</h1>
+<p>解决点进 Google One 学生优惠页提示<strong>「无法享受此优惠」</strong>的实操方案 · 适用于从未用过 Google Cloud 的账号。</p>
+<p class="credits-meta">图文攻略 · 更新于 <time datetime="2026-12-03">2026年12月3日</time></p>
+</div>
+<button class="button secondary intro-share" data-share="geministudentunlock" type="button">分享教程 <svg aria-hidden="true" class="icon"><use href="#t-copy"></use></svg></button>
+</section>
+<div class="su-return-bar" data-su-from-jp="" hidden="">
+<span>你正在从 <strong>「Google AI Pro 日本学生订阅教程」</strong> 排查无资格问题，完成解锁后可随时一键返回继续订阅。</span>
+<a class="su-return-btn" href="google-pro-jp.html#jp-student-verification">← 返回日区学生订阅（选方案与验证）</a>
+</div>
+<nav aria-label="教程分类" class="topic-tabs topic-cabinet">
+<a class="topic-tile" data-topic="chatgpt" href="tutorials.html?guide=chatgpt"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">ChatGPT 开通</span></span></a>
+<a class="topic-tile" data-topic="apicredits" href="api-credits.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">API 额度领取</span></span></a>
+<a class="topic-tile" data-topic="payment" href="tutorials.html?guide=payment"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="15" rx="3" width="19" x="2.5" y="4.5"></rect><path d="M3 9h18M6.5 15h3M14 15h3.5"></path></svg></span><span class="topic-copy"><span class="topic-title">虚拟卡准备</span></span></a>
+<a class="topic-tile" data-topic="residential" href="residential-ip.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M12 12v5m-4-2 4 2 4-2"></path><circle cx="12" cy="11" r="1"></circle><circle cx="8" cy="15" r="1"></circle><circle cx="16" cy="15" r="1"></circle></svg></span><span class="topic-copy"><span class="topic-title">家宽 IP 配置</span></span></a>
+<a class="topic-tile" data-topic="passport" href="passport.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="19" rx="2.5" width="16" x="4" y="2.5"></rect><circle cx="12" cy="10.5" r="3.2"></circle><path d="M8.8 10.5h6.4M12 7.3a4.6 4.6 0 0 1 0 6.4M12 7.3a4.6 4.6 0 0 0 0 6.4M8.5 17h7"></path></svg></span><span class="topic-copy"><span class="topic-title">护照办理</span></span></a>
+<a class="topic-tile" data-topic="claude" href="tutorials.html?guide=claude"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 教程概要</span></span></a>
+<a class="topic-tile" data-topic="claudesubscribe" href="claude-subscribe.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 订阅</span></span></a>
+<a class="topic-tile" data-topic="claudeguard" href="claude-network.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 固定 IP 保护</span></span></a>
+<a class="topic-tile" data-topic="geminiproxy" href="tutorials.html?guide=geminiproxy"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini 反代接入</span></span></a>
+<a class="topic-tile" data-topic="googleaccount" href="google-account.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">谷歌账号注册</span></span></a>
+<a class="topic-tile" data-topic="googleprojp" href="google-pro-jp.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Google AI Pro 日本学生订阅</span></span></a>
+<a aria-current="page" class="topic-tile" data-topic="geministudentunlock" href="gemini-student-unlock.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">强制开启学生优惠</span></span></a>
+<a class="topic-tile" data-topic="sheeridstudentguide" href="sheerid-student-guide.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">SheerID 材料指南</span></span></a>
+<a class="topic-tile" data-topic="geminiblackfriday" href="gemini-black-friday.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini黑五半价订阅（已结束）</span></span></a>
+<a class="topic-tile" data-topic="googleultra" href="google-ultra.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">google 5×ultra低价区订阅（已失效）</span></span></a>
+<a class="topic-tile" data-topic="claudemigrate" href="tutorials.html?guide=claudemigrate"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="7" x="2" y="4"></rect><rect height="16" rx="2" width="7" x="15" y="4"></rect><path d="M7 12h10m-3-3 3 3-3 3"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 迁移到 Codex</span></span></a>
+<a class="topic-tile" data-topic="cockpit" href="tutorials.html?guide=cockpit"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/codex.svg"/></span><span class="topic-copy"><span class="topic-title">Codex 账号切换</span></span></a>
+<a class="topic-tile" data-topic="grokbot" href="tutorials.html?guide=grokbot"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok Bot <span class="topic-phrase">安装使用</span></span></span></a>
+<a class="topic-tile" data-topic="groktrial" href="grok-trial.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok <span class="topic-phrase">试用教程</span></span></span></a>
+<a class="topic-tile" data-topic="muse" href="tutorials.html?guide=muse"><span aria-hidden="true" class="topic-emblem"><svg class="topic-muse" viewbox="0 0 24 24"><path d="M3 14 8 5 6 18l9-12-2 13 8-10"></path></svg></span><span class="topic-copy"><span class="topic-title">Muse 注册使用</span></span></a>
+<a class="topic-tile" data-topic="more" href="tutorials.html?guide=more"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="7" rx="2" width="7" x="3" y="3"></rect><rect height="7" rx="2" width="7" x="14" y="3"></rect><rect height="7" rx="2" width="7" x="3" y="14"></rect><path d="M14 17.5h7M17.5 14v7"></path></svg></span><span class="topic-copy"><span class="topic-title">更多 AI 教程</span></span></a>
+</nav>
+<div class="credits-layout">
+<aside aria-label="教程步骤" class="credits-sidebar">
+<p class="credits-reading" id="credits-reading">正在阅读 1 / 6 · 阅读进度</p>
+<div class="credits-step-picker" hidden="">
+<label class="sr-only" for="credits-step-select">选择教程步骤</label>
+<select id="credits-step-select">
+<option value="su-scope">01 适用范围与查看资格</option>
+<option value="su-cloud-login">02 登录 Cloud 选地区</option>
+<option value="su-iam">03 菜单进入 IAM 页面</option>
+<option value="su-shell">04 激活 Cloud Shell 验证</option>
+<option value="su-verify">05 手机手输短链（勿扫码）</option>
+<option value="su-done">06 刷新解锁与联动订阅</option>
+</select>
+</div>
+<nav aria-label="强制开启学生优惠步骤目录"><ol>
+<li><a data-credits-step="su-scope" href="#su-scope"><span>01</span>适用范围与查看资格</a></li>
+<li><a data-credits-step="su-cloud-login" href="#su-cloud-login"><span>02</span>登录 Cloud 选地区</a></li>
+<li><a data-credits-step="su-iam" href="#su-iam"><span>03</span>菜单进入 IAM 页面</a></li>
+<li><a data-credits-step="su-shell" href="#su-shell"><span>04</span>激活 Cloud Shell 验证</a></li>
+<li><a data-credits-step="su-verify" href="#su-verify"><span>05</span>手机手输短链（勿扫码）</a></li>
+<li><a data-credits-step="su-done" href="#su-done"><span>06</span>刷新解锁与联动订阅</a></li>
+</ol></nav>
+<p class="credits-storage" id="credits-storage">阅读位置保存在此浏览器</p>
+</aside>
+<div class="credits-body">
+<!-- STEP 01 -->
+<section aria-labelledby="su-scope-title" class="credits-panel" data-credits-panel="" id="su-scope" tabindex="-1">
+<h2 id="su-scope-title">适用范围与查看学生认证资格</h2>
+<p>不少同学点开 Google One 学生优惠页面后，直接弹出<strong>「无法享受此优惠」</strong>，连 SheerID 认证入口都看不到。本教程通过首次激活 Google Cloud Shell 触发一次官方账号身份验证，从而<strong>强制开启学生优惠资格</strong>。</p>
+<div aria-label="本教程核心要点" class="su-facts-grid">
+<div class="su-fact-card">
+<span class="su-fact-label">解决痛点</span>
+<strong class="su-fact-val">无法享受此优惠</strong>
+<span class="su-fact-sub">点开学生优惠页无资格入口</span>
+</div>
+<div class="su-fact-card is-highlight">
+<span class="su-fact-label">适用前提（关键）</span>
+<strong class="su-fact-val">从未用过 Cloud</strong>
+<span class="su-fact-sub">目标账号首次登录 Google Cloud</span>
+</div>
+<div class="su-fact-card">
+<span class="su-fact-label">网络铁律</span>
+<strong class="su-fact-val">IP 与地区一致</strong>
+<span class="su-fact-sub">验日区用日区 IP，验美区用美区 IP</span>
+</div>
+<div class="su-fact-card">
+<span class="su-fact-label">核心避坑</span>
+<strong class="su-fact-val">手输短链不扫码</strong>
+<span class="su-fact-sub">手机浏览器打开 g.co/verify/...</span>
+</div>
+</div>
+<h3>开始前先自检 3 项条件</h3>
+<ul aria-label="操作前自检清单" class="su-checklist">
+<li>
+<label>
+<input data-pp-check="never-cloud" type="checkbox"/>
+<span class="su-check-body">
+<strong>该 Google 账号此前从未登录或使用过 Google Cloud</strong>
+<span class="su-check-desc">本方法利用首次进入 Google Cloud 并激活 Cloud Shell 时触发的官方身份验证；已经开通过 Cloud 的老账号通常不会再弹出这一步。</span>
+</span>
+</label>
+</li>
+<li>
+<label>
+<input data-pp-check="region-ip" type="checkbox"/>
+<span class="su-check-body">
+<strong>已准备好目标优惠地区的稳定 IP（电脑与手机保持同区）</strong>
+<span class="su-check-desc">打算走日区 720 日元/月学生 Pro 就全程挂日本 IP；打算验美区优惠就挂美国 IP。还没有干净 IP 可先看<a href="residential-ip.html">家宽 IP 配置教程</a>。</span>
+</span>
+</label>
+</li>
+<li>
+<label>
+<input data-pp-check="phone-play" type="checkbox"/>
+<span class="su-check-body">
+<strong>手机已安装 Google Play 商店，并登录同一个 Google 账号</strong>
+<span class="su-check-desc">第 5 步在手机浏览器输入验证短链后，会自动跳转至 Google Play / 账号服务完成本人确认。</span>
+</span>
+</label>
+</li>
+</ul>
+<h3>第一步：先打开学生优惠页确认当前状态</h3>
+<p>用目标 Google 账号打开下方官方学生优惠入口，先确认目前是否显示<strong>「无法享受此优惠」</strong>（保持这个标签页别关，最后一步直接切回来刷新即可）。</p>
+<div class="su-url-row">
+<div class="su-url-meta">
+<span>Google One 学生优惠资格页</span>
+<code>https://one.google.com/ai-student</code>
+</div>
+<div class="su-url-actions">
+<a class="credits-button credits-button-primary" href="https://one.google.com/ai-student" rel="noopener noreferrer" target="_blank">打开查看资格 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+<button class="credits-button" data-copy-text="https://one.google.com/ai-student" type="button">复制链接</button>
+</div>
+</div>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Google One 显示无法享受此优惠" href="assets/gemini-student-unlock/step-01-ineligible-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google One 学生优惠页提示无法享受此优惠" decoding="async" height="559" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/gemini-student-unlock/step-01-ineligible-prev.webp" srcset="assets/gemini-student-unlock/step-01-ineligible-prev.webp 960w, assets/gemini-student-unlock/step-01-ineligible-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="su-step-tag">图 1</span>点进 <code>one.google.com/ai-student</code> 后提示「无法享受此优惠」，接下来去 Google Cloud 走完验证流程就能解锁。</figcaption>
+</figure>
+</section>
+<!-- STEP 02 -->
+<section aria-labelledby="su-cloud-login-title" class="credits-panel" data-credits-panel="" id="su-cloud-login" tabindex="-1">
+<h2 id="su-cloud-login-title">首次登录 Google Cloud 并选择对应地区</h2>
+<p>保持与目标优惠地区一致的 IP 连接，用同一个 Google 账号打开下方 Google Cloud 新用户欢迎页。</p>
+<div class="su-url-row">
+<div class="su-url-meta">
+<span>Google Cloud 首次登录入口</span>
+<code>https://console.cloud.google.com/welcome/new?pli=1</code>
+</div>
+<div class="su-url-actions">
+<a class="credits-button credits-button-primary" href="https://console.cloud.google.com/welcome/new?pli=1" rel="noopener noreferrer" target="_blank">打开 Google Cloud <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+<button class="credits-button" data-copy-text="https://console.cloud.google.com/welcome/new?pli=1" type="button">复制链接</button>
+</div>
+</div>
+<aside aria-label="国家地区与 IP 匹配提醒" class="su-tip-box">
+<div class="su-box-head">
+<span class="su-badge">地区铁律</span>
+<strong>你要领哪个区的学生优惠，就挂哪个区的 IP 并选对应国家/地区</strong>
+</div>
+<p>例如：准备开通 <strong>日区 720 日元/月 Google AI Pro</strong>，这里请连接<strong>日本 IP</strong>，并在弹窗「国家/地区」下拉框里选择<strong>日本</strong>；如果验证美区学生优惠，则连接美国 IP 并选美国（下图以美国为例演示）。</p>
+</aside>
+<ol class="su-steps-flow">
+<li>
+<div>
+<strong>核对右上角登录账号无误</strong>
+<p>确认弹窗里的头像和邮箱与刚才提示「无法享受此优惠」的是<strong>同一个 Google 账号</strong>，不对可点右侧「切换账号」。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>选择目标国家/地区并勾选服务条款</strong>
+<p>在「国家/地区」下拉框选择与你当前 IP 一致的地区，勾选「我同意 Google Cloud Platform 服务条款」，最后点击红框中的<strong>「同意并继续」</strong>。</p>
+</div>
+</li>
+</ol>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Google Cloud 欢迎弹窗选择国家地区并同意继续" href="assets/gemini-student-unlock/step-02-cloud-welcome-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Cloud 首次欢迎弹窗，选择国家地区、勾选条款并点击同意并继续" decoding="async" height="559" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/gemini-student-unlock/step-02-cloud-welcome-prev.webp" srcset="assets/gemini-student-unlock/step-02-cloud-welcome-prev.webp 960w, assets/gemini-student-unlock/step-02-cloud-welcome-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="su-step-tag">图 2</span>首次登录弹出欢迎窗口，选好对应国家/地区、勾选条款后点击红框内的「同意并继续」（无需点击上方「免费试用」绑卡）。</figcaption>
+</figure>
+</section>
+<!-- STEP 03 -->
+<section aria-labelledby="su-iam-title" class="credits-panel" data-credits-panel="" id="su-iam" tabindex="-1">
+<h2 id="su-iam-title">打开左上角菜单，进入 IAM 页面</h2>
+<p>进入 Google Cloud 控制台首页后，不需要创建付费项目，直接从左侧导航菜单切到 <strong>IAM</strong> 页面。</p>
+<ol class="su-steps-flow">
+<li>
+<div>
+<strong>点击左上角「≡」导航菜单图标</strong>
+<p>在页面最左上角 Google Cloud 标志旁边，点击红框标出的三条横线菜单按钮，展开左侧产品导航栏。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>依次选择「IAM 和管理」→「IAM」</strong>
+<p>把鼠标移到左侧列表里的<strong>「IAM 和管理」</strong>，在右侧弹出的子菜单里点击第一项<strong>「IAM」</strong>。</p>
+</div>
+</li>
+</ol>
+<div class="su-shot-grid">
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="点击 Google Cloud 左上角导航菜单栏" href="assets/gemini-student-unlock/step-03-menu-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google Cloud 首页红框标出左上角三条横线菜单图标" decoding="async" height="559" loading="lazy" sizes="(max-width:820px) calc(100vw - 78px), 400px" src="assets/gemini-student-unlock/step-03-menu-prev.webp" srcset="assets/gemini-student-unlock/step-03-menu-prev.webp 960w, assets/gemini-student-unlock/step-03-menu-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="su-step-tag">图 3</span>点击左上角红框中的「≡」打开导航菜单。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="菜单中选择 IAM 和管理 -&gt; IAM" href="assets/gemini-student-unlock/step-04-iam-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="左侧菜单悬停 IAM 和管理并点击右侧子菜单 IAM" decoding="async" height="559" loading="lazy" sizes="(max-width:820px) calc(100vw - 78px), 400px" src="assets/gemini-student-unlock/step-04-iam-prev.webp" srcset="assets/gemini-student-unlock/step-04-iam-prev.webp 960w, assets/gemini-student-unlock/step-04-iam-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="su-step-tag">图 4</span>悬停「IAM 和管理」，再点击右侧展开列表中的「IAM」。</figcaption>
+</figure>
+</div>
+</section>
+<!-- STEP 04 -->
+<section aria-labelledby="su-shell-title" class="credits-panel" data-credits-panel="" id="su-shell" tabindex="-1">
+<h2 id="su-shell-title">右上角激活 Cloud Shell，触发账户验证</h2>
+<p>来到 IAM 页面后，直接点击右上角终端图标激活 <strong>Cloud Shell</strong>。Cloud Shell 对所有用户免费，首次启用时会触发 Google 强制账户信任验证。</p>
+<ol class="su-steps-flow">
+<li>
+<div>
+<strong>点击右上角「激活 Cloud Shell」终端图标（<code>&gt;_</code>）</strong>
+<p>在页面右上角通知铃铛左侧，找到带 <code>&gt;_</code> 符号的方框图标（悬停会提示「激活 Cloud Shell (G then S)」），点击激活。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>在底部弹出的 Cloud Shell 窗口点击「继续」</strong>
+<p>屏幕下半部会展开终端面板并弹出欢迎说明（「所有用户都可以免费使用 Cloud Shell」），直接点击红框中的<strong>「继续」</strong>。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>弹出「验证您的账户」时，点击蓝色「验证」按钮</strong>
+<p>终端开始连接时会弹出「验证您的账户」提示，点击红框内的蓝色按钮<strong>「验证」</strong>，页面就会跳转到身份验证页。</p>
+</div>
+</li>
+</ol>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="点击右上角激活 Cloud Shell 图标" href="assets/gemini-student-unlock/step-05-shell-icon-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="IAM 页面右上角红框标出激活 Cloud Shell 图标" decoding="async" height="559" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/gemini-student-unlock/step-05-shell-icon-prev.webp" srcset="assets/gemini-student-unlock/step-05-shell-icon-prev.webp 960w, assets/gemini-student-unlock/step-05-shell-icon-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="su-step-tag">图 5</span>在 IAM 页面右上角点击红框中的「激活 Cloud Shell」终端按钮。</figcaption>
+</figure>
+<div class="su-shot-grid">
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="Cloud Shell 介绍弹窗点击继续" href="assets/gemini-student-unlock/step-06-shell-continue-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Cloud Shell 终端提示框红框标出继续按钮" decoding="async" height="559" loading="lazy" sizes="(max-width:820px) calc(100vw - 78px), 400px" src="assets/gemini-student-unlock/step-06-shell-continue-prev.webp" srcset="assets/gemini-student-unlock/step-06-shell-continue-prev.webp 960w, assets/gemini-student-unlock/step-06-shell-continue-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="su-step-tag">图 6</span>底部出现 Cloud Shell 终端介绍框，点击「继续」。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="验证您的账户弹窗点击验证" href="assets/gemini-student-unlock/step-07-shell-verify-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Cloud Shell 连接中弹出验证您的账户，红框标出蓝色验证按钮" decoding="async" height="559" loading="lazy" sizes="(max-width:820px) calc(100vw - 78px), 400px" src="assets/gemini-student-unlock/step-07-shell-verify-prev.webp" srcset="assets/gemini-student-unlock/step-07-shell-verify-prev.webp 960w, assets/gemini-student-unlock/step-07-shell-verify-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="su-step-tag">图 7</span>随后弹出「验证您的账户」，点击红框内的蓝色「验证」。</figcaption>
+</figure>
+</div>
+</section>
+<!-- STEP 05 -->
+<section aria-labelledby="su-verify-title" class="credits-panel" data-credits-panel="" id="su-verify" tabindex="-1">
+<h2 id="su-verify-title">手机手输验证短链跳 Play 商店（核心避坑）</h2>
+<aside aria-label="重要避坑提醒" class="su-danger-box">
+<div class="su-box-head">
+<span class="su-badge is-danger">切勿扫码</span>
+<strong>这一步一定不要直接扫二维码！把红框里的短链手动输进手机浏览器</strong>
+</div>
+<p>点击「验证」后会跳转到带有二维码的 <em>Verify your info to continue</em> 页面。<strong>千万不要拿微信或系统相机去扫这个二维码！</strong>请把二维码下方红框里这段验证短链（形如 <code class="su-code-inline">g.co/verify/bLNCxxxx</code>）一字不差地手动输入到<strong>手机浏览器</strong>地址栏中打开。</p>
+</aside>
+<ol class="su-steps-flow">
+<li>
+<div>
+<strong>在电脑端找到红框内的 <code>g.co/verify/...</code> 验证短链</strong>
+<p>忽略右侧二维码，看清下方文字中加粗的短链（区分大小写，每个人的后缀密令不同，以自己电脑屏幕显示的为准）。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>在手机浏览器地址栏手动输入短链并打开</strong>
+<p>确认手机已连上与电脑一致地区的网络、且已登录同一个 Google 账号；打开手机浏览器（推荐 Chrome 或系统自带浏览器），输入刚才的 <code class="su-code-inline">g.co/verify/...</code> 并访问。</p>
+</div>
+</li>
+<li>
+<div>
+<strong>自动跳转 Google Play 验证页，点击「是，继续」</strong>
+<p>访问后会自动拉起 Google Play 商店 / Google 账号本机验证页面，提示<strong>「您是在尝试验证自己的信息吗？」</strong>。核对下方显示的设备（如 Windows）、位置与时间无误后，点击右下角红框内的<strong>「是，继续」</strong>。</p>
+</div>
+</li>
+</ol>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="电脑端验证页面：忽略二维码，记录下方红框短链" href="assets/gemini-student-unlock/step-08-verify-link-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Verify your info to continue 页面，红框标出二维码下方的 g.co/verify 短链" decoding="async" height="583" loading="lazy" sizes="(max-width:760px) calc(100vw - 78px), (max-width:1100px) calc(100vw - 330px), 800px" src="assets/gemini-student-unlock/step-08-verify-link-prev.webp" srcset="assets/gemini-student-unlock/step-08-verify-link-prev.webp 960w, assets/gemini-student-unlock/step-08-verify-link-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="su-step-tag">图 8</span>不要扫右侧二维码！手动记录红框圈出来的 <code>g.co/verify/...</code> 短链密令（注意区分大小写）。</figcaption>
+</figure>
+<div class="su-shot-grid">
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="在手机浏览器地址栏输入 g.co/verify 短链" href="assets/gemini-student-unlock/step-09-mobile-url-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="手机浏览器地址栏输入 g.co/verify 验证短链" decoding="async" height="422" loading="lazy" sizes="(max-width:820px) calc(100vw - 78px), 400px" src="assets/gemini-student-unlock/step-09-mobile-url-prev.webp" srcset="assets/gemini-student-unlock/step-09-mobile-url-prev.webp 960w, assets/gemini-student-unlock/step-09-mobile-url-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="su-step-tag">图 9</span>把电脑上的验证短链手动输进手机浏览器地址栏打开，页面会自动跳转到 Play 商店 / 账号验证流程。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="手机端提示您是在尝试验证自己的信息吗，点击是继续" href="assets/gemini-student-unlock/step-10-mobile-confirm-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="手机端 Google 验证页显示设备 Windows 和位置，右下角红框标出是，继续按钮" decoding="async" height="1024" loading="lazy" sizes="(max-width:820px) calc(100vw - 78px), 380px" src="assets/gemini-student-unlock/step-10-mobile-confirm-prev.webp" srcset="assets/gemini-student-unlock/step-10-mobile-confirm-prev.webp 560w, assets/gemini-student-unlock/step-10-mobile-confirm-full.webp 670w" width="670"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="su-step-tag">图 10</span>核对设备与位置信息一致后，点击右下角红框内的「是，继续」完成验证。</figcaption>
+</figure>
+</div>
+</section>
+<!-- STEP 06 -->
+<section aria-labelledby="su-done-title" class="credits-panel" data-credits-panel="" id="su-done" tabindex="-1">
+<h2 id="su-done-title">回到账户主页，刷新即刻解锁学生资格</h2>
+<aside aria-label="验证完成说明" class="su-success-box">
+<div class="su-box-head">
+<span class="su-badge is-success">验证通过</span>
+<strong>自动跳回 Google 账号主页就代表大功告成！</strong>
+</div>
+<p>手机端点击「是，继续」通过后，电脑页面会自动跳转回 <strong>Google 账号首页</strong>（图 11）。此时不需要再管 Cloud Shell，直接切回第 1 步显示「无法享受此优惠」的学生页面刷新，即可看到<strong>「大学生专属优惠」</strong>与蓝色「获取学生优惠」按钮！</p>
+</aside>
+<div class="su-shot-grid">
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="验证完成后自动跳转回 Google 账号主页" href="assets/gemini-student-unlock/step-11-account-home-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="验证通过后自动跳转回 Google 账号首页" decoding="async" height="559" loading="lazy" sizes="(max-width:820px) calc(100vw - 78px), 400px" src="assets/gemini-student-unlock/step-11-account-home-prev.webp" srcset="assets/gemini-student-unlock/step-11-account-home-prev.webp 960w, assets/gemini-student-unlock/step-11-account-home-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="su-step-tag">图 11</span>跳转回 Google 账号首页，代表本次 Cloud Shell 强制身份验证已经生效。</figcaption>
+</figure>
+<figure class="credits-figure">
+<a class="credits-image-link" data-credits-image="刷新 one.google.com/ai-student 成功显示大学生专属优惠" href="assets/gemini-student-unlock/step-12-offer-unlocked-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="刷新 Google One 学生页后成功显示大学生专属优惠与获取学生优惠按钮" decoding="async" height="559" loading="lazy" sizes="(max-width:820px) calc(100vw - 78px), 400px" src="assets/gemini-student-unlock/step-12-offer-unlocked-prev.webp" srcset="assets/gemini-student-unlock/step-12-offer-unlocked-prev.webp 960w, assets/gemini-student-unlock/step-12-offer-unlocked-full.webp 1024w" width="1024"/>
+<span class="credits-image-open">放大原图 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></span>
+</a>
+<figcaption><span class="su-step-tag">图 12</span>回到 <code>one.google.com/ai-student</code> 刷新页面，立刻出现「大学生专属优惠」与蓝色领取入口！</figcaption>
+</figure>
+</div>
+<div class="credits-actions">
+<a class="credits-button credits-button-primary" href="https://one.google.com/ai-student" rel="noopener noreferrer" target="_blank">回到学生优惠页刷新验证 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a>
+<a class="credits-button" href="google-pro-jp.html#jp-student-verification">继续日区学生 Pro 订阅（720 日元/月）<svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="credits-button" href="sheerid-student-guide.html">查看 SheerID 真实材料指南 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+<h3>下一步联动教程</h3>
+<div aria-label="相关联动教程" class="su-next-grid">
+<a class="su-next-card is-primary" href="google-pro-jp.html#jp-student-verification">
+<strong>Google AI Pro 日本学生订阅（720 日元/月）</strong>
+<span>资格已解锁！返回「选方案与验证」继续 SheerID 学生认证、绑卡与付款，在反重力解锁 Gemini 4 模型。</span>
+<em>继续订阅流程 →</em>
+</a>
+<a class="su-next-card" href="tutorials.html?guide=payment">
+<strong>虚拟卡准备教程（美国 Visa）</strong>
+<span>订阅日区或海外学生优惠需要支持扣款的 Visa / 万事达卡，没卡可按图准备虚拟卡。</span>
+<em>查看开卡步骤 →</em>
+</a>
+<a class="su-next-card" href="residential-ip.html">
+<strong>家宽 IP 配置教程</strong>
+<span>验证前后的网络地区与纯净度非常关键，确保验证与订阅阶段 IP 稳定不跳区。</span>
+<em>查看住宅 IP 配置 →</em>
+</a>
+<a class="su-next-card" href="google-account.html">
+<strong>外区谷歌账号注册教程</strong>
+<span>如果当前账号已用过 Cloud 无法触发验证，可以按双路线注册一个干净的新外区谷歌账号。</span>
+<em>注册干净新号 →</em>
+</a>
+</div>
+<h3>常见问题排查</h3>
+<div class="credits-faq">
+<details>
+<summary>激活 Cloud Shell 后直接进了终端，没有弹出「验证您的账户」怎么办？</summary>
+<p>大概率是因为这个 Google 账号此前已经登录或使用过 Google Cloud，或者当前风控评分已免除该弹窗。本方法主要适用于<strong>从未用过 Google Cloud 的新号或未初始化账号</strong>；若旧号仍提示无资格，建议先核对账号服务地区、Play 付款档案地区，或注册新外区账号再试。</p>
+</details>
+<details>
+<summary>为什么一定不要扫二维码，而是要把短链手输进手机浏览器？</summary>
+<p>直接用微信、QQ 或部分国产扫码工具扫码，会在内置 WebView 打开导致无法拉起 Google Play 本机验证服务，极易报错或陷入死循环。把 <code>g.co/verify/...</code> 手动输入到手机 Chrome / 系统浏览器，可以正常唤起 Play 商店完成强身份确认。</p>
+</details>
+<details>
+<summary>刷新后看到的是美区 US$0 而不是日区 ¥720 怎么办？</summary>
+<p>优惠页展示哪个地区的套餐，取决于你的<strong>当前 IP、Google 账号服务地区与 Play 付款档案地区</strong>。想订阅每月 720 日元的日区付费 Pro，请按<a href="google-pro-jp.html">「Google AI Pro 日本学生订阅教程」</a>第 2、3 步先将账号地区与 Play 付款资料统一到日本，并在日本 IP 下完成本次 Cloud 地区选择与刷新。</p>
+</details>
+</div>
+</section>
+<nav aria-label="翻页" class="credits-pager" hidden="" id="credits-pager">
+<button class="credits-button" id="credits-prev" type="button">上一步</button>
+<button class="credits-button credits-button-primary" id="credits-next" type="button">下一步</button>
+</nav>
+</div>
+</div>
+</main>
+<footer class="tutorial-footer"><a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a><p>独立教程 · 免费图文</p></footer><noscript><p class="noscript">所有步骤与截图均可直接阅读，点击截图可查看原图。启用 JavaScript 后可分步阅读并保存位置。</p></noscript></body></html>

@@ -1,25 +1,898 @@
-<!doctype html>
-<html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>创建与保护 Google 账号 · AI 使用指南</title>
-  <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="public-guide.css">
-</head>
-<body>
-  <header class="site-header">
-    <nav aria-label="主导航">
-      <a class="brand" href="index.html"><img src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a>
-      <a href="tutorials.html">教程</a>
-      <a href="index.html#share">分享网站</a>
-    </nav>
-  </header>
-  <main><article>
-<h1>创建与保护 Google 账号</h1>
-<section><h2>创建个人账号</h2><p>打开 Google 账号入口，选择创建个人账号，按页面要求填写本人资料并完成验证。</p></section>
-<section><h2>设置恢复方式</h2><p>在账号的安全设置中添加本人可访问的恢复邮箱或手机号。按使用习惯设置通行密钥或两步验证，并妥善保存备用验证码。</p></section>
-<p><a href="https://myaccount.google.com/">Google 账号</a></p>
-</article></main>
-</body>
-</html>
+<!DOCTYPE html>
+
+<html data-theme="light" lang="zh-CN"><head>
+<script>document.documentElement.classList.add("ga-scripted");</script>
+<meta charset="utf-8"/><meta content="width=device-width, initial-scale=1" name="viewport"/><meta content="#ffffff" name="theme-color"/><meta content="form-action 'none'; connect-src 'none'; object-src 'none'; base-uri 'self'" http-equiv="Content-Security-Policy"/><title>如何顺利注册一个外区谷歌账号？ · AI 使用指南</title><link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="96x96" href="assets/site-brand-book.png">
+<link rel="apple-touch-icon" href="assets/site-brand-book.png"><script data-inline-theme="">
+/* Runs before styles so a returning theme (light / dark / mecha) never flashes. */
+(() => {
+  'use strict';
+  const THEME_KEY = 'ai-guide-theme';
+  const EGG_KEY = 'ai-guide-eggs-v1';
+  const TOTAL_EGGS = 30;
+  const root = document.documentElement;
+
+  function isMechaUnlocked() {
+    try {
+      const raw = localStorage.getItem(EGG_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      return parsed?.unlocked === true || (Array.isArray(parsed?.found) && parsed.found.length >= TOTAL_EGGS);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function valid(value) {
+    if (value === 'dark') return 'dark';
+    if (value === 'mecha' && isMechaUnlocked()) return 'mecha';
+    return 'light';
+  }
+
+  const icons = {
+    light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
+    dark: '<path d="M20.7 13A8.9 8.9 0 0 1 11 3.3 9 9 0 1 0 20.7 13Z"/>',
+    mecha: '<path d="M12 14 3.2 6.8 6 11.6 12 16.5 18 11.6 20.8 6.8Z"/><path d="M12 5v9M8.5 18h7"/>'
+  };
+
+  const labels = { light: '晴昼', dark: '星夜', mecha: 'RX-78' };
+
+  function updateButtons(theme) {
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.classList.add('theme-toggle');
+      button.type = 'button';
+      button.setAttribute('aria-haspopup', 'dialog');
+      if (!button.hasAttribute('aria-expanded')) button.setAttribute('aria-expanded', 'false');
+      button.setAttribute('aria-label', '切换外观主题，当前：' + labels[theme]);
+      button.title = '当前「' + labels[theme] + '」模式，点击展开三档主题滑块';
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + icons[theme] + '</svg><span>' + labels[theme] + '</span>';
+    });
+  }
+
+  function apply(theme, persist) {
+    theme = valid(theme);
+    const prev = root.dataset.theme;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+      meta.content = theme === 'dark' ? '#080611' : (theme === 'mecha' ? '#eef2f7' : '#ffffff');
+    });
+    updateButtons(theme);
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (_) {}
+    }
+    document.dispatchEvent(new CustomEvent('guide:theme-change', { detail: { theme, prev } }));
+    return theme;
+  }
+
+  let initial = 'light';
+  try { initial = valid(localStorage.getItem(THEME_KEY)); } catch (_) {}
+  apply(initial, false);
+
+  const bind = () => {
+    updateButtons(valid(root.dataset.theme));
+    document.querySelectorAll('[data-theme-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (button.dataset.sliderBound === '1') return;
+        apply(root.dataset.theme === 'light' ? 'dark' : 'light', true);
+      });
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind, { once: true });
+  else bind();
+
+  window.addEventListener('storage', event => {
+    if (event.key === THEME_KEY || event.key === EGG_KEY || event.key === null) {
+      let stored = 'light';
+      try { stored = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+      apply(valid(stored), false);
+    }
+  });
+
+  window.__AI_GUIDE_THEME__ = {
+    get: () => valid(root.dataset.theme),
+    set: (next, persist = true) => apply(next, persist),
+    isMechaUnlocked,
+    refreshButtons: () => updateButtons(valid(root.dataset.theme)),
+  };
+})();
+
+</script><meta content="website" property="og:type"/><meta content="AI 使用指南" property="og:site_name"/><meta content="图解外区谷歌账号注册双路线教程：支持使用 Gmail App 注册（推荐）与使用谷歌官网注册，涵盖 IP 检测、账号创建、两步验证与安全设置。" name="description"/><meta content="如何顺利注册一个外区谷歌账号？" property="og:title"/><meta content="图解外区谷歌账号注册双路线教程：支持使用 Gmail App 注册（推荐）与使用谷歌官网注册，涵盖 IP 检测、账号创建、两步验证与安全设置。" property="og:description"/><link href="bundle-google-account-0858090182dd.css" rel="stylesheet"/>
+<script defer="" src="static-google-ultra-4deaf93a1384.js"></script><script defer="" src="static-enhance-693700280c38.js?site=local"></script> <script defer="" src="static-easter-eggs-a665ab8e9bde.js"></script>
+<script defer="" src="static-motion-system-edef8b0b9ad2.js"></script>
+<link data-local-theme="" href="orange-theme.css" rel="stylesheet"/>
+<script defer="" src="site-navigation.js"></script><meta property="og:image" content="assets/site-brand-book.png">
+<meta property="og:image:width" content="96">
+<meta property="og:image:height" content="96">
+</head><body class="credits-page"><svg aria-hidden="true" class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="t-arrow" viewbox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+<symbol id="t-external" viewbox="0 0 24 24"><path d="M14 4h6v6m0-6L10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"></path></symbol>
+<symbol id="t-check" viewbox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+<symbol id="t-card" viewbox="0 0 24 24"><rect height="14" rx="3" width="18" x="3" y="5"></rect><path d="M3 10h18M7 15h4"></path></symbol>
+<symbol id="t-book" viewbox="0 0 24 24"><path d="M12 5v16M3 4c4-1 7 0 9 2 2-2 5-3 9-2v15c-4-1-7 0-9 2-2-2-5-3-9-2Z"></path></symbol>
+<symbol id="t-plus" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></symbol>
+<symbol id="t-copy" viewbox="0 0 24 24"><rect height="13" rx="2" width="12" x="8" y="8"></rect><path d="M15 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3"></path></symbol>
+<symbol id="t-menu" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></symbol>
+</defs></svg><a class="skip-link" href="#main">跳到教程内容</a><header class="tutorial-header"><div class="header-inner">
+<a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt=""><span>AI 使用指南</span></a>
+<nav aria-label="主要导航" id="top-nav"><a href="index.html">首页</a><a aria-current="page" href="tutorials.html">教程</a><a data-share="site" href="index.html#share">分享网站</a></nav>
+<a class="back-home" href="index.html">返回首页 <svg class="icon"><use href="#t-arrow"></use></svg></a>
+<button aria-label="切换至深色主题" class="theme-toggle" data-theme-toggle="" type="button"></button>
+<button aria-controls="top-nav" aria-expanded="false" aria-label="打开导航" class="menu-toggle"><svg class="icon"><use href="#t-menu"></use></svg></button>
+</div></header>
+<main class="tutorial-wrap credits-guide google-account-guide" data-credits-reader="google-account-reading-v1" data-ga-default-method="gmail" id="main">
+<svg aria-hidden="true" class="svg-defs"><defs>
+<symbol id="ga-expand" viewbox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"></path></symbol>
+</defs></svg>
+<section aria-labelledby="credits-title" class="credits-intro">
+<div>
+<h1 id="credits-title">如何顺利注册一个外区谷歌账号？</h1>
+<p><span>AI扫盲系列</span><span aria-hidden="true"> · </span><span>玩家22186848</span></p>
+</div>
+<button class="button secondary intro-share" data-share="googleaccount" type="button">分享教程 <svg aria-hidden="true" class="icon"><use href="#t-copy"></use></svg></button>
+</section>
+<nav aria-label="教程分类" class="topic-tabs topic-cabinet">
+<a class="topic-tile" data-topic="chatgpt" href="tutorials.html?guide=chatgpt"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">ChatGPT 开通</span></span></a>
+<a class="topic-tile" data-topic="apicredits" href="api-credits.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/openai.svg"/></span><span class="topic-copy"><span class="topic-title">API 额度领取</span></span></a>
+<a class="topic-tile" data-topic="payment" href="tutorials.html?guide=payment"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="15" rx="3" width="19" x="2.5" y="4.5"></rect><path d="M3 9h18M6.5 15h3M14 15h3.5"></path></svg></span><span class="topic-copy"><span class="topic-title">虚拟卡准备</span></span></a>
+<a class="topic-tile" data-topic="residential" href="residential-ip.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M12 12v5m-4-2 4 2 4-2"></path><circle cx="12" cy="11" r="1"></circle><circle cx="8" cy="15" r="1"></circle><circle cx="16" cy="15" r="1"></circle></svg></span><span class="topic-copy"><span class="topic-title">家宽 IP 配置</span></span></a>
+<a class="topic-tile" data-topic="passport" href="passport.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="19" rx="2.5" width="16" x="4" y="2.5"></rect><circle cx="12" cy="10.5" r="3.2"></circle><path d="M8.8 10.5h6.4M12 7.3a4.6 4.6 0 0 1 0 6.4M12 7.3a4.6 4.6 0 0 0 0 6.4M8.5 17h7"></path></svg></span><span class="topic-copy"><span class="topic-title">护照办理</span></span></a>
+<a class="topic-tile" data-topic="claude" href="tutorials.html?guide=claude"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 教程概要</span></span></a>
+<a class="topic-tile" data-topic="claudesubscribe" href="claude-subscribe.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/claude-color.svg"/></span><span class="topic-copy"><span class="topic-title">Claude 订阅</span></span></a>
+<a class="topic-tile" data-topic="claudeguard" href="claude-network.html"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><path d="M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 固定 IP 保护</span></span></a>
+<a class="topic-tile" data-topic="geminiproxy" href="tutorials.html?guide=geminiproxy"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini 反代接入</span></span></a>
+<a aria-current="page" class="topic-tile" data-topic="googleaccount" href="google-account.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">谷歌账号注册</span></span></a>
+<a class="topic-tile" data-topic="googleprojp" href="google-pro-jp.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Google AI Pro 日本学生订阅</span></span></a>
+<a class="topic-tile" data-topic="geministudentunlock" href="gemini-student-unlock.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">强制开启学生优惠</span></span></a>
+<a class="topic-tile" data-topic="sheeridstudentguide" href="sheerid-student-guide.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">SheerID 材料指南</span></span></a>
+<a class="topic-tile" data-topic="geminiblackfriday" href="gemini-black-friday.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">Gemini黑五半价订阅（已结束）</span></span></a>
+<a class="topic-tile" data-topic="googleultra" href="google-ultra.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand" src="assets/gemini-color.svg"/></span><span class="topic-copy"><span class="topic-title">google 5×ultra低价区订阅（已失效）</span></span></a>
+<a class="topic-tile" data-topic="claudemigrate" href="tutorials.html?guide=claudemigrate"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="16" rx="2" width="7" x="2" y="4"></rect><rect height="16" rx="2" width="7" x="15" y="4"></rect><path d="M7 12h10m-3-3 3 3-3 3"></path></svg></span><span class="topic-copy"><span class="topic-title">Claude 迁移到 Codex</span></span></a>
+<a class="topic-tile" data-topic="cockpit" href="tutorials.html?guide=cockpit"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/codex.svg"/></span><span class="topic-copy"><span class="topic-title">Codex 账号切换</span></span></a>
+<a class="topic-tile" data-topic="grokbot" href="tutorials.html?guide=grokbot"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok Bot <span class="topic-phrase">安装使用</span></span></span></a>
+<a class="topic-tile" data-topic="groktrial" href="grok-trial.html"><span aria-hidden="true" class="topic-emblem"><img alt="" class="topic-brand topic-brand-monochrome" src="assets/grok.svg"/></span><span class="topic-copy"><span class="topic-title">Grok <span class="topic-phrase">试用教程</span></span></span></a>
+<a class="topic-tile" data-topic="muse" href="tutorials.html?guide=muse"><span aria-hidden="true" class="topic-emblem"><svg class="topic-muse" viewbox="0 0 24 24"><path d="M3 14 8 5 6 18l9-12-2 13 8-10"></path></svg></span><span class="topic-copy"><span class="topic-title">Muse 注册使用</span></span></a>
+<a class="topic-tile" data-topic="more" href="tutorials.html?guide=more"><span aria-hidden="true" class="topic-emblem"><svg viewbox="0 0 24 24"><rect height="7" rx="2" width="7" x="3" y="3"></rect><rect height="7" rx="2" width="7" x="14" y="3"></rect><rect height="7" rx="2" width="7" x="3" y="14"></rect><path d="M14 17.5h7M17.5 14v7"></path></svg></span><span class="topic-copy"><span class="topic-title">更多 AI 教程</span></span></a>
+</nav>
+<div class="credits-layout">
+<aside aria-label="教程步骤" class="credits-sidebar">
+<div class="ga-sidebar-method">
+<span class="ga-sidebar-method-kicker">当前注册方式</span>
+<span class="ga-sidebar-method-name" data-ga-current-method-label="">使用 Gmail 注册（推荐）</span>
+</div>
+<p class="credits-reading" id="credits-reading">教程目录</p>
+<div class="credits-step-picker" hidden=""><label class="sr-only" for="credits-step-select">选择教程步骤</label>
+<select id="credits-step-select">
+<option value="ga-intro">01 引言</option>
+<option value="ga-prepare">02 前期准备</option>
+<option value="ga-gmail-create">03 在 Gmail 创建账号</option>
+<option value="ga-gmail-security">04 安全建议与辅助验证</option>
+<option value="ga-gmail-2fa">05 验证器与两步验证</option>
+<option value="ga-gmail-finish">06 完成登录与注意事项</option>
+</select>
+</div>
+<nav aria-label="步骤目录"><ol>
+<li data-ga-methods="all"><a data-credits-step="ga-intro" href="#ga-intro"><span aria-hidden="true">01</span>引言</a></li>
+<li data-ga-methods="all"><a data-credits-step="ga-prepare" href="#ga-prepare"><span aria-hidden="true">02</span>前期准备</a></li>
+<li data-ga-methods="gmail"><a data-credits-step="ga-gmail-create" href="#ga-gmail-create"><span aria-hidden="true">03</span>在 Gmail 创建账号</a></li>
+<li data-ga-methods="gmail"><a data-credits-step="ga-gmail-security" href="#ga-gmail-security"><span aria-hidden="true">04</span>安全建议与辅助验证</a></li>
+<li data-ga-methods="gmail"><a data-credits-step="ga-gmail-2fa" href="#ga-gmail-2fa"><span aria-hidden="true">05</span>验证器与两步验证</a></li>
+<li data-ga-methods="gmail"><a data-credits-step="ga-gmail-finish" href="#ga-gmail-finish"><span aria-hidden="true">06</span>完成登录与注意事项</a></li>
+<li data-ga-methods="web" hidden=""><a data-credits-step="ga-create" href="#ga-create"><span aria-hidden="true">03</span>创建账号</a></li>
+<li data-ga-methods="web" hidden=""><a data-credits-step="ga-scan" href="#ga-scan"><span aria-hidden="true">04</span>扫码验证</a></li>
+<li data-ga-methods="web" hidden=""><a data-credits-step="ga-region" href="#ga-region"><span aria-hidden="true">05</span>确认账号归属地</a></li>
+<li data-ga-methods="web" hidden=""><a data-credits-step="ga-security" href="#ga-security"><span aria-hidden="true">06</span>账号安全</a></li>
+<li data-ga-methods="web" hidden=""><a data-credits-step="ga-notes" href="#ga-notes"><span aria-hidden="true">07</span>注意事项</a></li>
+</ol></nav>
+<p class="credits-storage" id="credits-storage">阅读位置保存在此浏览器</p>
+</aside>
+<article aria-labelledby="credits-title" class="credits-body">
+<section aria-labelledby="ga-intro-title" class="credits-panel" data-credits-panel="" data-ga-methods="all" id="ga-intro" tabindex="-1">
+<h2 id="ga-intro-title">引言</h2>
+<div class="ga-prose">
+<p>2026年11月11日开始，谷歌大模型开始重新登顶，未来的大语言模型格局或许会发生改变，Anthropic会仍旧保持限制中国用户使用，而Openai因为各方资源协调问题会逐渐式微，因而现在入坑Gemini是很好的选择，所以近期对谷歌邮箱注册的需求量很高，这个是写教程的原因。</p>
+<p>注册谷歌账号的关键点在于IP纯净度，只要IP纯净度高，这个谷歌账号随便就可注册。</p>
+<aside class="credits-note"><p>本教程现已提供 <strong>使用 Gmail 注册（推荐）</strong> 与 <strong>使用谷歌官网注册</strong> 两种完整方法，点击下方「下一步」进入「前期准备」即可自由选择注册方式。</p></aside>
+</div>
+</section>
+<section aria-labelledby="ga-prepare-title" class="credits-panel" data-credits-panel="" data-ga-methods="all" id="ga-prepare" tabindex="-1">
+<h2 id="ga-prepare-title">前期准备</h2>
+<div class="ga-method-picker" data-ga-method-switcher="">
+<div class="ga-method-picker-head">
+<p class="ga-method-kicker">第一步：选择你要使用的注册方式</p>
+<p class="ga-method-hint">两种方式都需要纯净家宽 IP。点选方式后，本页需要下载的 App 与左侧后续步骤会自动同步切换。</p>
+</div>
+<div aria-label="选择谷歌账号注册方式" class="ga-method-grid" role="group">
+<button aria-pressed="true" class="ga-method-card is-selected" data-ga-method-btn="gmail" type="button">
+<span class="ga-method-top">
+<span aria-hidden="true" class="ga-method-icon"><svg aria-hidden="true" fill="none" viewbox="0 0 24 24"><path d="M3 6.75A1.75 1.75 0 0 1 4.75 5h.75L12 10.1 18.5 5h.75A1.75 1.75 0 0 1 21 6.75V18a1 1 0 0 1-1 1h-2.5v-8.4L12 14.9 6.5 10.6V19H4a1 1 0 0 1-1-1V6.75Z" fill="#EA4335"></path><path d="M3 7.5V18a1 1 0 0 0 1 1h2.5v-8.4L3 7.5Z" fill="#4285F4"></path><path d="M21 7.5V18a1 1 0 0 1-1 1h-2.5v-8.4L21 7.5Z" fill="#34A853"></path><path d="M17.5 10.6V5h1.75A1.75 1.75 0 0 1 21 6.75v.75l-3.5 3.1Z" fill="#FBBC05"></path></svg></span>
+<span class="ga-method-badge">推荐</span>
+<span aria-hidden="true" class="ga-method-check"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span>
+</span>
+<strong class="ga-method-title">使用 Gmail 注册</strong>
+<span class="ga-method-desc">通过手机端 Gmail App 直接创建账号，再按顺序完成安全建议、身份验证器与两步验证，流程稳、避开网页扫码难题。</span>
+<span class="ga-method-meta">需下载 Gmail App · 共 6 步</span>
+</button>
+<button aria-pressed="false" class="ga-method-card" data-ga-method-btn="web" type="button">
+<span class="ga-method-top">
+<span aria-hidden="true" class="ga-method-icon"><svg aria-hidden="true" fill="none" viewbox="0 0 24 24"><path d="M21.35 12.23c0-.68-.06-1.34-.18-1.97H12v3.73h5.24a4.48 4.48 0 0 1-1.94 2.94v2.44h3.14c1.84-1.7 2.91-4.2 2.91-7.14Z" fill="#4285F4"></path><path d="M12 21.75c2.63 0 4.84-.87 6.45-2.38l-3.14-2.44c-.87.58-1.98.93-3.31.93-2.55 0-4.71-1.72-5.48-4.03H3.28v2.52A9.74 9.74 0 0 0 12 21.75Z" fill="#34A853"></path><path d="M6.52 13.83a5.86 5.86 0 0 1 0-3.66V7.65H3.28a9.74 9.74 0 0 0 0 8.7l3.24-2.52Z" fill="#FBBC05"></path><path d="M12 6.14c1.43 0 2.71.49 3.72 1.46l2.79-2.79C16.83 3.24 14.63 2.25 12 2.25A9.74 9.74 0 0 0 3.28 7.65l3.24 2.52C7.29 7.86 9.45 6.14 12 6.14Z" fill="#EA4335"></path></svg></span>
+<span class="ga-method-badge ga-method-badge--alt">备选方式</span>
+<span aria-hidden="true" class="ga-method-check"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span>
+</span>
+<strong class="ga-method-title">使用谷歌官网注册</strong>
+<span class="ga-method-desc">在电脑浏览器打开 Google 官网创建账号，配合手机端 Google App 扫码完成验证并检查归属地。</span>
+<span class="ga-method-meta">需下载 Google App · 共 7 步</span>
+</button>
+</div>
+</div>
+<div class="ga-split">
+<div class="ga-prose">
+<h3>1. 干净并且稳定的 IP（用之前先测一下 IP 纯净度）</h3>
+<nav aria-label="IP 检测" class="credits-actions"><a class="credits-button" href="https://ippure.com/" rel="noopener noreferrer" target="_blank">https://ippure.com/ <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></nav>
+<p>需要用纯净的家宽IP才能进行</p>
+<p>若IP不纯洁则注册完后账号会被<strong>送中</strong></p>
+<aside class="credits-note"><p>送中：账号被检测到IP不纯净，从而导致账号归属地被定位到国内。</p></aside>
+<div class="credits-actions">
+<a class="credits-button" href="residential-ip.html">查看家宽 IP 配置教程 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</div>
+</div>
+<figure class="credits-figure ga-figure">
+<a aria-label="放大截图 · IPPure 的 IP 检测结果示例" class="credits-image-link" data-credits-image="IPPure 的 IP 检测结果示例" href="assets/google-account/ip-check-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="IPPure 的 IP 检测结果示例" decoding="async" height="867" loading="lazy" sizes="(max-width:760px) calc(100vw - 88px), (max-width:1000px) calc(100vw - 330px), 780px" src="assets/google-account/ip-check-880.webp" srcset="assets/google-account/ip-check-480.webp 480w, assets/google-account/ip-check-880.webp 880w" width="880"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>IPPure 的 IP 检测结果示例</figcaption>
+</figure>
+</div>
+<section aria-labelledby="ga-install-gmail" class="ga-subsection" data-ga-method-block="gmail">
+<h3 id="ga-install-gmail">2. 需要去 <strong>Play 商店</strong> 搜索并下载 <strong>Gmail</strong></h3>
+<nav aria-label="Gmail App 下载" class="credits-actions"><a class="credits-button" href="https://play.google.com/store/apps/details?id=com.google.android.gm" rel="noopener noreferrer" target="_blank">下载 Gmail App <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></nav>
+<div class="ga-app-images">
+<figure class="credits-figure ga-figure ga-figure--small">
+<a aria-label="放大截图 · Play 商店图标" class="credits-image-link" data-credits-image="Play 商店图标" href="assets/google-account/play-store-icon-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Play 商店图标" decoding="async" height="220" src="assets/google-account/play-store-icon-200.webp" width="200"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Play 商店图标</figcaption>
+</figure>
+<figure class="credits-figure ga-figure ga-figure--app">
+<a aria-label="放大截图 · Play 商店搜索 Gmail 结果" class="credits-image-link" data-credits-image="Play 商店搜索 Gmail 结果" href="assets/google-account/gmail-play-result-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Play 商店搜索 Gmail 结果" decoding="async" height="360" sizes="(max-width:480px) calc(100vw - 185px), 450px" src="assets/google-account/gmail-play-result-880.webp" srcset="assets/google-account/gmail-play-result-480.webp 480w, assets/google-account/gmail-play-result-880.webp 880w" width="880"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Play 商店搜索 Gmail 结果</figcaption>
+</figure>
+<figure class="credits-figure ga-figure ga-figure--small">
+<a aria-label="放大截图 · Gmail 应用图标" class="credits-image-link" data-credits-image="Gmail 应用图标" href="assets/google-account/gmail-app-icon-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Gmail 应用图标" decoding="async" height="114" src="assets/google-account/gmail-app-icon-full.webp" width="93"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Gmail 应用图标</figcaption>
+</figure>
+</div>
+</section>
+<section aria-labelledby="ga-install-google" class="ga-subsection" data-ga-method-block="web" hidden="">
+<h3 id="ga-install-google">2. 需要去 <strong>Play 商店</strong> 搜索并下载 <strong>Google APP</strong></h3>
+<nav aria-label="Google App 下载" class="credits-actions"><a class="credits-button" href="https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox" rel="noopener noreferrer" target="_blank">下载 Google App <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></nav>
+<div class="ga-app-images">
+<figure class="credits-figure ga-figure ga-figure--small">
+<a aria-label="放大截图 · Play 商店图标" class="credits-image-link" data-credits-image="Play 商店图标" href="assets/google-account/play-store-icon-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Play 商店图标" decoding="async" height="220" src="assets/google-account/play-store-icon-200.webp" width="200"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Play 商店图标</figcaption>
+</figure>
+<figure class="credits-figure ga-figure ga-figure--app">
+<a aria-label="放大截图 · Google App 的搜索结果" class="credits-image-link" data-credits-image="Google App 的搜索结果" href="assets/google-account/google-play-result-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google App 的搜索结果" decoding="async" height="342" sizes="(max-width:480px) calc(100vw - 185px), 450px" src="assets/google-account/google-play-result-880.webp" srcset="assets/google-account/google-play-result-480.webp 480w, assets/google-account/google-play-result-880.webp 880w" width="880"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Google App 的搜索结果</figcaption>
+</figure>
+<figure class="credits-figure ga-figure ga-figure--small">
+<a aria-label="放大截图 · Google App 图标" class="credits-image-link" data-credits-image="Google App 图标" href="assets/google-account/google-app-icon-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google App 图标" decoding="async" height="229" src="assets/google-account/google-app-icon-200.webp" width="200"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Google App 图标</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<!-- ==================== 路线 A：使用 Gmail 注册（推荐） ==================== -->
+<section aria-labelledby="ga-gmail-create-title" class="credits-panel" data-credits-panel="" data-ga-methods="gmail" id="ga-gmail-create" tabindex="-1">
+<h2 id="ga-gmail-create-title">在 Gmail 创建账号</h2>
+<div aria-label="当前注册方式" class="ga-route-bar" role="region">
+<span class="ga-route-bar-status"><span aria-hidden="true" class="ga-route-bar-dot"></span>当前方式：<strong data-ga-current-method-label="">使用 Gmail 注册（推荐）</strong></span>
+<div aria-label="切换注册方式" class="ga-route-pills" role="group">
+<button aria-pressed="true" class="ga-route-pill is-selected" data-ga-method-btn="gmail" type="button">Gmail 注册（推荐）</button>
+<button aria-pressed="false" class="ga-route-pill" data-ga-method-btn="web" type="button">谷歌官网注册</button>
+</div>
+</div>
+<ol class="ga-steps">
+<li>
+<h3>进入 Gmail 软件，点击右上角头像（或以谷歌账号登录）→ 添加其他账号</h3>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · Gmail 账号菜单中点击「添加其他账号」" class="credits-image-link" data-credits-image="Gmail 账号菜单中点击「添加其他账号」" href="assets/google-account/gmail-add-account-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Gmail 账号菜单中点击「添加其他账号」" decoding="async" height="960" loading="lazy" src="assets/google-account/gmail-add-account-full.webp" width="491"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Gmail 账号菜单中点击「添加其他账号」</figcaption>
+</figure>
+</li>
+<li>
+<h3>选择 Google</h3>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 设置电子邮件页选择「Google」" class="credits-image-link" data-credits-image="设置电子邮件页选择「Google」" href="assets/google-account/gmail-choose-google-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="设置电子邮件页选择「Google」" decoding="async" height="964" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/gmail-choose-google-720.webp" srcset="assets/google-account/gmail-choose-google-480.webp 480w, assets/google-account/gmail-choose-google-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>设置电子邮件页选择「Google」</figcaption>
+</figure>
+</li>
+<li>
+<h3>选择「创建账号」→「个人用途」</h3>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 登录页点击「创建账号」并选择「个人用途」" class="credits-image-link" data-credits-image="登录页点击「创建账号」并选择「个人用途」" href="assets/google-account/gmail-create-personal-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="登录页点击「创建账号」并选择「个人用途」" decoding="async" height="1065" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/gmail-create-personal-720.webp" srcset="assets/google-account/gmail-create-personal-480.webp 480w, assets/google-account/gmail-create-personal-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>登录页点击「创建账号」并选择「个人用途」</figcaption>
+</figure>
+</li>
+<li>
+<h3>正常填好姓名信息，点击「下一步」</h3>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 输入姓氏与名字后点击「下一步」" class="credits-image-link" data-credits-image="输入姓氏与名字后点击「下一步」" href="assets/google-account/gmail-name-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="输入姓氏与名字后点击「下一步」" decoding="async" height="1338" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/gmail-name-720.webp" srcset="assets/google-account/gmail-name-480.webp 480w, assets/google-account/gmail-name-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>输入姓氏与名字后点击「下一步」</figcaption>
+</figure>
+</li>
+<li>
+<h3>填写生日和性别</h3>
+<p class="ga-step-tip">按实际情况填写出生日期与性别，然后点击「下一步」。</p>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 填写出生日期与性别后点击「下一步」" class="credits-image-link" data-credits-image="填写出生日期与性别后点击「下一步」" href="assets/google-account/gmail-birthday-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="填写出生日期与性别后点击「下一步」" decoding="async" height="1316" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/gmail-birthday-720.webp" srcset="assets/google-account/gmail-birthday-480.webp 480w, assets/google-account/gmail-birthday-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>填写出生日期与性别后点击「下一步」</figcaption>
+</figure>
+</li>
+<li>
+<h3>正常设置用户名</h3>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 自定义 Gmail 邮箱地址后点击「下一步」" class="credits-image-link" data-credits-image="自定义 Gmail 邮箱地址后点击「下一步」" href="assets/google-account/gmail-username-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="自定义 Gmail 邮箱地址后点击「下一步」" decoding="async" height="1322" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/gmail-username-720.webp" srcset="assets/google-account/gmail-username-480.webp 480w, assets/google-account/gmail-username-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>自定义 Gmail 邮箱地址后点击「下一步」</figcaption>
+</figure>
+</li>
+<li>
+<h3>设置安全系数高的密码并点击「下一步」完成创建</h3>
+<p class="ga-step-tip">如果系统提示绑定紧急联系邮箱，<strong>最好绑定一个谷歌邮箱</strong>。</p>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 设置密码并点击「下一步」完成账号创建" class="credits-image-link" data-credits-image="设置密码并点击「下一步」完成账号创建" href="assets/google-account/gmail-password-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="设置密码并点击「下一步」完成账号创建" decoding="async" height="1334" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/gmail-password-720.webp" srcset="assets/google-account/gmail-password-480.webp 480w, assets/google-account/gmail-password-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>设置密码并点击「下一步」完成账号创建</figcaption>
+</figure>
+</li>
+</ol>
+<section aria-labelledby="ga-gmail-warning-title" class="ga-subsection">
+<div class="ga-alert ga-alert--danger">
+<p class="ga-alert-title" id="ga-gmail-warning-title">关键提醒：创建完账号后，千万不要直接去别的设备登录！</p>
+<p>这样就算是注册完账号了，<strong>接下来才是容易出问题的地方</strong>。这个方法注册的账号由于没有验证任何注册方式，所以直接登录任何其他设备都会出现如下错误提示，必须先开启<strong>两步验证</strong>。接下来的步骤如果你是小白，请严格按照下一步骤顺序进行。</p>
+</div>
+<figure class="credits-figure ga-figure ga-figure--medium">
+<a aria-label="放大截图 · 未配置安全验证直接跨设备登录时的错误提示" class="credits-image-link" data-credits-image="未配置安全验证直接跨设备登录时的错误提示" href="assets/google-account/gmail-login-error-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="未配置安全验证直接跨设备登录时的错误提示" decoding="async" height="458" loading="lazy" sizes="(max-width:760px) calc(100vw - 88px), 520px" src="assets/google-account/gmail-login-error-full.webp" srcset="assets/google-account/gmail-login-error-480.webp 480w, assets/google-account/gmail-login-error-full.webp 570w" width="570"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>未配置安全验证直接跨设备登录时的错误提示</figcaption>
+</figure>
+</section>
+</section>
+<section aria-labelledby="ga-gmail-security-title" class="credits-panel" data-credits-panel="" data-ga-methods="gmail" id="ga-gmail-security" tabindex="-1">
+<h2 id="ga-gmail-security-title">安全建议与辅助验证</h2>
+<div aria-label="当前注册方式" class="ga-route-bar" role="region">
+<span class="ga-route-bar-status"><span aria-hidden="true" class="ga-route-bar-dot"></span>当前方式：<strong data-ga-current-method-label="">使用 Gmail 注册（推荐）</strong></span>
+<div aria-label="切换注册方式" class="ga-route-pills" role="group">
+<button aria-pressed="true" class="ga-route-pill is-selected" data-ga-method-btn="gmail" type="button">Gmail 注册（推荐）</button>
+<button aria-pressed="false" class="ga-route-pill" data-ga-method-btn="web" type="button">谷歌官网注册</button>
+</div>
+</div>
+<div class="ga-alert ga-alert--danger">
+<p class="ga-alert-title">顺序非常重要：一定要先点击「安全建议」，不要直接从下面开启两步验证！</p>
+<p>如果跳过「安全建议」直接去下面点两步验证，会出现无法验证账号是否是你本人使用的情况，有可能影响注册流程。</p>
+</div>
+<ol class="ga-steps">
+<li>
+<h3>回到 Gmail 点击右上角头像 →「管理您的 Google 账号」</h3>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 在 Gmail 菜单中点击「管理您的 Google 账号」" class="credits-image-link" data-credits-image="在 Gmail 菜单中点击「管理您的 Google 账号」" href="assets/google-account/gmail-manage-account-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="在 Gmail 菜单中点击「管理您的 Google 账号」" decoding="async" height="780" loading="lazy" src="assets/google-account/gmail-manage-account-full.webp" width="423"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>在 Gmail 菜单中点击「管理您的 Google 账号」</figcaption>
+</figure>
+</li>
+<li>
+<h3>点击「安全性与登录」</h3>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 进入 Google 账号页点击「安全性与登录」" class="credits-image-link" data-credits-image="进入 Google 账号页点击「安全性与登录」" href="assets/google-account/gmail-security-entry-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="进入 Google 账号页点击「安全性与登录」" decoding="async" height="1394" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/gmail-security-entry-720.webp" srcset="assets/google-account/gmail-security-entry-480.webp 480w, assets/google-account/gmail-security-entry-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>进入 Google 账号页点击「安全性与登录」</figcaption>
+</figure>
+</li>
+<li>
+<h3>先点击顶部的「您有安全建议」</h3>
+<p class="ga-step-tip">请务必先从这里进入，<strong>不要</strong>直接滑到底部点两步验证。</p>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 优先点击顶部的「您有安全建议」卡片" class="credits-image-link" data-credits-image="优先点击顶部的「您有安全建议」卡片" href="assets/google-account/gmail-security-tip-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="优先点击顶部的「您有安全建议」卡片" decoding="async" height="1404" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/gmail-security-tip-720.webp" srcset="assets/google-account/gmail-security-tip-480.webp 480w, assets/google-account/gmail-security-tip-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>优先点击顶部的「您有安全建议」卡片</figcaption>
+</figure>
+</li>
+<li>
+<h3>进入浏览器绑定「辅助电话号码」和「辅助邮箱」</h3>
+<p>点击安全建议后会自动跳转到浏览器，按页面引导正常绑定辅助电话号码和辅助邮箱即可。</p>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 在浏览器中绑定辅助电话号码与辅助邮箱" class="credits-image-link" data-credits-image="在浏览器中绑定辅助电话号码与辅助邮箱" href="assets/google-account/gmail-recovery-bind-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="在浏览器中绑定辅助电话号码与辅助邮箱" decoding="async" height="828" loading="lazy" src="assets/google-account/gmail-recovery-bind-full.webp" width="491"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>在浏览器中绑定辅助电话号码与辅助邮箱</figcaption>
+</figure>
+</li>
+<li>
+<h3>绑定完之后，点击右上角选择「账号」</h3>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 绑定完成后点击右上角入口选择「账号」" class="credits-image-link" data-credits-image="绑定完成后点击右上角入口选择「账号」" href="assets/google-account/gmail-open-account-menu-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="绑定完成后点击右上角入口选择「账号」" decoding="async" height="1330" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/gmail-open-account-menu-720.webp" srcset="assets/google-account/gmail-open-account-menu-480.webp 480w, assets/google-account/gmail-open-account-menu-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>绑定完成后点击右上角入口选择「账号」</figcaption>
+</figure>
+</li>
+<li>
+<h3>点击「辅助联系人」，验证一下</h3>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 在安全性与登录列表中点击「辅助联系人」完成验证" class="credits-image-link" data-credits-image="在安全性与登录列表中点击「辅助联系人」完成验证" href="assets/google-account/gmail-recovery-contact-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="在安全性与登录列表中点击「辅助联系人」完成验证" decoding="async" height="713" loading="lazy" src="assets/google-account/gmail-recovery-contact-full.webp" width="411"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>在安全性与登录列表中点击「辅助联系人」完成验证</figcaption>
+</figure>
+</li>
+</ol>
+</section>
+<section aria-labelledby="ga-gmail-2fa-title" class="credits-panel" data-credits-panel="" data-ga-methods="gmail" id="ga-gmail-2fa" tabindex="-1">
+<h2 id="ga-gmail-2fa-title">验证器与两步验证</h2>
+<div aria-label="当前注册方式" class="ga-route-bar" role="region">
+<span class="ga-route-bar-status"><span aria-hidden="true" class="ga-route-bar-dot"></span>当前方式：<strong data-ga-current-method-label="">使用 Gmail 注册（推荐）</strong></span>
+<div aria-label="切换注册方式" class="ga-route-pills" role="group">
+<button aria-pressed="true" class="ga-route-pill is-selected" data-ga-method-btn="gmail" type="button">Gmail 注册（推荐）</button>
+<button aria-pressed="false" class="ga-route-pill" data-ga-method-btn="web" type="button">谷歌官网注册</button>
+</div>
+</div>
+<ol class="ga-steps">
+<li>
+<h3>点击「通行密钥和安全密钥」与「身份验证器」并绑定</h3>
+<p>在 <code>myaccount.google.com</code> 的「安全性与登录」页面中，将<strong>通行密钥</strong>和<strong>身份验证器</strong>依次绑定完成。</p>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 在登录选项中绑定通行密钥与身份验证器" class="credits-image-link" data-credits-image="在登录选项中绑定通行密钥与身份验证器" href="assets/google-account/gmail-auth-passkey-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="在登录选项中绑定通行密钥与身份验证器" decoding="async" height="1343" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/gmail-auth-passkey-720.webp" srcset="assets/google-account/gmail-auth-passkey-480.webp 480w, assets/google-account/gmail-auth-passkey-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>在登录选项中绑定通行密钥与身份验证器</figcaption>
+</figure>
+</li>
+<li>
+<h3>身份验证器同样去 Google Play 商店下载</h3>
+<nav aria-label="身份验证器下载" class="credits-actions"><a class="credits-button" href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" rel="noopener noreferrer" target="_blank">下载 Google 身份验证器 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></nav>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · Play 商店中的 Google 身份验证器" class="credits-image-link" data-credits-image="Play 商店中的 Google 身份验证器" href="assets/google-account/authenticator-play-result-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Play 商店中的 Google 身份验证器" decoding="async" height="792" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/authenticator-play-result-720.webp" srcset="assets/google-account/authenticator-play-result-480.webp 480w, assets/google-account/authenticator-play-result-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Play 商店中的 Google 身份验证器</figcaption>
+</figure>
+</li>
+<li>
+<h3>绑定身份验证器时，点击「无法扫描？」手动添加绑定</h3>
+<p>同一台手机无法扫自己的屏幕二维码，点击<strong>「无法扫描？」</strong>复制密钥，到身份验证器里手动添加验证码完成绑定即可。</p>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 点击「无法扫描？」手动复制密钥并添加到身份验证器" class="credits-image-link" data-credits-image="点击「无法扫描？」手动复制密钥并添加到身份验证器" href="assets/google-account/gmail-auth-manual-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="点击「无法扫描？」手动复制密钥并添加到身份验证器" decoding="async" height="806" loading="lazy" src="assets/google-account/gmail-auth-manual-full.webp" width="491"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>点击「无法扫描？」手动复制密钥并添加到身份验证器</figcaption>
+</figure>
+</li>
+<li>
+<h3>完成以上步骤后，打开「两步验证」</h3>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 返回安全性与登录页点击「两步验证」" class="credits-image-link" data-credits-image="返回安全性与登录页点击「两步验证」" href="assets/google-account/gmail-2fa-entry-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="返回安全性与登录页点击「两步验证」" decoding="async" height="1343" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/gmail-2fa-entry-720.webp" srcset="assets/google-account/gmail-2fa-entry-480.webp 480w, assets/google-account/gmail-2fa-entry-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>返回安全性与登录页点击「两步验证」</figcaption>
+</figure>
+</li>
+<li>
+<h3>点击「启用两步验证」即可</h3>
+<p>启用成功后页面下方会显示「停用两步验证」按钮及已生效的各项验证方式。</p>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 启用两步验证后的生效界面示例" class="credits-image-link" data-credits-image="启用两步验证后的生效界面示例" href="assets/google-account/gmail-2fa-enabled-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="启用两步验证后的生效界面示例" decoding="async" height="884" loading="lazy" src="assets/google-account/gmail-2fa-enabled-full.webp" width="442"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>启用两步验证后的生效界面示例</figcaption>
+</figure>
+</li>
+</ol>
+<div class="ga-alert">
+<p class="ga-alert-title">完成后请保持 IP 稳定</p>
+<p>上述步骤全部完成后，才算是正常完成账号注册。<strong>使用这个账号的时候最好不要更换 IP，不然容易被风控和送中。</strong></p>
+</div>
+</section>
+<section aria-labelledby="ga-gmail-finish-title" class="credits-panel" data-credits-panel="" data-ga-methods="gmail" id="ga-gmail-finish" tabindex="-1">
+<h2 id="ga-gmail-finish-title">完成登录与注意事项</h2>
+<div aria-label="当前注册方式" class="ga-route-bar" role="region">
+<span class="ga-route-bar-status"><span aria-hidden="true" class="ga-route-bar-dot"></span>当前方式：<strong data-ga-current-method-label="">使用 Gmail 注册（推荐）</strong></span>
+<div aria-label="切换注册方式" class="ga-route-pills" role="group">
+<button aria-pressed="true" class="ga-route-pill is-selected" data-ga-method-btn="gmail" type="button">Gmail 注册（推荐）</button>
+<button aria-pressed="false" class="ga-route-pill" data-ga-method-btn="web" type="button">谷歌官网注册</button>
+</div>
+</div>
+<div class="ga-alert ga-alert--success">
+<p class="ga-alert-title">账号已就绪，可跨设备正常登录</p>
+<p>完成两步验证后，现在可以在电脑或新设备上通过身份验证器、Google 提示或通行密钥正常登录你的外区 Google 账号了。</p>
+</div>
+<div class="ga-finish-grid">
+<div class="ga-finish-card">
+<h3>1. 正常登录与两步验证界面</h3>
+<p>上述步骤完成后，在任意设备登录时选择身份验证器、Google 提示或通行密钥验证即可。</p>
+<figure class="credits-figure ga-figure ga-figure">
+<a aria-label="放大截图 · 完成两步验证后的正常登录验证选项" class="credits-image-link" data-credits-image="完成两步验证后的正常登录验证选项" href="assets/google-account/gmail-login-2fa-options-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="完成两步验证后的正常登录验证选项" decoding="async" height="738" loading="lazy" sizes="(max-width:760px) calc(100vw - 88px), 440px" src="assets/google-account/gmail-login-2fa-options-880.webp" srcset="assets/google-account/gmail-login-2fa-options-480.webp 480w, assets/google-account/gmail-login-2fa-options-880.webp 880w" width="880"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>完成两步验证后的正常登录验证选项</figcaption>
+</figure>
+</div>
+<div class="ga-finish-card">
+<h3>2. 大学生专属优惠资格</h3>
+<p>学生优惠取决于所在地区和在读资格，领取时需通过 SheerID 验证。 <a href="https://support.google.com/googleone/answer/17422238?hl=zh-Hans" rel="noopener noreferrer" target="_blank">查看 Google 官方说明</a>。</p>
+<figure class="credits-figure ga-figure ga-figure">
+<a aria-label="放大截图 · Google AI 学生优惠页面示例" class="credits-image-link" data-credits-image="Google AI 学生优惠页面示例" href="assets/google-account/gmail-student-offer-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google AI 学生优惠页面示例" decoding="async" height="617" loading="lazy" sizes="(max-width:760px) calc(100vw - 88px), 440px" src="assets/google-account/gmail-student-offer-880.webp" srcset="assets/google-account/gmail-student-offer-480.webp 480w, assets/google-account/gmail-student-offer-880.webp 880w" width="880"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Google AI 学生优惠页面示例</figcaption>
+</figure>
+</div>
+</div>
+<section aria-labelledby="ga-gmail-notes-title" class="ga-subsection">
+<h3 id="ga-gmail-notes-title">养号注意事项与归属地自查</h3>
+<div class="ga-prose"><ul>
+<li>使用这个账号的时候<strong>最好不要频繁更换 IP</strong>，前几天建议持续使用注册时的家宽 IP 静养，避免触发风控或送中。</li>
+<li>新注册的谷歌账号如果提示部分活动暂不可参与，正常放置静养 <strong>3–7 天</strong> 即可。</li>
+<li>新注册的谷歌账号不要马上更换服务地区，随时可在 <a href="https://policies.google.com/terms" rel="noopener noreferrer" target="_blank">Google 服务条款</a> 页面核对账号当前关联的国家/地区。</li>
+</ul></div>
+</section>
+<section aria-labelledby="ga-gmail-related" class="ga-subsection">
+<h3 id="ga-gmail-related">相关教程</h3>
+<nav aria-label="相关教程" class="credits-actions">
+<a class="credits-button" href="residential-ip.html">家宽 IP 配置 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="credits-button" href="google-pro-jp.html">Google AI Pro 日本学生订阅 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="credits-button" href="gemini-student-unlock.html">强制开启 Gemini 学生优惠 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+</nav>
+</section>
+</section>
+<!-- ==================== 路线 B：使用谷歌官网注册 ==================== -->
+<section aria-labelledby="ga-create-title" class="credits-panel" data-credits-panel="" data-ga-methods="web" id="ga-create" tabindex="-1">
+<h2 id="ga-create-title">创建账号</h2>
+<div aria-label="当前注册方式" class="ga-route-bar" role="region">
+<span class="ga-route-bar-status"><span aria-hidden="true" class="ga-route-bar-dot"></span>当前方式：<strong data-ga-current-method-label="">使用 Gmail 注册（推荐）</strong></span>
+<div aria-label="切换注册方式" class="ga-route-pills" role="group">
+<button aria-pressed="true" class="ga-route-pill is-selected" data-ga-method-btn="gmail" type="button">Gmail 注册（推荐）</button>
+<button aria-pressed="false" class="ga-route-pill" data-ga-method-btn="web" type="button">谷歌官网注册</button>
+</div>
+</div>
+<ol class="ga-steps">
+<li>
+<h3>任意浏览器搜索谷歌</h3>
+<p>或打开   <a href="https://www.google.com/" rel="noopener noreferrer" target="_blank">https://www.google.com/</a></p>
+<figure class="credits-figure ga-figure ga-figure--paired">
+<a aria-label="放大截图 · 浏览器搜索「谷歌」" class="credits-image-link" data-credits-image="浏览器搜索「谷歌」" href="assets/google-account/search-google-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="浏览器搜索「谷歌」" decoding="async" height="272" loading="lazy" sizes="(max-width:760px) calc(100vw - 110px), (max-width:980px) calc(100vw - 350px), 380px" src="assets/google-account/search-google-880.webp" srcset="assets/google-account/search-google-480.webp 480w, assets/google-account/search-google-880.webp 880w" width="880"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>浏览器搜索「谷歌」</figcaption>
+</figure>
+</li>
+<li>
+<h3>点击右上角 Sign in</h3>
+<figure class="credits-figure ga-figure ga-figure--paired">
+<a aria-label="放大截图 · Google 首页右上角的 Sign in" class="credits-image-link" data-credits-image="Google 首页右上角的 Sign in" href="assets/google-account/sign-in-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google 首页右上角的 Sign in" decoding="async" height="225" loading="lazy" sizes="(max-width:760px) calc(100vw - 110px), (max-width:980px) calc(100vw - 350px), 380px" src="assets/google-account/sign-in-719.webp" srcset="assets/google-account/sign-in-480.webp 480w, assets/google-account/sign-in-719.webp 719w" width="719"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Google 首页右上角的 Sign in</figcaption>
+</figure>
+</li>
+<li>
+<h3>选择Use another account</h3>
+<figure class="credits-figure ga-figure ga-figure--paired">
+<a aria-label="放大截图 · 账号选择页的 Use another account" class="credits-image-link" data-credits-image="账号选择页的 Use another account" href="assets/google-account/use-another-account-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="账号选择页的 Use another account" decoding="async" height="354" loading="lazy" sizes="(max-width:760px) calc(100vw - 110px), (max-width:980px) calc(100vw - 350px), 380px" src="assets/google-account/use-another-account-788.webp" srcset="assets/google-account/use-another-account-480.webp 480w, assets/google-account/use-another-account-788.webp 788w" width="788"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>账号选择页的 Use another account</figcaption>
+</figure>
+</li>
+<li>
+<h3>Create account</h3>
+<figure class="credits-figure ga-figure ga-figure--paired">
+<a aria-label="放大截图 · 登录页的 Create account" class="credits-image-link" data-credits-image="登录页的 Create account" href="assets/google-account/create-account-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="登录页的 Create account" decoding="async" height="295" loading="lazy" sizes="(max-width:760px) calc(100vw - 110px), (max-width:980px) calc(100vw - 350px), 380px" src="assets/google-account/create-account-834.webp" srcset="assets/google-account/create-account-480.webp 480w, assets/google-account/create-account-834.webp 834w" width="834"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>登录页的 Create account</figcaption>
+</figure>
+</li>
+<li>
+<h3>一定要选择个人用途</h3>
+<figure class="credits-figure ga-figure ga-figure--paired">
+<a aria-label="放大截图 · 创建账号菜单中的「个人用途」" class="credits-image-link" data-credits-image="创建账号菜单中的「个人用途」" href="assets/google-account/personal-use-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="创建账号菜单中的「个人用途」" decoding="async" height="356" loading="lazy" sizes="(max-width:760px) calc(100vw - 110px), (max-width:980px) calc(100vw - 350px), 380px" src="assets/google-account/personal-use-750.webp" srcset="assets/google-account/personal-use-480.webp 480w, assets/google-account/personal-use-750.webp 750w" width="750"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>创建账号菜单中的「个人用途」</figcaption>
+</figure>
+</li>
+<li>
+<h3>随便填写个名字姓氏</h3>
+<figure class="credits-figure ga-figure ga-figure--paired">
+<a aria-label="放大截图 · Google 账号姓名填写页" class="credits-image-link" data-credits-image="Google 账号姓名填写页" href="assets/google-account/name-fields-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google 账号姓名填写页" decoding="async" height="379" loading="lazy" sizes="(max-width:760px) calc(100vw - 110px), (max-width:980px) calc(100vw - 350px), 380px" src="assets/google-account/name-fields-880.webp" srcset="assets/google-account/name-fields-480.webp 480w, assets/google-account/name-fields-880.webp 880w" width="880"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Google 账号姓名填写页</figcaption>
+</figure>
+</li>
+<li>
+<h3>年龄一定要写成年</h3>
+<figure class="credits-figure ga-figure ga-figure--paired">
+<a aria-label="放大截图 · 基本信息填写页" class="credits-image-link" data-credits-image="基本信息填写页" href="assets/google-account/birth-date-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="基本信息填写页" decoding="async" height="426" loading="lazy" sizes="(max-width:760px) calc(100vw - 110px), (max-width:980px) calc(100vw - 350px), 380px" src="assets/google-account/birth-date-880.webp" srcset="assets/google-account/birth-date-480.webp 480w, assets/google-account/birth-date-880.webp 880w" width="880"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>基本信息填写页</figcaption>
+</figure>
+</li>
+<li>
+<h3>自己编辑一个邮箱地址</h3>
+<figure class="credits-figure ga-figure ga-figure--paired">
+<a aria-label="放大截图 · Gmail 地址选择页" class="credits-image-link" data-credits-image="Gmail 地址选择页" href="assets/google-account/gmail-address-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Gmail 地址选择页" decoding="async" height="412" loading="lazy" sizes="(max-width:760px) calc(100vw - 110px), (max-width:980px) calc(100vw - 350px), 380px" src="assets/google-account/gmail-address-880.webp" srcset="assets/google-account/gmail-address-480.webp 480w, assets/google-account/gmail-address-880.webp 880w" width="880"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Gmail 地址选择页</figcaption>
+</figure>
+</li>
+<li>
+<h3>设置密码</h3>
+<figure class="credits-figure ga-figure ga-figure--paired">
+<a aria-label="放大截图 · 密码设置页" class="credits-image-link" data-credits-image="密码设置页" href="assets/google-account/password-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="密码设置页" decoding="async" height="404" loading="lazy" sizes="(max-width:760px) calc(100vw - 110px), (max-width:980px) calc(100vw - 350px), 380px" src="assets/google-account/password-880.webp" srcset="assets/google-account/password-480.webp 480w, assets/google-account/password-880.webp 880w" width="880"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>密码设置页</figcaption>
+</figure>
+</li>
+</ol>
+</section>
+<section aria-labelledby="ga-scan-title" class="credits-panel" data-credits-panel="" data-ga-methods="web" id="ga-scan" tabindex="-1">
+<h2 id="ga-scan-title">扫码验证</h2>
+<div aria-label="当前注册方式" class="ga-route-bar" role="region">
+<span class="ga-route-bar-status"><span aria-hidden="true" class="ga-route-bar-dot"></span>当前方式：<strong data-ga-current-method-label="">使用 Gmail 注册（推荐）</strong></span>
+<div aria-label="切换注册方式" class="ga-route-pills" role="group">
+<button aria-pressed="true" class="ga-route-pill is-selected" data-ga-method-btn="gmail" type="button">Gmail 注册（推荐）</button>
+<button aria-pressed="false" class="ga-route-pill" data-ga-method-btn="web" type="button">谷歌官网注册</button>
+</div>
+</div>
+<div class="ga-prose"><p>随后让扫描二维码，这里<strong>一定要使用教程开头让下载的Google APP进行扫码验证</strong>，而不是使用手机相机，不然会让你发短信</p></div>
+<figure class="credits-figure ga-figure">
+<a aria-label="放大截图 · Google 注册时显示的验证页面示例" class="credits-image-link" data-credits-image="Google 注册时显示的验证页面示例" href="assets/google-account/verification-qr-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google 注册时显示的验证页面示例" decoding="async" height="589" loading="lazy" sizes="(max-width:760px) calc(100vw - 88px), (max-width:1000px) calc(100vw - 330px), 780px" src="assets/google-account/verification-qr-880.webp" srcset="assets/google-account/verification-qr-480.webp 480w, assets/google-account/verification-qr-880.webp 880w" width="880"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Google 注册时显示的验证页面示例</figcaption>
+</figure>
+<section aria-labelledby="ga-scan-on-phone" class="ga-subsection">
+<h3 id="ga-scan-on-phone">扫码步骤</h3>
+<nav aria-label="扫码用的应用" class="credits-actions"><a class="credits-button" href="https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox" rel="noopener noreferrer" target="_blank">查看 Google App <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></nav>
+<ol class="ga-steps ga-phone-steps">
+<li>
+<h4>打开Google APP</h4>
+<figure class="credits-figure ga-figure ga-figure--small">
+<a aria-label="放大截图 · Google App 启动图标" class="credits-image-link" data-credits-image="Google App 启动图标" href="assets/google-account/open-google-app-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google App 启动图标" decoding="async" height="138" loading="lazy" src="assets/google-account/open-google-app-full.webp" width="123"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Google App 启动图标</figcaption>
+</figure>
+</li>
+<li>
+<h4>点击摄像机</h4>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 搜索框右侧的摄像机按钮" class="credits-image-link" data-credits-image="搜索框右侧的摄像机按钮" href="assets/google-account/google-app-camera-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="搜索框右侧的摄像机按钮" decoding="async" height="594" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/google-app-camera-720.webp" srcset="assets/google-account/google-app-camera-480.webp 480w, assets/google-account/google-app-camera-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>搜索框右侧的摄像机按钮</figcaption>
+</figure>
+</li>
+<li>
+<h4>点击继续</h4>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 手机验证页的 Yes, continue" class="credits-image-link" data-credits-image="手机验证页的 Yes, continue" href="assets/google-account/continue-verification-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="手机验证页的 Yes, continue" decoding="async" height="765" loading="lazy" src="assets/google-account/continue-verification-full.webp" width="477"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>手机验证页的 Yes, continue</figcaption>
+</figure>
+</li>
+<li>
+<h4>验证成功</h4>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 返回原设备的提示" class="credits-image-link" data-credits-image="返回原设备的提示" href="assets/google-account/verification-success-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="返回原设备的提示" decoding="async" height="897" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/verification-success-720.webp" srcset="assets/google-account/verification-success-480.webp 480w, assets/google-account/verification-success-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>返回原设备的提示</figcaption>
+</figure>
+</li>
+</ol>
+<div class="credits-note"><p>完成上述步骤，返回电脑浏览器，填写辅助验证邮箱和辅助邮箱联系人即可，就算注册完了</p></div>
+</section>
+</section>
+<section aria-labelledby="ga-region-title" class="credits-panel" data-credits-panel="" data-ga-methods="web" id="ga-region" tabindex="-1">
+<h2 id="ga-region-title">注册完账号后需要做的——确认账号归属地</h2>
+<div aria-label="当前注册方式" class="ga-route-bar" role="region">
+<span class="ga-route-bar-status"><span aria-hidden="true" class="ga-route-bar-dot"></span>当前方式：<strong data-ga-current-method-label="">使用 Gmail 注册（推荐）</strong></span>
+<div aria-label="切换注册方式" class="ga-route-pills" role="group">
+<button aria-pressed="true" class="ga-route-pill is-selected" data-ga-method-btn="gmail" type="button">Gmail 注册（推荐）</button>
+<button aria-pressed="false" class="ga-route-pill" data-ga-method-btn="web" type="button">谷歌官网注册</button>
+</div>
+</div>
+<ol class="ga-steps">
+<li>
+<h3>首先点击右上角个人账户-管理您的Google账号</h3>
+<nav aria-label="Google 账号管理" class="credits-actions"><a class="credits-button" href="https://myaccount.google.com/" rel="noopener noreferrer" target="_blank">管理 Google 账号 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></nav><figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · 个人账号菜单中的「管理您的 Google 账号」" class="credits-image-link" data-credits-image="个人账号菜单中的「管理您的 Google 账号」" href="assets/google-account/account-menu-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="个人账号菜单中的「管理您的 Google 账号」" decoding="async" height="936" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/account-menu-681.webp" srcset="assets/google-account/account-menu-480.webp 480w, assets/google-account/account-menu-681.webp 681w" width="681"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>个人账号菜单中的「管理您的 Google 账号」</figcaption>
+</figure>
+</li>
+<li>
+<h3>点击左下角条款</h3>
+<nav aria-label="Google 条款" class="credits-actions"><a class="credits-button" href="https://policies.google.com/terms" rel="noopener noreferrer" target="_blank">打开 Google 服务条款 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></nav><figure class="credits-figure ga-figure ga-figure--paired">
+<a aria-label="放大截图 · Google 账号页面左下角的「条款」" class="credits-image-link" data-credits-image="Google 账号页面左下角的「条款」" href="assets/google-account/terms-entry-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google 账号页面左下角的「条款」" decoding="async" height="164" loading="lazy" src="assets/google-account/terms-entry-465.webp" width="465"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Google 账号页面左下角的「条款」</figcaption>
+</figure>
+</li>
+<li>
+<h3>看归属地是否是你的IP所在地</h3>
+<figure class="credits-figure ga-figure ga-figure--paired">
+<a aria-label="放大截图 · Google 服务条款中的关联国家或地区" class="credits-image-link" data-credits-image="Google 服务条款中的关联国家或地区" href="assets/google-account/account-country-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Google 服务条款中的关联国家或地区" decoding="async" height="531" loading="lazy" sizes="(max-width:760px) calc(100vw - 110px), (max-width:980px) calc(100vw - 350px), 380px" src="assets/google-account/account-country-654.webp" srcset="assets/google-account/account-country-480.webp 480w, assets/google-account/account-country-654.webp 654w" width="654"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Google 服务条款中的关联国家或地区</figcaption>
+</figure>
+</li>
+</ol>
+</section>
+<section aria-labelledby="ga-security-title" class="credits-panel" data-credits-panel="" data-ga-methods="web" id="ga-security" tabindex="-1">
+<h2 id="ga-security-title">注册完账号后需要做的——账号安全</h2>
+<div aria-label="当前注册方式" class="ga-route-bar" role="region">
+<span class="ga-route-bar-status"><span aria-hidden="true" class="ga-route-bar-dot"></span>当前方式：<strong data-ga-current-method-label="">使用 Gmail 注册（推荐）</strong></span>
+<div aria-label="切换注册方式" class="ga-route-pills" role="group">
+<button aria-pressed="true" class="ga-route-pill is-selected" data-ga-method-btn="gmail" type="button">Gmail 注册（推荐）</button>
+<button aria-pressed="false" class="ga-route-pill" data-ga-method-btn="web" type="button">谷歌官网注册</button>
+</div>
+</div>
+<h3>点击安全性与登录</h3>
+<nav aria-label="Google 安全设置" class="credits-actions"><a class="credits-button" href="https://myaccount.google.com/security" rel="noopener noreferrer" target="_blank">打开 Google 安全设置 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></nav>
+<figure class="credits-figure ga-figure">
+<a aria-label="放大截图 · 安全设置截图中的红框和绿框" class="credits-image-link" data-credits-image="安全设置截图中的红框和绿框" href="assets/google-account/sign-in-security-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="安全设置截图中的红框和绿框" decoding="async" height="513" loading="lazy" sizes="(max-width:760px) calc(100vw - 88px), (max-width:1000px) calc(100vw - 330px), 780px" src="assets/google-account/sign-in-security-880.webp" srcset="assets/google-account/sign-in-security-480.webp 480w, assets/google-account/sign-in-security-880.webp 880w" width="880"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>安全设置截图中的红框和绿框</figcaption>
+</figure>
+<div class="ga-security-checklist">
+<section aria-labelledby="ga-required">
+<h4 class="ga-required" id="ga-required">其中红色的是必须打开和绑定的</h4>
+<ul>
+<li>两步验证 </li>
+<li>用于验证两步验证的电话号码</li>
+<li>辅助电话</li>
+<li>辅助邮箱</li>
+</ul>
+</section>
+<section aria-labelledby="ga-recommended">
+<h4 class="ga-recommended" id="ga-recommended">绿色的推荐打开和绑定的</h4>
+<ul>
+<li>关闭尽可能跳过密码输入步骤</li>
+<li>身份验证器</li>
+</ul>
+</section>
+</div>
+<section aria-labelledby="ga-authenticator" class="ga-subsection">
+<h3 id="ga-authenticator"><strong>身份验证器 </strong>去 <strong>Play商店 </strong>即可下载</h3>
+<nav aria-label="身份验证器下载" class="credits-actions"><a class="credits-button" href="https://play.google.com/store/apps/details?id=com.google.android.apps.authenticator2" rel="noopener noreferrer" target="_blank">下载 Google 身份验证器 <svg aria-hidden="true" class="icon"><use href="#t-external"></use></svg></a></nav>
+<div class="ga-app-images ga-app-images--authenticator">
+<figure class="credits-figure ga-figure ga-figure--small">
+<a aria-label="放大截图 · Play 商店图标" class="credits-image-link" data-credits-image="Play 商店图标" href="assets/google-account/play-store-icon-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Play 商店图标" decoding="async" height="220" loading="lazy" src="assets/google-account/play-store-icon-200.webp" width="200"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Play 商店图标</figcaption>
+</figure>
+<figure class="credits-figure ga-figure ga-figure--phone">
+<a aria-label="放大截图 · Play 商店中的 Google 身份验证器" class="credits-image-link" data-credits-image="Play 商店中的 Google 身份验证器" href="assets/google-account/authenticator-play-result-full.webp" rel="noopener noreferrer" target="_blank">
+<img alt="Play 商店中的 Google 身份验证器" decoding="async" height="792" loading="lazy" sizes="(max-width:470px) calc(100vw - 95px), 290px" src="assets/google-account/authenticator-play-result-720.webp" srcset="assets/google-account/authenticator-play-result-480.webp 480w, assets/google-account/authenticator-play-result-720.webp 720w" width="720"/>
+<span aria-hidden="true" class="ga-figure-expand"><svg class="icon"><use href="#ga-expand"></use></svg></span>
+</a>
+<figcaption>Play 商店中的 Google 身份验证器</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section aria-labelledby="ga-notes-title" class="credits-panel" data-credits-panel="" data-ga-methods="web" id="ga-notes" tabindex="-1">
+<h2 id="ga-notes-title">注意事项</h2>
+<div aria-label="当前注册方式" class="ga-route-bar" role="region">
+<span class="ga-route-bar-status"><span aria-hidden="true" class="ga-route-bar-dot"></span>当前方式：<strong data-ga-current-method-label="">使用 Gmail 注册（推荐）</strong></span>
+<div aria-label="切换注册方式" class="ga-route-pills" role="group">
+<button aria-pressed="true" class="ga-route-pill is-selected" data-ga-method-btn="gmail" type="button">Gmail 注册（推荐）</button>
+<button aria-pressed="false" class="ga-route-pill" data-ga-method-btn="web" type="button">谷歌官网注册</button>
+</div>
+</div>
+<div class="ga-prose"><ul>
+<li>新注册的谷歌账号或许会被显示一些活动的参加，放置等待几天即可（3-7天）。</li>
+<li>需要注意，刚注册的前几天一定要使用注册账号的家宽IP静养，不然很容易送中。</li>
+<li>新注册的谷歌账号一定不要马上更换服务地区，很容易导致风控。</li>
+</ul></div>
+<section aria-labelledby="ga-related" class="ga-subsection">
+<h3 id="ga-related">相关教程</h3>
+<nav aria-label="相关教程" class="credits-actions"><a class="credits-button" href="residential-ip.html">家宽 IP 配置 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a>
+<a class="credits-button" href="google-pro-jp.html">Google AI Pro 日本学生订阅 <svg aria-hidden="true" class="icon"><use href="#t-arrow"></use></svg></a></nav>
+</section>
+</section>
+<nav aria-label="翻页" class="credits-pager" hidden="" id="credits-pager">
+<button class="credits-button" id="credits-prev" type="button">上一步</button>
+<button class="credits-button credits-button-primary" id="credits-next" type="button">下一步</button>
+</nav>
+</article>
+</div>
+</main>
+<footer class="tutorial-footer"><a class="brand" href="index.html"><img class="brand-mark site-brand-icon" src="assets/site-brand-book.png" width="32" height="32" alt="">AI 使用指南</a><p>独立教程 · 免费图文</p></footer><noscript><p class="noscript">所有步骤与截图均可直接阅读，点击截图可查看原图。启用 JavaScript 后可分步阅读并保存位置。</p></noscript></body></html>
